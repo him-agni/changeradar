@@ -48,3 +48,48 @@ button:disabled {
 ul {
   padding-left: 18px;
 }
+
+.small {
+  font-size: 12px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ds-text-warning, #7f5f01);
+  background: var(--ds-background-warning, #fff7d6);
+}
+
+.items {
+  padding-left: 20px;
+}
+
+.item {
+  margin-bottom: 10px;
+}
+
+.verdict {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.verdict.affected {
+  color: var(--ds-text-danger, #ae2e24);
+  background: var(--ds-background-danger, #ffeceb);
+}
+
+.verdict.maybe {
+  color: var(--ds-text-warning, #7f5f01);
+  background: var(--ds-background-warning, #fff7d6);
+}
+
+.verdict.unaffected {
+  color: var(--ds-text-subtle, #44546f);
+  background: var(--ds-background-neutral, #091e420f);
+}
