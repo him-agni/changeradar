@@ -22,7 +22,7 @@ import { changeTerms, terms, type ChangeTerms } from './terms';
 import { sentences, snippet } from './text';
 
 export const MAX_ITEMS = 25;
-export const ALGORITHM_VERSION = 'rules-1';
+export const ALGORITHM_VERSION = 'rules-2';
 
 const EXPLICIT: ReadonlySet<Relation> = new Set(['blocks', 'blocked-by', 'relates', 'duplicates', 'mentions']);
 const STRONG_LINKS: ReadonlySet<Relation> = new Set(['blocks', 'blocked-by', 'duplicates', 'mentions']);
@@ -32,8 +32,12 @@ const CONFLICT_CUE =
   /\b(only|no other|there is no|will not|won't|must not|cannot|can't|not (?:integrate|support|allow|offer))\b/i;
 
 interface TextSignal {
+  /** Distinctive change terms the item shares (not introduced by the change). */
   core: string[];
+  /** Terms the change introduces that the item mentions. */
   added: string[];
+  /** Generic shared words: weak signal only. */
+  generic: string[];
   titleMatch: boolean;
   bestSentence?: string;
   conflict?: string;
@@ -49,6 +53,7 @@ export function textSignal(c: Candidate, ct: ChangeTerms): TextSignal {
   const matched = ct.all.filter((t) => bodyTerms.has(t));
   const added = matched.filter((t) => addedSet.has(t));
   const core = matched.filter((t) => !addedSet.has(t));
+  const generic = ct.generic.filter((t) => bodyTerms.has(t));
   const titleMatch = [...titleTerms].some((t) => changeSet.has(t));
 
   let bestSentence: string | undefined;
@@ -62,7 +67,7 @@ export function textSignal(c: Candidate, ct: ChangeTerms): TextSignal {
     }
     if (!conflict && st.length > 0 && CONFLICT_CUE.test(s)) conflict = s;
   }
-  return { core, added, titleMatch, bestSentence, conflict };
+  return { core, added, generic, titleMatch, bestSentence, conflict };
 }
 
 const EXPLICIT_WEIGHT: Partial<Record<Relation, number>> = {
@@ -99,7 +104,10 @@ export function prescore(c: Candidate, edges: RawEdge[], s: TextSignal, changeAs
     0.4,
     (has(edges, 'same-component') ? 0.4 : 0) + (has(edges, 'same-epic') ? 0.3 : 0),
   );
-  const text = Math.min(0.6, 0.12 * s.core.length + 0.2 * s.added.length + (s.titleMatch ? 0.1 : 0));
+  const text = Math.min(
+    0.7,
+    0.15 * s.core.length + 0.2 * s.added.length + 0.03 * s.generic.length + (s.titleMatch ? 0.15 : 0),
+  );
   const conflict = s.conflict ? 0.5 : 0;
 
   let score = explicit + structure + text + conflict;
@@ -109,14 +117,24 @@ export function prescore(c: Candidate, edges: RawEdge[], s: TextSignal, changeAs
   return Math.round(score * 100) / 100;
 }
 
-/** Verdict rules, in order. Structure alone (same epic or component) is never evidence of impact. */
+export const MAYBE_THRESHOLD = 0.25;
+export const ACTIVE_AFFECTED_THRESHOLD = 0.9;
+
+/**
+ * Verdict rules, in order. Structure alone (same epic or component) and generic words alone are never
+ * evidence of impact.
+ * - affected: a blocking link, a conflict sentence, or work in progress that either mentions what the
+ *   change introduces or scores high on shared terms and structure.
+ * - done work is at most "maybe": it may need rework, but nothing is in flight.
+ */
 export function verdictFor(c: Candidate, edges: RawEdge[], s: TextSignal, score: number): Verdict {
   const overlap = s.core.length + s.added.length > 0;
   if (!overlap && !edges.some((e) => STRONG_LINKS.has(e.relation))) return 'unaffected';
-  if (c.statusCategory === 'done') return score >= 0.2 ? 'maybe' : 'unaffected';
+  if (c.statusCategory === 'done') return score >= MAYBE_THRESHOLD ? 'maybe' : 'unaffected';
   const active = c.statusCategory === 'indeterminate';
-  if (has(edges, 'blocks', 'blocked-by') || s.conflict || (s.added.length > 0 && active)) return 'affected';
-  return score >= 0.2 ? 'maybe' : 'unaffected';
+  if (has(edges, 'blocks', 'blocked-by') || s.conflict) return 'affected';
+  if (active && (s.added.length > 0 || score >= ACTIVE_AFFECTED_THRESHOLD)) return 'affected';
+  return score >= MAYBE_THRESHOLD ? 'maybe' : 'unaffected';
 }
 
 function confidenceFor(verdict: Verdict, score: number, s: TextSignal): number {

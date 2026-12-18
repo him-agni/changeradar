@@ -54,27 +54,52 @@ export function terms(text: string): string[] {
   return out;
 }
 
+/**
+ * Common business words. They still count as shared terms, but weakly: "admin" or "address" appear on
+ * many unrelated pages, so on their own they are not evidence that an item is affected.
+ */
+export const GENERIC = new Set(
+  (
+    'admin administrator enterprise organization organisation account address business member owner ' +
+    'manager group setting option feature information data detail report link list number name type ' +
+    'status process service request support provide provided include includes'
+  ).split(' '),
+);
+
 export interface ChangeTerms {
-  /** Every term in the new version of the change. */
+  /** Every distinctive (non-generic) term in the new version of the change. */
   all: string[];
-  /** Terms the new version introduces that the old version did not have. */
+  /** Distinctive terms the new version introduces that the old version did not have. */
   added: string[];
-  /** Terms in the new title, which describe the change most directly. */
+  /** Distinctive terms in the new title: the change's core subject. */
   title: string[];
+  /** Generic terms in the new version, which count only weakly. */
+  generic: string[];
 }
 
 export function changeTerms(after: { title: string; text: string }, before?: { title: string; text: string }): ChangeTerms {
-  const title = terms(after.title);
-  const all = terms(`${after.title}\n${after.text}`);
-  if (!before) return { all, added: [], title };
+  const every = terms(`${after.title}\n${after.text}`);
+  const all = every.filter((t) => !GENERIC.has(t));
+  const generic = every.filter((t) => GENERIC.has(t));
+  const title = terms(after.title).filter((t) => !GENERIC.has(t));
+  if (!before) return { all, added: [], title, generic };
   const old = new Set(terms(`${before.title}\n${before.text}`));
-  return { all, added: all.filter((t) => !old.has(t)), title };
+  return { all, added: all.filter((t) => !old.has(t)), title, generic };
 }
 
-/** Terms to search for: what the change introduces first, then its title terms, then the rest. */
-export function queryTerms(ct: ChangeTerms, max = 6): string[] {
-  const ordered = [...ct.added, ...ct.title, ...ct.all];
-  return [...new Set(ordered)].slice(0, max);
+/**
+ * Two search groups, run as separate queries so a common word in one cannot crowd out the other:
+ * - introduced: what the change adds (sso, saml...), the strongest signal of new impact.
+ * - topic: the change's core subject from its title (login, email), which finds work built on the old behavior.
+ */
+export function queryGroups(ct: ChangeTerms): { introduced: string[]; topic: string[] } {
+  const introduced = ct.added.slice(0, 5);
+  const topic = ct.title.filter((t) => !introduced.includes(t)).slice(0, 4);
+  // Without history there is nothing "introduced"; search the title terms plus the next most important terms.
+  if (introduced.length === 0) {
+    return { introduced: ct.all.filter((t) => !topic.includes(t)).slice(0, 4), topic };
+  }
+  return { introduced, topic };
 }
 
 /**
