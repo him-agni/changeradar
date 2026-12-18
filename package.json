@@ -1,0 +1,20 @@
+{
+  "name": "changeradar",
+  "version": "0.1.0",
+  "description": "Forge app: before you change a requirement, see exactly what you will break and who needs to know.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build:panel": "npm --prefix static/panel run build",
+    "typecheck": "tsc --noEmit -p tsconfig.json && npm --prefix static/panel run typecheck",
+    "lint:manifest": "forge lint"
+  },
+  "dependencies": {
+    "@forge/api": "8.6.1",
+    "@forge/resolver": "2.0.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "5.9.3"
+  }
+}
