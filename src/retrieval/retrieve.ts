@@ -4,7 +4,7 @@
  */
 import api, { assumeTrustedRoute } from '@forge/api';
 import type { ChangeInfo, RetrievalBundle } from '../types';
-import { changeTerms, queryTerms } from '../core/terms';
+import { changeTerms, queryGroups } from '../core/terms';
 import { findRelatedIssues, getChange } from './jira';
 import { findRelatedPages } from './confluence';
 
@@ -31,16 +31,16 @@ async function nameOwners(bundle: RetrievalBundle): Promise<void> {
 
 export async function retrieve(change: ChangeInfo, raw: Parameters<typeof findRelatedIssues>[1]): Promise<RetrievalBundle> {
   const ct = changeTerms(change.after, change.before);
-  const q = queryTerms(ct);
+  const groups = queryGroups(ct);
   const [jira, confluence] = await Promise.all([
-    findRelatedIssues(change, raw, q),
-    findRelatedPages(change, q, ct.all),
+    findRelatedIssues(change, raw, groups),
+    findRelatedPages(change, groups, ct),
   ]);
   const bundle: RetrievalBundle = {
     change,
     candidates: [...jira.candidates, ...confluence.candidates],
     edges: [...jira.edges, ...confluence.edges],
-    notes: [`terms: ${q.length}`, ...jira.notes, ...confluence.notes],
+    notes: [`terms: ${groups.introduced.length}+${groups.topic.length}`, ...jira.notes, ...confluence.notes],
   };
   await nameOwners(bundle);
   return bundle;

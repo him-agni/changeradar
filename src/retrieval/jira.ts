@@ -125,7 +125,11 @@ export interface JiraFindings {
 }
 
 /** Runs the link, mention, epic, component and keyword queries in parallel. */
-export async function findRelatedIssues(change: ChangeInfo, raw: JiraIssue, queryTerms: string[]): Promise<JiraFindings> {
+export async function findRelatedIssues(
+  change: ChangeInfo,
+  raw: JiraIssue,
+  groups: { introduced: string[]; topic: string[] },
+): Promise<JiraFindings> {
   const key = change.key;
   const edges: RawEdge[] = [];
   const notes: string[] = [];
@@ -144,7 +148,11 @@ export async function findRelatedIssues(change: ChangeInfo, raw: JiraIssue, quer
     linkKeys.push(other);
   }
 
-  const keywordClauses = queryTerms.flatMap(searchPhrases).map((p) => `text ~ ${phrase(p)}`);
+  // One text query per term group, so common topic words cannot crowd out what the change introduces.
+  const textQuery = (group: string[]) => {
+    const clauses = group.flatMap(searchPhrases).map((p) => `text ~ ${phrase(p)}`);
+    return clauses.length ? `(${clauses.join(' OR ')}) AND key != ${key} ORDER BY updated DESC` : '';
+  };
   const queries: [string, string, number][] = [
     ['links', linkKeys.length ? `key in (${linkKeys.join(',')})` : '', 50],
     ['mentions', `text ~ ${quote(key)} AND key != ${key}`, PER_QUERY],
@@ -156,11 +164,8 @@ export async function findRelatedIssues(change: ChangeInfo, raw: JiraIssue, quer
         15,
       ],
     ),
-    [
-      'keywords',
-      keywordClauses.length ? `(${keywordClauses.join(' OR ')}) AND key != ${key} ORDER BY updated DESC` : '',
-      30,
-    ],
+    ['introduced terms', textQuery(groups.introduced), 20],
+    ['topic terms', textQuery(groups.topic), 20],
   ];
 
   const results = await Promise.all(

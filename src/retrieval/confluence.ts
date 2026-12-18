@@ -7,8 +7,8 @@ import type { Candidate, ChangeInfo, RawEdge } from '../types';
 import { mentionedAccountIds, snippet, storageToText } from '../core/text';
 import { searchPhrases, terms } from '../core/terms';
 
-const SEARCH_LIMIT = 25;
-const BODY_LIMIT = 10;
+const SEARCH_LIMIT = 15;
+const BODY_LIMIT = 12;
 
 interface CqlResult {
   content?: { id: string; type: string; title: string; _links?: { webui?: string } };
@@ -46,13 +46,18 @@ export interface ConfluenceFindings {
   notes: string[];
 }
 
-export async function findRelatedPages(change: ChangeInfo, queryTerms: string[], allTerms: string[]): Promise<ConfluenceFindings> {
+export async function findRelatedPages(
+  change: ChangeInfo,
+  groups: { introduced: string[]; topic: string[] },
+  ct: { all: string[]; added: string[] },
+): Promise<ConfluenceFindings> {
   const notes: string[] = [];
   const edges: RawEdge[] = [];
-  const phrases = queryTerms.flatMap(searchPhrases);
-  const keywordCql = phrases.length
-    ? `type = page AND (${phrases.map((p) => `text ~ ${quote(p)}`).join(' OR ')})`
-    : '';
+  // One CQL query per term group, so common topic words cannot crowd out what the change introduces.
+  const textCql = (group: string[]) => {
+    const phrases = group.flatMap(searchPhrases);
+    return phrases.length ? `type = page AND (${phrases.map((p) => `text ~ ${quote(p)}`).join(' OR ')})` : '';
+  };
 
   const run = async (name: string, q: string) => {
     if (!q) return [] as CqlResult[];
@@ -65,22 +70,26 @@ export async function findRelatedPages(change: ChangeInfo, queryTerms: string[],
       return [] as CqlResult[];
     }
   };
-  const [mentions, keywords] = await Promise.all([
+  const [mentions, introduced, topic] = await Promise.all([
     run('mentions', `type = page AND text ~ ${quote(change.key)}`),
-    run('keywords', keywordCql),
+    run('introduced terms', textCql(groups.introduced)),
+    run('topic terms', textCql(groups.topic)),
   ]);
 
-  // Rank search hits by how many of the change's terms their title and excerpt share.
-  const termSet = new Set(allTerms);
+  // Rank search hits by shared terms in title and excerpt; terms the change introduces count double.
+  const termSet = new Set(ct.all);
+  const addedSet = new Set(ct.added);
   const mentionIds = new Set(mentions.map((r) => r.content?.id));
   const hits = new Map<string, CqlResult>();
-  for (const r of [...mentions, ...keywords]) if (r.content?.type === 'page') hits.set(r.content.id, r);
+  for (const r of [...mentions, ...introduced, ...topic]) if (r.content?.type === 'page') hits.set(r.content.id, r);
   const ranked = [...hits.values()]
     .map((r) => ({
       r,
       score:
         (mentionIds.has(r.content!.id) ? 10 : 0) +
-        terms(`${r.content!.title}\n${clean(r.excerpt)}`).filter((t) => termSet.has(t)).length,
+        terms(`${r.content!.title}\n${clean(r.excerpt)}`)
+          .filter((t) => termSet.has(t))
+          .reduce((sum, t) => sum + (addedSet.has(t) ? 2 : 1), 0),
     }))
     .sort((a, b) => b.score - a.score)
     .slice(0, BODY_LIMIT);
