@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "preview": "vite --config vite.preview.config.mts"
   },
   "dependencies": {
     "@forge/bridge": "7.5.1",
+    "@xyflow/react": "13.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
