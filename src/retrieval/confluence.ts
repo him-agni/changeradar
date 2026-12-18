@@ -1,0 +1,115 @@
+/**
+ * Confluence retrieval, as the current user. CQL finds pages that mention the issue key or the change's
+ * terms; bodies are fetched only for the 10 most promising pages to keep the analysis fast.
+ */
+import api, { route } from '@forge/api';
+import type { Candidate, ChangeInfo, RawEdge } from '../types';
+import { mentionedAccountIds, snippet, storageToText } from '../core/text';
+import { searchPhrases, terms } from '../core/terms';
+
+const SEARCH_LIMIT = 25;
+const BODY_LIMIT = 10;
+
+interface CqlResult {
+  content?: { id: string; type: string; title: string; _links?: { webui?: string } };
+  excerpt?: string;
+  lastModified?: string;
+  resultGlobalContainer?: { title?: string };
+}
+
+async function cql(query: string): Promise<CqlResult[]> {
+  const res = await api.asUser().requestConfluence(route`/wiki/rest/api/search?cql=${query}&limit=${SEARCH_LIMIT}`);
+  if (!res.ok) throw new Error(`Confluence search ${res.status}`);
+  return ((await res.json()) as { results?: CqlResult[] }).results ?? [];
+}
+
+interface PageBody {
+  title: string;
+  ownerId?: string;
+  authorId?: string;
+  body?: { storage?: { value?: string } };
+  _links?: { webui?: string };
+}
+
+async function pageBody(id: string): Promise<PageBody | undefined> {
+  const res = await api.asUser().requestConfluence(route`/wiki/api/v2/pages/${id}?body-format=storage`);
+  return res.ok ? ((await res.json()) as PageBody) : undefined;
+}
+
+const quote = (s: string) => `"${s.replace(/"/g, '\\"')}"`;
+const pageUrl = (webui?: string) => (webui ? `/wiki${webui}` : '/wiki');
+const clean = (excerpt?: string) => (excerpt ?? '').replace(/@@@(end)?hl@@@/g, '').replace(/<[^>]+>/g, '');
+
+export interface ConfluenceFindings {
+  candidates: Candidate[];
+  edges: RawEdge[];
+  notes: string[];
+}
+
+export async function findRelatedPages(change: ChangeInfo, queryTerms: string[], allTerms: string[]): Promise<ConfluenceFindings> {
+  const notes: string[] = [];
+  const edges: RawEdge[] = [];
+  const phrases = queryTerms.flatMap(searchPhrases);
+  const keywordCql = phrases.length
+    ? `type = page AND (${phrases.map((p) => `text ~ ${quote(p)}`).join(' OR ')})`
+    : '';
+
+  const run = async (name: string, q: string) => {
+    if (!q) return [] as CqlResult[];
+    try {
+      const r = await cql(q);
+      notes.push(`confluence ${name}: ${r.length}`);
+      return r;
+    } catch (e) {
+      notes.push(`confluence ${name}: unavailable (${String(e).slice(0, 50)})`);
+      return [] as CqlResult[];
+    }
+  };
+  const [mentions, keywords] = await Promise.all([
+    run('mentions', `type = page AND text ~ ${quote(change.key)}`),
+    run('keywords', keywordCql),
+  ]);
+
+  // Rank search hits by how many of the change's terms their title and excerpt share.
+  const termSet = new Set(allTerms);
+  const mentionIds = new Set(mentions.map((r) => r.content?.id));
+  const hits = new Map<string, CqlResult>();
+  for (const r of [...mentions, ...keywords]) if (r.content?.type === 'page') hits.set(r.content.id, r);
+  const ranked = [...hits.values()]
+    .map((r) => ({
+      r,
+      score:
+        (mentionIds.has(r.content!.id) ? 10 : 0) +
+        terms(`${r.content!.title}\n${clean(r.excerpt)}`).filter((t) => termSet.has(t)).length,
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, BODY_LIMIT);
+
+  const pages = await Promise.all(ranked.map(({ r }) => pageBody(r.content!.id).then((b) => ({ r, b }))));
+
+  const candidates: Candidate[] = [];
+  for (const { r, b } of pages) {
+    const id = `page:${r.content!.id}`;
+    const html = b?.body?.storage?.value ?? '';
+    const text = html ? storageToText(html) : clean(r.excerpt);
+    // An "Owner:" mention at the top of the page wins; otherwise the page owner, then its author.
+    const ownerId = mentionedAccountIds(html.slice(0, 600))[0] ?? b?.ownerId ?? b?.authorId;
+    const url = pageUrl(b?._links?.webui ?? r.content!._links?.webui);
+    candidates.push({
+      id,
+      type: 'page',
+      title: r.content!.title,
+      text,
+      url,
+      owner: ownerId ? { accountId: ownerId } : undefined,
+      spaceKey: r.resultGlobalContainer?.title,
+      updated: r.lastModified,
+    });
+    if (mentionIds.has(r.content!.id)) {
+      const line = text.split('\n').find((l) => l.includes(change.key)) ?? `Mentions ${change.key}`;
+      edges.push({ target: id, relation: 'mentions', origin: 'confluence-cql', snippet: snippet(line), url });
+    }
+  }
+  notes.push(`confluence bodies: ${candidates.length}`);
+  return { candidates, edges, notes };
+}
