@@ -1,0 +1,319 @@
+{
+  "$comment": "ChangeRadar demo story. Local ids (e.g. auth-sso) are stable; site keys are assigned at load time and recorded in .seed-state.json. People are display names of the demo site's sample users. The same file drives the answer-key tests and demo mode.",
+  "story": {
+    "changedIssue": "auth-sso",
+    "before": "Add email login",
+    "after": "Add email or SSO login"
+  },
+  "people": {
+    "pm": "Himani Agrawal",
+    "techLead": "Ada Isadora",
+    "qaLead": "Cassi Owens",
+    "platformEngineer": "Kevin Campbell",
+    "securityLead": "Ryan Lee",
+    "docsOwner": "Emma Paris",
+    "auditOwner": "Jennifer Evans",
+    "authDev": "Alana Grant",
+    "sessionOwner": "Mitch Davis",
+    "mobileDev": "Max Taylor"
+  },
+  "projects": [
+    {
+      "key": "AUTH",
+      "name": "Identity and Access",
+      "create": true,
+      "lead": "techLead",
+      "components": ["Identity", "Web"]
+    },
+    { "key": "PLAT", "create": false, "components": ["Identity"] },
+    { "key": "MOBL", "create": false, "components": [] }
+  ],
+  "issues": [
+    {
+      "id": "auth-epic",
+      "project": "AUTH",
+      "type": "Epic",
+      "summary": "Sign-in modernization",
+      "description": ["Modernize how customers sign in to the web app: a cleaner login form, safer sessions and better recovery flows."],
+      "assignee": "techLead",
+      "status": "In Progress"
+    },
+    {
+      "id": "auth-login-form",
+      "project": "AUTH",
+      "type": "Story",
+      "summary": "Email and password login form",
+      "description": ["Build the login form with email and password fields, inline validation and a 'Forgot password' link."],
+      "assignee": "authDev",
+      "components": ["Identity", "Web"],
+      "epic": "auth-epic",
+      "status": "Done"
+    },
+    {
+      "id": "auth-remember-me",
+      "project": "AUTH",
+      "type": "Story",
+      "summary": "Remember me checkbox",
+      "description": ["Keep the user signed in for 30 days when 'Remember me' is ticked."],
+      "assignee": "authDev",
+      "components": ["Web"],
+      "epic": "auth-epic",
+      "status": "Done"
+    },
+    {
+      "id": "auth-rate-limit",
+      "project": "AUTH",
+      "type": "Story",
+      "summary": "Rate limit failed login attempts",
+      "description": ["Throttle repeated failed attempts per IP address to slow down credential stuffing."],
+      "assignee": "authDev",
+      "components": ["Identity"],
+      "epic": "auth-epic",
+      "status": "Done"
+    },
+    {
+      "id": "auth-lockout",
+      "project": "AUTH",
+      "type": "Story",
+      "summary": "Lock account after repeated failed attempts",
+      "description": ["After 10 failed attempts, lock the account for 15 minutes and email the owner."],
+      "assignee": "authDev",
+      "components": ["Identity"],
+      "epic": "auth-epic",
+      "status": "In Progress"
+    },
+    {
+      "id": "auth-profile",
+      "project": "AUTH",
+      "type": "Story",
+      "summary": "Profile settings page",
+      "description": ["Let users edit their display name, avatar and notification preferences."],
+      "assignee": "authDev",
+      "components": ["Web"],
+      "status": "To Do"
+    },
+    {
+      "id": "auth-verify-email",
+      "project": "AUTH",
+      "type": "Story",
+      "summary": "Verify email address on sign-up",
+      "description": ["Send a verification link after sign-up; unverified accounts can browse but not publish."],
+      "assignee": "authDev",
+      "components": ["Identity"],
+      "status": "Done"
+    },
+    {
+      "id": "auth-avatar",
+      "project": "AUTH",
+      "type": "Task",
+      "summary": "Limit avatar upload size to 2 MB",
+      "description": ["Reject larger files with a clear error message."],
+      "assignee": "authDev",
+      "components": ["Web"],
+      "status": "To Do"
+    },
+    {
+      "id": "auth-session-timeout",
+      "project": "AUTH",
+      "type": "Story",
+      "summary": "Session timeout after inactivity",
+      "description": ["Sign the user out after 30 minutes of inactivity and show a warning one minute before."],
+      "assignee": "sessionOwner",
+      "components": ["Identity"],
+      "status": "In Progress"
+    },
+    {
+      "id": "auth-dark-mode",
+      "project": "AUTH",
+      "type": "Task",
+      "summary": "Dark mode for the settings area",
+      "description": ["Apply the dark theme tokens to all settings screens."],
+      "assignee": "authDev",
+      "components": ["Web"],
+      "status": "To Do"
+    },
+    {
+      "id": "auth-error-copy",
+      "project": "AUTH",
+      "type": "Task",
+      "summary": "Localize form error messages",
+      "description": ["Move error strings into the translation files for French and German."],
+      "assignee": "authDev",
+      "components": ["Web"],
+      "status": "To Do"
+    },
+    {
+      "id": "auth-sso",
+      "project": "AUTH",
+      "type": "Story",
+      "summary": "Add email login",
+      "description": ["Customers sign in with their email address and a password. Passwords are stored hashed; the session lasts until sign-out or timeout."],
+      "assignee": "techLead",
+      "reporter": "pm",
+      "components": ["Identity", "Web"],
+      "epic": "auth-epic",
+      "status": "In Progress",
+      "changeAfterCreate": {
+        "summary": "Add email or SSO login",
+        "description": [
+          "Customers sign in with their email address and a password, or with single sign-on (SSO) through their company identity provider using SAML or OIDC.",
+          "Enterprise admins can require SSO for their whole organization. Users who sign in with SSO have no password in our system."
+        ]
+      }
+    },
+    {
+      "id": "auth-password-reset",
+      "project": "AUTH",
+      "type": "Story",
+      "summary": "Password reset flow",
+      "description": ["Users request a reset link by email; the link expires after one hour and can be used once."],
+      "assignee": "authDev",
+      "components": ["Identity"],
+      "epic": "auth-epic",
+      "status": "To Do"
+    },
+    {
+      "id": "auth-acceptance-tests",
+      "project": "AUTH",
+      "type": "Task",
+      "summary": "Login acceptance tests",
+      "description": [
+        "End-to-end tests for AUTH-12. Every test signs in with an email address and password, then checks the dashboard loads.",
+        "Covered: valid login, wrong password, locked account, remember me."
+      ],
+      "assignee": "qaLead",
+      "components": ["Identity"],
+      "epic": "auth-epic",
+      "status": "In Progress"
+    },
+    {
+      "id": "auth-ci-flake",
+      "project": "AUTH",
+      "type": "Bug",
+      "summary": "Flaky CI job on the settings test suite",
+      "description": ["The settings suite fails about one run in ten because of a timing issue in the avatar test."],
+      "assignee": "authDev",
+      "components": ["Web"],
+      "status": "To Do"
+    },
+    {
+      "id": "plat-provisioning",
+      "project": "PLAT",
+      "type": "Story",
+      "summary": "Admin user provisioning for enterprise accounts",
+      "description": [
+        "Enterprise admins invite users by email. Each invited user receives a link to set a password before their first sign-in.",
+        "Bulk invite from CSV, and deactivate users who leave."
+      ],
+      "assignee": "platformEngineer",
+      "components": ["Identity"],
+      "status": "In Progress"
+    },
+    {
+      "id": "plat-audit-log",
+      "project": "PLAT",
+      "type": "Story",
+      "summary": "Audit log for sign-in events",
+      "description": [
+        "Record login events (time, user, IP address, success or failure) so security can investigate suspicious access.",
+        "Retention: 400 days. Export to CSV for auditors."
+      ],
+      "assignee": "auditOwner",
+      "status": "To Do"
+    },
+    {
+      "id": "mobl-push-copy",
+      "project": "MOBL",
+      "type": "Task",
+      "summary": "Refresh push notification copy",
+      "description": ["Rewrite the five promotional push messages to match the new brand voice."],
+      "assignee": "mobileDev",
+      "status": "To Do"
+    }
+  ],
+  "links": [
+    { "type": "Blocks", "from": "auth-sso", "to": "auth-acceptance-tests", "$comment": "AUTH-12 blocks the acceptance tests" },
+    { "type": "Relates", "from": "auth-sso", "to": "auth-password-reset" },
+    { "type": "Relates", "from": "auth-sso", "to": "auth-session-timeout" }
+  ],
+  "space": {
+    "key": "IAM",
+    "name": "Identity and Access",
+    "description": "How customers sign in: requirements, test plans and decisions."
+  },
+  "pages": [
+    {
+      "id": "page-qa-plan",
+      "title": "QA test plan: login",
+      "owner": "qaLead",
+      "body": [
+        ["h2", "Scope"],
+        ["p", "This plan covers the customer login flow. Users sign in with an email address and a password; there is no other way to sign in."],
+        ["h2", "Test cases"],
+        ["li", "Valid email and password reaches the dashboard."],
+        ["li", "Wrong password shows an error and counts towards lockout."],
+        ["li", "Locked account shows the unlock instructions."],
+        ["li", "Password reset link signs the user in after a new password is set."],
+        ["h2", "Out of scope"],
+        ["p", "Mobile app login is tested by the mobile team."]
+      ]
+    },
+    {
+      "id": "page-decision-no-3p-auth",
+      "title": "Decision: no third-party authentication in 2026",
+      "owner": "securityLead",
+      "body": [
+        ["h2", "Status"],
+        ["p", "Decided, March 2026."],
+        ["h2", "Decision"],
+        ["p", "We will not integrate third-party identity providers in 2026. That includes SSO through SAML or OIDC and social login. All customers authenticate with an email address and a password that we store."],
+        ["h2", "Why"],
+        ["p", "Our security review capacity is committed to the SOC 2 audit this year, and every identity provider integration needs its own threat model."],
+        ["h2", "Revisit"],
+        ["p", "Q1 2027, or earlier if an enterprise deal requires it."]
+      ]
+    },
+    {
+      "id": "page-onboarding",
+      "title": "Onboarding guide: signing in for the first time",
+      "owner": "docsOwner",
+      "body": [
+        ["p", "Welcome! This guide walks new customers through their first sign-in."],
+        ["h2", "Step 1: open the login page"],
+        ["p", "Go to the app and click Sign in. You will see the login screen with two fields: email and password."],
+        ["h2", "Step 2: set your password"],
+        ["p", "If an admin invited you, use the link in your invitation email to choose a password first."],
+        ["h2", "Step 3: explore the dashboard"],
+        ["p", "After you sign in, the dashboard shows your recent projects."]
+      ]
+    },
+    {
+      "id": "page-team-rituals",
+      "title": "Identity team rituals",
+      "owner": "techLead",
+      "body": [
+        ["p", "Stand-up at 9:30, planning every second Monday, retro every second Friday."],
+        ["p", "On-call rotates weekly; the handover note goes in the team channel."]
+      ]
+    },
+    {
+      "id": "page-rate-limits",
+      "title": "API rate limits",
+      "owner": "platformEngineer",
+      "body": [
+        ["p", "Public API clients get 100 requests per minute per token. Bursts up to 200 are allowed for 10 seconds."],
+        ["p", "Exceeding the limit returns HTTP 429 with a Retry-After header."]
+      ]
+    },
+    {
+      "id": "page-mobile-release",
+      "title": "Mobile release checklist",
+      "owner": "mobileDev",
+      "body": [
+        ["li", "Bump the version number and build number."],
+        ["li", "Update the store screenshots if the UI changed."],
+        ["li", "Run the smoke test suite on both platforms."]
+      ]
+    }
+  ]
+}

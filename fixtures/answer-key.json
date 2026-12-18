@@ -1,0 +1,60 @@
+{
+  "$comment": "Expected verdicts when AUTH-12 changes from 'Add email login' to 'Add email or SSO login'. Ids refer to fixtures/seed.json. 'how' says how the item connects; only 3 of the 8 connected items are linked in Jira.",
+  "changedIssue": "auth-sso",
+  "items": [
+    {
+      "id": "auth-acceptance-tests",
+      "how": "explicit: blocked by AUTH-12, and its description mentions AUTH-12",
+      "verdict": "affected",
+      "reason": "Every acceptance test signs in with email and password; SSO login has no tests."
+    },
+    {
+      "id": "auth-password-reset",
+      "how": "explicit: relates to AUTH-12",
+      "verdict": "maybe",
+      "reason": "SSO users have no password to reset; the flow may need to hide or redirect for them."
+    },
+    {
+      "id": "auth-session-timeout",
+      "how": "explicit: relates to AUTH-12",
+      "verdict": "unaffected",
+      "reason": "Inactivity timeout works the same whichever way the user signed in."
+    },
+    {
+      "id": "plat-provisioning",
+      "how": "hidden: same component 'Identity' in another project, no link",
+      "verdict": "affected",
+      "reason": "Provisioning assumes invited users set a password; SSO users never do."
+    },
+    {
+      "id": "plat-audit-log",
+      "how": "hidden: mentions login events in its description, no link",
+      "verdict": "maybe",
+      "reason": "Sign-in events should record whether the user signed in with SSO or a password."
+    },
+    {
+      "id": "page-qa-plan",
+      "how": "hidden: Confluence page about login, no link",
+      "verdict": "affected",
+      "reason": "States that email and password is the only way to sign in."
+    },
+    {
+      "id": "page-decision-no-3p-auth",
+      "how": "hidden: past decision page that rules out SSO",
+      "verdict": "affected",
+      "reason": "Directly conflicts with adding SSO; the decision needs revisiting first."
+    },
+    {
+      "id": "page-onboarding",
+      "how": "hidden: guide that shows the old login screen",
+      "verdict": "maybe",
+      "reason": "Describes a login screen with only email and password fields."
+    },
+    {
+      "id": "mobl-push-copy",
+      "how": "none",
+      "verdict": "unaffected",
+      "reason": "Promotional push copy has nothing to do with sign-in."
+    }
+  ]
+}
