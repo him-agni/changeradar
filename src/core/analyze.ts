@@ -1,0 +1,299 @@
+/**
+ * Deterministic impact analysis: RetrievalBundle -> ImpactResult.
+ *
+ * 1. Work out the change's terms, and which terms the change introduces (new text vs Jira history).
+ * 2. Add text evidence to each candidate: shared terms, and "conflict" sentences that state an
+ *    exclusive rule (only / no other / will not ...) about something the change touches.
+ * 3. Pre-score every candidate from its edges, then assign a verdict with explicit rules.
+ * 4. Every shown item carries at least one edge, and every reason is built from those edges.
+ */
+import type {
+  Candidate,
+  Edge,
+  ImpactItem,
+  ImpactResult,
+  Notification,
+  RawEdge,
+  Relation,
+  RetrievalBundle,
+  Verdict,
+} from '../types';
+import { changeTerms, terms, type ChangeTerms } from './terms';
+import { sentences, snippet } from './text';
+
+export const MAX_ITEMS = 25;
+export const ALGORITHM_VERSION = 'rules-1';
+
+const EXPLICIT: ReadonlySet<Relation> = new Set(['blocks', 'blocked-by', 'relates', 'duplicates', 'mentions']);
+const STRONG_LINKS: ReadonlySet<Relation> = new Set(['blocks', 'blocked-by', 'duplicates', 'mentions']);
+
+/** Sentence cues that state an exclusive rule: if the change touches that rule, the item conflicts. */
+const CONFLICT_CUE =
+  /\b(only|no other|there is no|will not|won't|must not|cannot|can't|not (?:integrate|support|allow|offer))\b/i;
+
+interface TextSignal {
+  core: string[];
+  added: string[];
+  titleMatch: boolean;
+  bestSentence?: string;
+  conflict?: string;
+}
+
+/** Compares a candidate's text with the change's terms. */
+export function textSignal(c: Candidate, ct: ChangeTerms): TextSignal {
+  const addedSet = new Set(ct.added);
+  const changeSet = new Set(ct.all);
+  const titleTerms = new Set(terms(c.title));
+  const bodyTerms = new Set(terms(`${c.title}\n${c.text}`));
+
+  const matched = ct.all.filter((t) => bodyTerms.has(t));
+  const added = matched.filter((t) => addedSet.has(t));
+  const core = matched.filter((t) => !addedSet.has(t));
+  const titleMatch = [...titleTerms].some((t) => changeSet.has(t));
+
+  let bestSentence: string | undefined;
+  let bestCount = 0;
+  let conflict: string | undefined;
+  for (const s of sentences(c.text)) {
+    const st = terms(s).filter((t) => changeSet.has(t));
+    if (st.length > bestCount) {
+      bestCount = st.length;
+      bestSentence = s;
+    }
+    if (!conflict && st.length > 0 && CONFLICT_CUE.test(s)) conflict = s;
+  }
+  return { core, added, titleMatch, bestSentence, conflict };
+}
+
+const EXPLICIT_WEIGHT: Partial<Record<Relation, number>> = {
+  blocks: 1.0,
+  'blocked-by': 0.9,
+  duplicates: 0.7,
+  relates: 0.6,
+  mentions: 0.5,
+};
+
+interface Scored {
+  candidate: Candidate;
+  edges: RawEdge[];
+  signal: TextSignal;
+  prescore: number;
+  verdict: Verdict;
+  confidence: number;
+}
+
+function has(edges: RawEdge[], ...relations: Relation[]) {
+  return edges.some((e) => relations.includes(e.relation));
+}
+
+/** Pre-score from edges, text overlap and status. Also the whole result when no AI is used. */
+export function prescore(c: Candidate, edges: RawEdge[], s: TextSignal, changeAssignee?: string): number {
+  const overlap = s.core.length + s.added.length > 0;
+  let explicit = 0;
+  for (const e of edges) {
+    let w = EXPLICIT_WEIGHT[e.relation] ?? 0;
+    if (e.relation === 'relates' && !overlap) w = 0.25;
+    explicit = Math.max(explicit, w);
+  }
+  const structure = Math.min(
+    0.4,
+    (has(edges, 'same-component') ? 0.4 : 0) + (has(edges, 'same-epic') ? 0.3 : 0),
+  );
+  const text = Math.min(0.6, 0.12 * s.core.length + 0.2 * s.added.length + (s.titleMatch ? 0.1 : 0));
+  const conflict = s.conflict ? 0.5 : 0;
+
+  let score = explicit + structure + text + conflict;
+  if (c.statusCategory === 'done') score *= 0.5;
+  else if (c.statusCategory === 'indeterminate') score *= 1.15;
+  if (changeAssignee && c.owner?.accountId === changeAssignee) score += 0.05;
+  return Math.round(score * 100) / 100;
+}
+
+/** Verdict rules, in order. Structure alone (same epic or component) is never evidence of impact. */
+export function verdictFor(c: Candidate, edges: RawEdge[], s: TextSignal, score: number): Verdict {
+  const overlap = s.core.length + s.added.length > 0;
+  if (!overlap && !edges.some((e) => STRONG_LINKS.has(e.relation))) return 'unaffected';
+  if (c.statusCategory === 'done') return score >= 0.2 ? 'maybe' : 'unaffected';
+  const active = c.statusCategory === 'indeterminate';
+  if (has(edges, 'blocks', 'blocked-by') || s.conflict || (s.added.length > 0 && active)) return 'affected';
+  return score >= 0.2 ? 'maybe' : 'unaffected';
+}
+
+function confidenceFor(verdict: Verdict, score: number, s: TextSignal): number {
+  const c =
+    verdict === 'affected'
+      ? 0.55 + score / 4
+      : verdict === 'maybe'
+        ? 0.35 + Math.min(0.3, score / 4)
+        : s.core.length + s.added.length === 0
+          ? 0.75
+          : 0.5;
+  return Math.round(Math.min(0.95, c) * 100) / 100;
+}
+
+function listTerms(t: string[]): string {
+  const shown = t.slice(0, 4).map((x) => (x.length <= 4 ? x.toUpperCase() : x));
+  return shown.length <= 1 ? shown.join('') : `${shown.slice(0, -1).join(', ')} and ${shown[shown.length - 1]}`;
+}
+
+/** Builds the reason from the strongest evidence, so every sentence is checkable. */
+function reasonFor(changeKey: string, x: Scored): string {
+  const { edges, signal: s, verdict, candidate: c } = x;
+  const parts: string[] = [];
+  const link = edges.find((e) => EXPLICIT.has(e.relation) && e.relation !== 'mentions');
+  if (verdict === 'unaffected' && link) {
+    return `Linked to ${changeKey} (${link.detail ?? link.relation}), but shares no terms with the change.`;
+  }
+  if (has(edges, 'blocks')) parts.push(`Blocked by ${changeKey}`);
+  else if (has(edges, 'blocked-by')) parts.push(`Blocks ${changeKey}`);
+  else if (link) parts.push(`Linked to ${changeKey} (${link.detail ?? link.relation})`);
+  if (has(edges, 'mentions')) parts.push(`mentions ${changeKey} directly`);
+  if (s.conflict) parts.push(`says "${snippet(s.conflict, 110)}"`);
+  if (s.added.length) parts.push(`mentions ${listTerms(s.added)}, which the change introduces`);
+  else if (s.core.length) parts.push(`covers ${listTerms(s.core)}`);
+  const comp = edges.find((e) => e.relation === 'same-component');
+  if (comp && parts.length < 3) parts.push(`shares the ${comp.detail} component`);
+  if (c.status && c.statusCategory !== 'new') parts.push(`status ${c.status}`);
+  const text = parts.join('; ');
+  return text.charAt(0).toUpperCase() + text.slice(1) + '.';
+}
+
+function actionFor(x: Scored): string {
+  const { candidate: c, verdict, signal } = x;
+  if (verdict === 'unaffected') return 'No action needed';
+  if (c.type === 'page') {
+    if (signal.conflict && /decision/i.test(c.title)) return 'Revisit this decision before approving the change';
+    return verdict === 'affected' ? 'Update the page for the new behavior' : 'Check whether the page needs an update';
+  }
+  if (verdict === 'affected') {
+    return /\b(test|qa)\b/i.test(c.title) ? 'Add test cases for the new behavior' : 'Review scope and acceptance criteria';
+  }
+  return 'Confirm with the owner';
+}
+
+const VERDICT_RANK: Record<Verdict, number> = { affected: 0, maybe: 1, unaffected: 2 };
+
+export function analyze(bundle: RetrievalBundle, source: 'rules' | 'demo' = 'rules', now = new Date()): ImpactResult {
+  const { change } = bundle;
+  const ct = changeTerms(change.after, change.before);
+
+  // Group retrieval edges by candidate, and add text evidence.
+  const byTarget = new Map<string, RawEdge[]>();
+  for (const e of bundle.edges) {
+    if (!byTarget.has(e.target)) byTarget.set(e.target, []);
+    byTarget.get(e.target)!.push(e);
+  }
+
+  const scored: Scored[] = [];
+  for (const c of bundle.candidates) {
+    if (c.id === change.key) continue;
+    const edges = [...(byTarget.get(c.id) ?? [])];
+    const s = textSignal(c, ct);
+    const matchedTerms = [...s.added, ...s.core];
+    if (matchedTerms.length && s.bestSentence) {
+      edges.push({
+        target: c.id,
+        relation: 'text-match',
+        origin: 'text-analysis',
+        snippet: snippet(s.bestSentence),
+        url: c.url,
+        detail: matchedTerms.join(', '),
+      });
+    }
+    if (s.conflict) {
+      edges.push({ target: c.id, relation: 'conflict', origin: 'text-analysis', snippet: snippet(s.conflict), url: c.url });
+    }
+    if (edges.length === 0) continue; // Never show an item without evidence.
+    const score = prescore(c, edges, s, change.assignee?.accountId);
+    const verdict = verdictFor(c, edges, s, score);
+    scored.push({ candidate: c, edges, signal: s, prescore: score, verdict, confidence: confidenceFor(verdict, score, s) });
+  }
+
+  // Inferred-only items with no impact are noise: count them but do not show them.
+  const visible = scored.filter((x) => x.verdict !== 'unaffected' || x.edges.some((e) => EXPLICIT.has(e.relation)));
+  visible.sort((a, b) => VERDICT_RANK[a.verdict] - VERDICT_RANK[b.verdict] || b.prescore - a.prescore);
+  const shown = visible.slice(0, MAX_ITEMS);
+
+  const edges: Edge[] = [];
+  const items: ImpactItem[] = shown.map((x) => {
+    const edgeIds: string[] = [];
+    for (const e of x.edges) {
+      const id = `e${edges.length + 1}`;
+      edgeIds.push(id);
+      edges.push({
+        id,
+        source: change.key,
+        target: x.candidate.id,
+        kind: EXPLICIT.has(e.relation) ? 'explicit' : 'inferred',
+        relation: e.relation,
+        detail: e.detail,
+        evidence: {
+          origin: e.origin,
+          snippet: e.snippet,
+          url: e.url,
+          terms: e.relation === 'text-match' ? [...x.signal.added, ...x.signal.core] : undefined,
+        },
+      });
+    }
+    return {
+      nodeId: x.candidate.id,
+      type: x.candidate.type,
+      title: x.candidate.title,
+      url: x.candidate.url,
+      status: x.candidate.status,
+      owner: x.candidate.owner,
+      verdict: x.verdict,
+      confidence: x.confidence,
+      prescore: x.prescore,
+      reason: reasonFor(change.key, x),
+      suggestedAction: actionFor(x),
+      edgeIds,
+    };
+  });
+
+  const count = (v: Verdict) => items.filter((i) => i.verdict === v).length;
+  const linked = items.filter((i) => edges.some((e) => i.edgeIds.includes(e.id) && e.evidence.origin === 'jira-link')).length;
+  const found = count('affected') + count('maybe');
+  const summary =
+    `"${change.after.title}": ${count('affected')} affected and ${count('maybe')} maybe affected ` +
+    `across ${items.filter((i) => i.type === 'issue').length} issues and ${items.filter((i) => i.type === 'page').length} pages. ` +
+    `Jira links show ${linked}; ChangeRadar found ${found} that need a look.`;
+
+  return {
+    issueKey: change.key,
+    change: { before: change.before, after: change.after, addedTerms: ct.added, changeTerms: ct.all },
+    summary,
+    items,
+    edges,
+    notifications: notificationsFor(change.key, change.after.title, items),
+    source,
+    generatedAt: now.toISOString(),
+    issueUpdatedAt: change.updated,
+    stats: {
+      candidates: bundle.candidates.length,
+      shown: items.length,
+      explicit: edges.filter((e) => e.kind === 'explicit').length,
+      inferred: edges.filter((e) => e.kind === 'inferred').length,
+    },
+    notes: bundle.notes,
+  };
+}
+
+/** One drafted note per owner of an affected or maybe item. */
+function notificationsFor(changeKey: string, newTitle: string, items: ImpactItem[]): Notification[] {
+  const byOwner = new Map<string, ImpactItem[]>();
+  for (const i of items) {
+    if (i.verdict === 'unaffected' || !i.owner) continue;
+    if (!byOwner.has(i.owner.accountId)) byOwner.set(i.owner.accountId, []);
+    byOwner.get(i.owner.accountId)!.push(i);
+  }
+  return [...byOwner.entries()].map(([accountId, owned]) => ({
+    accountId,
+    displayName: owned[0].owner?.displayName,
+    nodeIds: owned.map((i) => i.nodeId),
+    message:
+      `${changeKey} is changing to "${newTitle}". Please check ` +
+      owned.map((i) => `${i.type === 'page' ? `"${i.title}"` : i.nodeId} (${i.verdict === 'affected' ? 'likely affected' : 'may be affected'})`).join(', ') +
+      '.',
+  }));
+}
