@@ -1,0 +1,66 @@
+modules:
+  # The ChangeRadar panel shown on every Jira issue (Custom UI, React + TypeScript).
+  jira:issuePanel:
+    - key: changeradar-panel
+      resource: panel
+      resolver:
+        function: resolver
+      viewportSize: large
+      title: ChangeRadar
+      icon: https://developer.atlassian.com/platform/forge/images/issue-panel-icon.svg
+
+  # Rovo agent: the AI layer. Rovo's model runs on the site's Rovo, so the app has no LLM cost.
+  rovo:agent:
+    - key: changeradar-agent
+      name: ChangeRadar
+      description: Explains which Jira work, Confluence pages and people a requirement change affects, with evidence.
+      prompt: resource:agent-prompts;agent-prompt.txt
+      conversationStarters:
+        - What does changing this issue affect?
+      actions:
+        - analyze-impact
+
+  # Read-only action the agent calls to fetch the evidence bundle for an issue.
+  action:
+    - key: analyze-impact
+      name: Analyze impact
+      function: analyzeImpactAction
+      actionVerb: GET
+      description: |
+        Returns the issues and pages connected to a Jira issue, with the evidence for each connection.
+        Use it whenever the user asks what a change to a Jira issue affects.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The key of the Jira issue being changed, for example AUTH-12.
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: analyzeImpactAction
+      handler: index.analyzeImpactAction
+
+resources:
+  - key: panel
+    path: static/panel/build
+  - key: agent-prompts
+    path: resources/agent
+
+permissions:
+  scopes:
+    - read:jira-work
+
+app:
+  runtime:
+    name: nodejs26.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/db367cb8-5eb8-4762-8c78-1e670a15d75a
+  # Jira is where the app lives; Confluence is optional so the app can search pages.
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
