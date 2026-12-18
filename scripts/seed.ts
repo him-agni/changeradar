@@ -228,11 +228,12 @@ async function createLinks() {
   for (const link of seed.links) {
     const id = `${link.type}:${link.from}:${link.to}`;
     if (state.links.includes(id)) continue;
-    // Jira REST: outwardIssue is the source of the outward verb ("AUTH-12 blocks AUTH-14").
+    // Jira's create-link API is counter-intuitive: inwardIssue is the issue that gets the OUTWARD verb.
+    // So "AUTH-12 blocks AUTH-14" needs inwardIssue = AUTH-12, outwardIssue = AUTH-14 (verified on the site).
     await call('POST', '/rest/api/3/issueLink', {
       type: { name: link.type },
-      outwardIssue: { key: state.issues[link.from] },
-      inwardIssue: { key: state.issues[link.to] },
+      inwardIssue: { key: state.issues[link.from] },
+      outwardIssue: { key: state.issues[link.to] },
     });
     state.links.push(id);
     saveState();
@@ -279,11 +280,21 @@ async function verify() {
   const changedKey = state.issues['auth-sso'];
   if (changedKey !== 'AUTH-12') console.warn(`  ! The changed issue is ${changedKey}, not AUTH-12`);
   const data = await call<{
-    fields: { summary: string; issuelinks: { type: { outward: string }; outwardIssue?: { key: string } }[] };
+    fields: {
+      summary: string;
+      issuelinks: {
+        type: { outward: string; inward: string };
+        outwardIssue?: { key: string };
+        inwardIssue?: { key: string };
+      }[];
+    };
   }>('GET', `/rest/api/3/issue/${changedKey}?fields=summary,issuelinks`);
   console.log(`\n${changedKey}: ${data.fields.summary}`);
   for (const l of data.fields.issuelinks) {
-    if (l.outwardIssue) console.log(`  ${l.type.outward} ${l.outwardIssue.key}`);
+    const line = l.outwardIssue
+      ? `${l.type.outward} ${l.outwardIssue.key}`
+      : `${l.type.inward} ${l.inwardIssue?.key}`;
+    console.log(`  ${line}`);
   }
 }
 
