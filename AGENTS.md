@@ -21,3 +21,7 @@ Pitch: before you change a requirement, see exactly what you will break and who 
 - Rebuild the panel (`npm run build:panel`) before `forge deploy`.
 - Deploy to `development` unless told otherwise. Never deploy with `--no-verify`.
 - Use the Forge MCP docs tools for current module syntax, scopes and APIs rather than memory.
+
+## Tests
+
+- `npm test` runs vitest against the demo fixture and answer key. On Windows, run it from `C:\dev\ChangeRadar` with an uppercase drive letter: a lowercase `c:` path loads vitest twice and fails with "Cannot read properties of undefined (reading 'config')".

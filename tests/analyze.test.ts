@@ -1,0 +1,55 @@
+/**
+ * The demo story is the test suite: the analysis is correct when it finds the planted items with the
+ * expected verdicts, and never shows an item without evidence.
+ */
+import { describe, expect, it } from 'vitest';
+import answerKey from '../fixtures/answer-key.json';
+import { analyze, MAX_ITEMS } from '../src/core/analyze';
+import { demoBundle, demoNodeIds } from '../src/demo/fixtureBundle';
+
+const result = analyze(demoBundle(), 'demo', new Date('2026-12-18T12:00:00Z'));
+const ids = demoNodeIds();
+const verdictOf = (fixtureId: string) => result.items.find((i) => i.nodeId === ids[fixtureId])?.verdict ?? 'unaffected';
+
+describe('analysis of the AUTH-12 demo story', () => {
+  it('ranks at least 7 of the 8 connected answer-key items in the shown list', () => {
+    const connected = answerKey.items.filter((i) => i.how !== 'none');
+    const shown = connected.filter((i) => result.items.some((x) => x.nodeId === ids[i.id]));
+    expect(result.items.length).toBeLessThanOrEqual(MAX_ITEMS);
+    expect(shown.length).toBeGreaterThanOrEqual(7);
+  });
+
+  it('matches the expected verdict for at least 6 of the 9 answer-key items', () => {
+    const report = answerKey.items.map((i) => ({ id: i.id, expected: i.verdict, actual: verdictOf(i.id) }));
+    const correct = report.filter((r) => r.expected === r.actual);
+    // Printed so a failing run shows exactly which items moved.
+    console.table(report);
+    expect(correct.length).toBeGreaterThanOrEqual(6);
+  });
+
+  it('never shows the unrelated decoy', () => {
+    expect(result.items.some((i) => i.nodeId === ids['mobl-push-copy'])).toBe(false);
+  });
+
+  it('gives every item at least one edge, and every edge id exists', () => {
+    const edgeIds = new Set(result.edges.map((e) => e.id));
+    for (const item of result.items) {
+      expect(item.edgeIds.length).toBeGreaterThan(0);
+      for (const id of item.edgeIds) expect(edgeIds.has(id)).toBe(true);
+    }
+  });
+
+  it('keeps every evidence snippet within 300 characters', () => {
+    for (const e of result.edges) expect(e.evidence.snippet.length).toBeLessThanOrEqual(300);
+  });
+
+  it('works out what the change introduces from the old and new text', () => {
+    expect(result.change.addedTerms).toEqual(expect.arrayContaining(['sso', 'idp', 'saml', 'oidc']));
+    expect(result.change.addedTerms).not.toContain('email');
+  });
+
+  it('drafts one note per owner of an affected or maybe item', () => {
+    const owners = new Set(result.items.filter((i) => i.verdict !== 'unaffected' && i.owner).map((i) => i.owner!.accountId));
+    expect(result.notifications.map((n) => n.accountId).sort()).toEqual([...owners].sort());
+  });
+});
