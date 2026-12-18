@@ -1,0 +1,39 @@
+/**
+ * Stand-in for @forge/bridge in the local preview: serves the demo fixture through the real
+ * analysis code, so the panel can be checked without deploying. Query parameters:
+ *   live=demo|empty|error  what Analyze impact returns (default demo data labelled as live)
+ *   delay=ms               simulated backend time (default 300)
+ *   rovo=off               pretend Rovo is not enabled
+ */
+import { analyze } from '../../../src/core/analyze';
+import { demoBundle } from '../../../src/demo/fixtureBundle';
+
+const params = new URLSearchParams(location.search);
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export async function invoke(key: string): Promise<unknown> {
+  await wait(Number(params.get('delay') ?? 300));
+  const demo = { ...analyze(demoBundle(), 'demo'), cached: false };
+  if (key === 'loadDemo') return demo;
+  if (key === 'analyzeIssue') {
+    const live = params.get('live') ?? 'demo';
+    if (live === 'error') throw new Error('Simulated failure');
+    if (live === 'empty') return { ...demo, items: [], edges: [], notifications: [], source: 'rules' };
+    return { ...demo, source: 'rules' };
+  }
+  throw new Error(`Unknown resolver ${key}`);
+}
+
+export const view = {
+  getContext: async () => ({ extension: { issue: { key: 'AUTH-12' } } }),
+  theme: { enable: async () => undefined },
+};
+
+export const rovo = {
+  isEnabled: async () => params.get('rovo') !== 'off',
+  open: async (opts: unknown) => console.info('rovo.open', opts),
+};
+
+export const router = {
+  open: async (url: string) => console.info('router.open', url),
+};
