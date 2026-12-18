@@ -270,7 +270,10 @@ export function analyze(bundle: RetrievalBundle, source: 'rules' | 'demo' = 'rul
   });
 
   const count = (v: Verdict) => items.filter((i) => i.verdict === v).length;
-  const linked = items.filter((i) => edges.some((e) => i.edgeIds.includes(e.id) && e.evidence.origin === 'jira-link')).length;
+  // Count by relation, not origin, so demo-mode links count the same as live Jira links.
+  const linked = items.filter((i) =>
+    edges.some((e) => i.edgeIds.includes(e.id) && EXPLICIT.has(e.relation) && e.relation !== 'mentions'),
+  ).length;
   const found = count('affected') + count('maybe');
   const summary =
     `"${change.after.title}": ${count('affected')} affected and ${count('maybe')} maybe affected ` +

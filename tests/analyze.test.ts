@@ -52,4 +52,8 @@ describe('analysis of the AUTH-12 demo story', () => {
     const owners = new Set(result.items.filter((i) => i.verdict !== 'unaffected' && i.owner).map((i) => i.owner!.accountId));
     expect(result.notifications.map((n) => n.accountId).sort()).toEqual([...owners].sort());
   });
+
+  it('counts demo links the same way as live Jira links in the summary', () => {
+    expect(result.summary).toContain('Jira links show 3;');
+  });
 });
