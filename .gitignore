@@ -57,3 +57,6 @@ static/panel/build/
 # Local env files
 .env
 .env.*
+
+# Site-specific seed progress (keys and ids on one site)
+fixtures/.seed-state.json
