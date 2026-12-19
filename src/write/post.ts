@@ -44,7 +44,10 @@ async function jira(path: ReturnType<typeof route>, method: string, body?: unkno
 /** The project's Task type, or its first standard (non-subtask, non-epic) type. */
 async function taskTypeId(projectKey: string): Promise<string | undefined> {
   const res = await jira(route`/rest/api/3/issue/createmeta/${projectKey}/issuetypes?maxResults=50`, 'GET');
-  if (!res.ok) return undefined;
+  if (!res.ok) {
+    console.warn(`issue types for ${projectKey} failed with status ${res.status}`);
+    return undefined;
+  }
   const body = res.json as { issueTypes?: TypeInfo[]; values?: TypeInfo[] } | undefined;
   const types = body?.issueTypes ?? body?.values ?? [];
   const standard = types.filter((t) => !t.subtask && t.name.toLowerCase() !== 'epic');
@@ -63,7 +66,10 @@ async function createFollowUps(plan: ApprovalPlan, projectKey: string, siteUrl: 
   if (plan.followUps.length === 0) return { created, failed };
 
   const typeId = await taskTypeId(projectKey);
-  if (!typeId) return { created, failed: plan.followUps.map((i) => i.nodeId) };
+  if (!typeId) {
+    console.warn(`follow-ups for ${plan.issueKey}: no task type found in ${projectKey}`);
+    return { created, failed: plan.followUps.map((i) => i.nodeId) };
+  }
 
   for (const item of plan.followUps) {
     const { summary, description } = buildTask(item, plan.issueKey, siteUrl);
@@ -77,16 +83,20 @@ async function createFollowUps(plan: ApprovalPlan, projectKey: string, siteUrl: 
     }
     const key = (res.json as { key?: string } | undefined)?.key;
     if (!res.ok || !key) {
+      // Field names only: Jira's error values can echo issue text.
+      const fields = Object.keys((res.json as { errors?: Record<string, unknown> } | undefined)?.errors ?? {});
+      console.warn(`follow-up for ${item.nodeId} failed with status ${res.status}; fields: ${fields.join(', ') || 'none'}`);
       failed.push(item.nodeId);
       continue;
     }
     created.push({ key, nodeId: item.nodeId });
     // "Relates" exists on every site by default; a failed link still leaves the task.
-    await jira(route`/rest/api/3/issueLink`, 'POST', {
+    const link = await jira(route`/rest/api/3/issueLink`, 'POST', {
       type: { name: 'Relates' },
       inwardIssue: { key },
       outwardIssue: { key: plan.issueKey },
     });
+    if (!link.ok) console.warn(`link ${key} to ${plan.issueKey} failed with status ${link.status}`);
   }
   return { created, failed };
 }
@@ -115,7 +125,8 @@ export async function postApproval(
   await kvs.set(`audit:${plan.issueKey}:${postedAt}`, audit);
   await kvs.set(lastPostKey(plan.issueKey), audit);
   console.log(
-    `posted ${plan.issueKey}: comment ${commentId}, ${audit.mentioned.length} mentions, ${created.length} tasks, ${failed.length} failed`,
+    `posted ${plan.issueKey}: comment ${commentId}, ${audit.mentioned.length} mentions, ` +
+      `${plan.followUps.length} follow-ups asked, ${created.length} created, ${failed.length} failed`,
   );
 
   return {
