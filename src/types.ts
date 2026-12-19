@@ -61,15 +61,7 @@ export interface Candidate {
  * - text-match: shares terms with the change. conflict: states something the change contradicts.
  */
 export type Relation =
-  | 'blocks'
-  | 'blocked-by'
-  | 'relates'
-  | 'duplicates'
-  | 'mentions'
-  | 'same-component'
-  | 'same-epic'
-  | 'text-match'
-  | 'conflict';
+  'blocks' | 'blocked-by' | 'relates' | 'duplicates' | 'mentions' | 'same-component' | 'same-epic' | 'text-match' | 'conflict';
 
 /** Where the evidence came from. */
 export type Origin = 'jira-link' | 'jira-jql' | 'confluence-cql' | 'text-analysis' | 'demo';
@@ -123,6 +115,8 @@ export interface ImpactItem {
   url: string;
   status?: string;
   owner?: Person;
+  /** Where the item lives, e.g. "Jira project AUTH" or "Confluence space Human Resources". */
+  where?: string;
   verdict: Verdict;
   /** 0 to 1. */
   confidence: number;

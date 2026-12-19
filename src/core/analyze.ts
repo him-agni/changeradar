@@ -12,7 +12,7 @@ import { changeTerms, terms, type ChangeTerms } from './terms';
 import { sentences, snippet } from './text';
 
 export const MAX_ITEMS = 25;
-export const ALGORITHM_VERSION = 'rules-5';
+export const ALGORITHM_VERSION = 'rules-6';
 
 const EXPLICIT: ReadonlySet<Relation> = new Set(['blocks', 'blocked-by', 'relates', 'duplicates', 'mentions']);
 const STRONG_LINKS: ReadonlySet<Relation> = new Set(['blocks', 'blocked-by', 'duplicates', 'mentions']);
@@ -140,6 +140,11 @@ function listTerms(t: string[]): string {
   return shown.length <= 1 ? shown.join('') : `${shown.slice(0, -1).join(', ')} and ${shown[shown.length - 1]}`;
 }
 
+function whereOf(c: Candidate): string | undefined {
+  if (c.type === 'page') return c.spaceKey ? `Confluence space ${c.spaceKey}` : undefined;
+  return c.projectKey ? `Jira project ${c.projectKey}` : undefined;
+}
+
 /** Builds the reason from the strongest evidence, so every sentence is checkable. */
 function reasonFor(changeKey: string, x: Scored): string {
   const { edges, signal: s, verdict, candidate: c } = x;
@@ -246,6 +251,7 @@ export function analyze(bundle: RetrievalBundle, source: 'rules' | 'demo' = 'rul
       url: x.candidate.url,
       status: x.candidate.status,
       owner: x.candidate.owner,
+      where: whereOf(x.candidate),
       verdict: x.verdict,
       confidence: x.confidence,
       prescore: x.prescore,

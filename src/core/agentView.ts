@@ -29,6 +29,7 @@ export function forAgent(r: ImpactResult) {
       title: i.title,
       status: i.status,
       owner: i.owner?.displayName,
+      where: i.where,
       ruleVerdict: i.verdict,
       confidence: i.confidence,
       reason: i.reason,

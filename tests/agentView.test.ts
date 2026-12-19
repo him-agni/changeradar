@@ -23,6 +23,7 @@ describe('agent payload', () => {
     expect(payload.items.length).toBeGreaterThan(0);
     for (const item of payload.items) {
       expect(item.evidence.length).toBeGreaterThan(0);
+      expect(item.where).toMatch(/^(Jira project|Confluence space) /);
       for (const e of item.evidence) {
         expect(edgeIds.has(e.edgeId)).toBe(true);
         expect(e.snippet.length).toBeLessThanOrEqual(300);
