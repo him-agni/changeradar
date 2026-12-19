@@ -50,6 +50,14 @@ describe('approval', () => {
     expect(doc).not.toContain('#demo');
   });
 
+  it('lists every affected item, but only the maybe items of people who are mentioned', () => {
+    const [first] = everyone;
+    const plan = planApproval({ approved: true, notify: [first] }, result);
+    const affected = result.items.filter((i) => i.verdict === 'affected').map((i) => i.nodeId);
+    const theirs = result.notifications[0].nodeIds;
+    expect(plan.listed.map((i) => i.nodeId).sort()).toEqual([...new Set([...affected, ...theirs])].sort());
+  });
+
   it('writes a follow-up task that names the item and the change', () => {
     const task = buildTask(affectedIssue, result.issueKey, 'https://example.atlassian.net');
     expect(task.summary).toBe(`Check ${affectedIssue.nodeId} against the ${result.issueKey} change`);

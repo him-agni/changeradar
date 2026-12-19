@@ -32,7 +32,7 @@ export interface ApprovalPlan {
   notes: ApprovedNote[];
   /** Items to open a follow-up task for, each with an owner. */
   followUps: ImpactItem[];
-  /** Affected and maybe items, listed in the comment. */
+  /** Listed in the comment: every affected item, plus maybe items owned by someone mentioned or picked for follow-up. */
   listed: ImpactItem[];
 }
 
@@ -76,7 +76,9 @@ export function planApproval(req: ApprovalRequest, result: ImpactResult): Approv
 
   const intro = clean(req.intro, MAX_INTRO);
   if (notes.length === 0 && followUps.length === 0 && !intro) throw new ApprovalError('There is nothing to post.');
-  return { issueKey: result.issueKey, intro, notes, followUps, listed: flagged };
+  const mentioned = new Set(notes.flatMap((n) => n.nodeIds));
+  const listed = flagged.filter((i) => i.verdict === 'affected' || mentioned.has(i.nodeId) || followUps.includes(i));
+  return { issueKey: result.issueKey, intro, notes, followUps, listed };
 }
 
 /** The default intro the panel pre-fills. */
