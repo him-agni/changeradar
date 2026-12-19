@@ -17,6 +17,11 @@ modules:
       prompt: resource:agent-prompts;agent-prompt.txt
       conversationStarters:
         - What does changing this issue affect?
+        - Does this change contradict any past decision?
+        - Who needs to know about this change, and what should they check?
+      followUpPrompt: >
+        Suggest up to three short questions about this analysis: why a named item is or is not affected,
+        what a conflict means, or who to tell. Never suggest posting or creating anything.
       actions:
         - analyze-impact
 
@@ -27,8 +32,9 @@ modules:
       function: analyzeImpactAction
       actionVerb: GET
       description: |
-        Returns the issues and pages connected to a Jira issue, with the evidence for each connection.
-        Use it whenever the user asks what a change to a Jira issue affects.
+        Read-only. Returns a Jira issue's change (before, after, new terms) and the connected issues and
+        Confluence pages, each with a rule verdict, owner and evidence. Use it to say what a change affects
+        and who needs to know.
       inputs:
         issueKey:
           title: Issue key
