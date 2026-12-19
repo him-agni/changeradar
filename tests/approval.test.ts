@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import { analyze } from '../src/core/analyze';
+import { ApprovalError, buildComment, buildTask, defaultIntro, MAX_MESSAGE, planApproval } from '../src/core/approval';
+import { demoBundle } from '../src/demo/fixtureBundle';
+
+// The demo story analysed as if it were live, so it can be approved.
+const result = analyze(demoBundle(), 'rules');
+const everyone = result.notifications.map((n) => ({ accountId: n.accountId, message: n.message }));
+const affectedIssue = result.items.find((i) => i.verdict === 'affected' && i.type === 'issue')!;
+
+describe('approval', () => {
+  it('refuses without the approval flag', () => {
+    expect(() => planApproval({ notify: everyone }, result)).toThrow(ApprovalError);
+    expect(() => planApproval({ approved: 'yes', notify: everyone }, result)).toThrow(ApprovalError);
+  });
+
+  it('refuses to post demo results', () => {
+    expect(() => planApproval({ approved: true, notify: everyone }, analyze(demoBundle(), 'demo'))).toThrow(/Demo/);
+  });
+
+  it('refuses people and follow-ups that are not in the analysis', () => {
+    expect(() => planApproval({ approved: true, notify: [{ accountId: 'someone-else', message: 'hi' }] }, result)).toThrow(ApprovalError);
+    expect(() => planApproval({ approved: true, followUps: ['MOBL-7'] }, result)).toThrow(ApprovalError);
+  });
+
+  it('lets the user drop people and reword messages, within limits', () => {
+    const [first] = everyone;
+    const plan = planApproval(
+      { approved: true, intro: '  Please check.  ', notify: [{ accountId: first.accountId, message: 'x'.repeat(5000) }] },
+      result,
+    );
+    expect(plan.notes).toHaveLength(1);
+    expect(plan.notes[0].message).toHaveLength(MAX_MESSAGE);
+    expect(plan.intro).toBe('Please check.');
+  });
+
+  it('falls back to the drafted message when the user clears it', () => {
+    const [first] = everyone;
+    const plan = planApproval({ approved: true, notify: [{ accountId: first.accountId, message: '   ' }] }, result);
+    expect(plan.notes[0].message).toBe(first.message);
+  });
+
+  it('builds a comment that mentions each approved person and lists flagged items with links', () => {
+    const plan = planApproval({ approved: true, intro: defaultIntro(result), notify: everyone }, result);
+    const doc = JSON.stringify(buildComment(plan, 'https://example.atlassian.net', [{ key: 'AUTH-99', nodeId: affectedIssue.nodeId }]));
+    for (const n of everyone) expect(doc).toContain(`"type":"mention","attrs":{"id":"${n.accountId}"`);
+    expect(doc).toContain('https://example.atlassian.net/browse/AUTH-99');
+    expect(doc).toContain('What ChangeRadar flagged');
+    // Demo item URLs are not real links.
+    expect(doc).not.toContain('#demo');
+  });
+
+  it('writes a follow-up task that names the item and the change', () => {
+    const task = buildTask(affectedIssue, result.issueKey, 'https://example.atlassian.net');
+    expect(task.summary).toBe(`Check ${affectedIssue.nodeId} against the ${result.issueKey} change`);
+    expect(JSON.stringify(task.description)).toContain(affectedIssue.reason);
+  });
+});
