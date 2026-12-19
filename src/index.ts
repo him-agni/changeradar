@@ -4,6 +4,8 @@
  * - handler: resolvers the Custom UI panel calls through invoke().
  *   analyzeIssue: impact analysis for the issue the panel is open on (cached by issue update time).
  *   loadDemo: the same analysis over the bundled demo story, with no Jira or Confluence calls.
+ *   approveAndPost: the only write. Posts the approved comment (and optional follow-up tasks) as the user.
+ *   getLastPost: the audit record of the last approved post on this issue.
  * - analyzeImpactAction: the Rovo agent's read-only action, returning the same evidence.
  */
 import Resolver from '@forge/resolver';
@@ -11,14 +13,25 @@ import { analyze } from './core/analyze';
 import { demoBundle } from './demo/fixtureBundle';
 import { getChange, retrieve } from './retrieval/retrieve';
 import { getCached, putCached } from './cache';
-import type { ImpactResult } from './types';
+import { ApprovalError, planApproval, type ApprovalRequest } from './core/approval';
+import { getLastPost, postApproval } from './write/post';
+import type { ChangeInfo, ImpactResult } from './types';
 
 const ISSUE_KEY_PATTERN = /^[A-Z][A-Z0-9_]+-\d+$/;
 
 /** Full analysis for one issue, as the current user. Uses the cache unless force is set. */
 export async function analyzeIssueKey(issueKey: string, force = false): Promise<ImpactResult & { cached: boolean }> {
-  const started = Date.now();
   const { change, raw } = await getChange(issueKey);
+  return analyzeChange(change, raw, force);
+}
+
+async function analyzeChange(
+  change: ChangeInfo,
+  raw: Parameters<typeof retrieve>[1],
+  force: boolean,
+): Promise<ImpactResult & { cached: boolean }> {
+  const started = Date.now();
+  const issueKey = change.key;
   if (!force) {
     const cached = await getCached(issueKey, change.updated);
     if (cached) return { ...cached, cached: true };
@@ -35,15 +48,48 @@ export async function analyzeIssueKey(issueKey: string, force = false): Promise<
 
 const resolver = new Resolver();
 
-resolver.define('analyzeIssue', async (req) => {
-  // The issue key comes from Forge's context, never from the client payload.
-  const issueKey = (req.context.extension as { issue?: { key?: string } }).issue?.key;
+/** The issue key comes from Forge's context, never from the client payload. */
+function contextIssueKey(context: Record<string, unknown>): string {
+  const issueKey = (context.extension as { issue?: { key?: string } } | undefined)?.issue?.key;
   if (!issueKey) throw new Error('No issue in context');
+  return issueKey;
+}
+
+resolver.define('analyzeIssue', async (req) => {
+  const issueKey = contextIssueKey(req.context);
   const force = Boolean((req.payload as { force?: boolean } | undefined)?.force);
   return analyzeIssueKey(issueKey, force);
 });
 
 resolver.define('loadDemo', async () => ({ ...analyze(demoBundle(), 'demo'), cached: false }));
+
+/**
+ * The only write path. Refuses without the approval flag, then checks every person and follow-up
+ * against the server's own analysis (from the cache when the issue is unchanged), so the client
+ * can drop or reword but never add.
+ */
+resolver.define('approveAndPost', async (req) => {
+  const issueKey = contextIssueKey(req.context);
+  const request = (req.payload ?? {}) as ApprovalRequest;
+  if (request.approved !== true) return { ok: false, error: 'Nothing is posted without your approval.' };
+  try {
+    const { change, raw } = await getChange(issueKey);
+    const result = await analyzeChange(change, raw, false);
+    const plan = planApproval(request, result);
+    const posted = await postApproval(plan, {
+      projectKey: change.projectKey,
+      siteUrl: typeof req.context.siteUrl === 'string' ? req.context.siteUrl : undefined,
+      accountId: typeof req.context.accountId === 'string' ? req.context.accountId : undefined,
+    });
+    return { ok: true, ...posted };
+  } catch (e) {
+    if (e instanceof ApprovalError) return { ok: false, error: e.message };
+    console.error(`approveAndPost ${issueKey} failed: ${(e as Error).message}`);
+    return { ok: false, error: 'Posting failed. You may not have permission to comment on this issue or create tasks in this project.' };
+  }
+});
+
+resolver.define('getLastPost', async (req) => (await getLastPost(contextIssueKey(req.context))) ?? null);
 
 export const handler = resolver.getDefinitions();
 
