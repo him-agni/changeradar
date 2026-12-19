@@ -3,6 +3,7 @@
  *   auto=analyze|demo   click Analyze impact or Use demo data on load
  *   view=list           switch to the list view
  *   select=AUTH-14      open the evidence for the node whose label contains this text
+ *   review=1            open the Review and notify step (add approve=1 to click Approve and post)
  */
 import '../src/main';
 
@@ -23,6 +24,12 @@ if (auto) {
     const view = params.get('view');
     const select = params.get('select');
     if (view === 'list') whenFound(button('List'), (t) => t.click());
+    if (params.get('review')) {
+      whenFound(button('Review and notify…'), (r) => {
+        r.click();
+        if (params.get('approve')) whenFound(button('Approve and post'), (a) => a.click());
+      });
+    }
     if (select) {
       const target = () =>
         view === 'list'

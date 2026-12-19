@@ -21,6 +21,17 @@ export async function invoke(key: string): Promise<unknown> {
     if (live === 'empty') return { ...demo, items: [], edges: [], notifications: [], source: 'rules' };
     return { ...demo, source: 'rules' };
   }
+  if (key === 'getLastPost') return null;
+  if (key === 'approveAndPost') {
+    if (params.get('post') === 'error') return { ok: false, error: 'Simulated: you do not have permission to comment.' };
+    return {
+      ok: true,
+      commentUrl: '/browse/AUTH-12?focusedCommentId=10001',
+      created: [{ key: 'AUTH-16', nodeId: 'AUTH-14' }],
+      failedFollowUps: [],
+      postedAt: new Date().toISOString(),
+    };
+  }
   throw new Error(`Unknown resolver ${key}`);
 }
 
