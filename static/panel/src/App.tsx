@@ -11,7 +11,9 @@ import ImpactGraph from './graph/ImpactGraph';
 import ItemList from './components/ItemList';
 import EvidenceDetails from './components/EvidenceDetails';
 import People from './components/People';
+import Approval from './components/Approval';
 import Working from './components/Working';
+import { openLink } from './links';
 
 // Must match the rovo:agent module in manifest.yml.
 const AGENT = { type: 'forge' as const, agentKey: 'changeradar-agent', agentName: 'ChangeRadar' };
@@ -23,6 +25,14 @@ type State =
   | { kind: 'result'; result: Result; emptyLive: boolean }
   | { kind: 'error'; message: string };
 type ViewMode = 'graph' | 'list';
+/** The audit record of the last approved post (ids and counts only). */
+interface LastPost {
+  issueKey: string;
+  postedAt: string;
+  commentId: string;
+  mentioned: string[];
+  followUps: string[];
+}
 
 /** When the working steps advance; the last step holds until the result arrives. */
 const STEP_TIMES = [450, 1100];
@@ -118,6 +128,7 @@ export default function App() {
       )}
       {state.kind === 'result' && (
         <ResultView
+          key={state.result.generatedAt + state.result.source}
           result={state.result}
           emptyLive={state.emptyLive}
           issueKey={issueKey}
@@ -160,6 +171,15 @@ interface ResultProps {
 
 function ResultView({ result, emptyLive, issueKey, mode, setMode, selectedId, select, selectInGraph }: ResultProps) {
   const edgeById = useMemo(() => new Map(result.edges.map((e) => [e.id, e])), [result]);
+  const [reviewing, setReviewing] = useState(false);
+  const [lastPost, setLastPost] = useState<LastPost | null>(null);
+  const refreshLastPost = useCallback(() => {
+    if (result.source !== 'rules') return setLastPost(null);
+    callBackend<LastPost | null>('getLastPost')
+      .then(setLastPost)
+      .catch(() => setLastPost(null));
+  }, [result]);
+  useEffect(refreshLastPost, [refreshLastPost]);
   const selected = result.items.find((i) => i.nodeId === selectedId);
   const selectedEdges = selected ? selected.edgeIds.map((id) => edgeById.get(id)).filter((e): e is Edge => !!e) : [];
   const { before, after, addedTerms } = result.change;
@@ -236,7 +256,25 @@ function ResultView({ result, emptyLive, issueKey, mode, setMode, selectedId, se
         </>
       )}
 
-      <People notifications={result.notifications} items={result.items} onSelect={(id) => select(id)} />
+      {reviewing ? (
+        <Approval result={result} onClose={() => setReviewing(false)} onPosted={refreshLastPost} />
+      ) : (
+        <People
+          notifications={result.notifications}
+          items={result.items}
+          onSelect={(id) => select(id)}
+          onReview={() => setReviewing(true)}
+        />
+      )}
+      {lastPost && !reviewing && (
+        <p className="muted small">
+          Last notified {new Date(lastPost.postedAt).toLocaleString()}: {lastPost.mentioned.length} people mentioned
+          {lastPost.followUps.length > 0 ? `, follow-ups ${lastPost.followUps.join(', ')}` : ''}.{' '}
+          <button className="link" onClick={() => openLink(`/browse/${lastPost.issueKey}?focusedCommentId=${lastPost.commentId}`)}>
+            Open the comment
+          </button>
+        </p>
+      )}
 
       <details className="how">
         <summary>How ChangeRadar found these</summary>

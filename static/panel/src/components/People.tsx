@@ -6,6 +6,7 @@ interface Props {
   notifications: Notification[];
   items: ImpactItem[];
   onSelect: (nodeId: string) => void;
+  onReview: () => void;
 }
 
 function initials(name?: string): string {
@@ -17,12 +18,17 @@ function initials(name?: string): string {
     .join('');
 }
 
-export default function People({ notifications, items, onSelect }: Props) {
+export default function People({ notifications, items, onSelect, onReview }: Props) {
   if (notifications.length === 0) return null;
   const byId = new Map(items.map((i) => [i.nodeId, i]));
   return (
     <section className="people" aria-labelledby="people-heading">
-      <h3 id="people-heading">Who needs to know ({notifications.length})</h3>
+      <div className="people-head">
+        <h3 id="people-heading">Who needs to know ({notifications.length})</h3>
+        <button className="primary" onClick={onReview}>
+          Review and notify…
+        </button>
+      </div>
       <ul>
         {notifications.map((n) => (
           <li key={n.accountId}>
