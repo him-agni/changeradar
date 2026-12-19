@@ -7,29 +7,18 @@
  * 3. Pre-score every candidate from its edges, then assign a verdict with explicit rules.
  * 4. Every shown item carries at least one edge, and every reason is built from those edges.
  */
-import type {
-  Candidate,
-  Edge,
-  ImpactItem,
-  ImpactResult,
-  Notification,
-  RawEdge,
-  Relation,
-  RetrievalBundle,
-  Verdict,
-} from '../types';
+import type { Candidate, Edge, ImpactItem, ImpactResult, Notification, RawEdge, Relation, RetrievalBundle, Verdict } from '../types';
 import { changeTerms, terms, type ChangeTerms } from './terms';
 import { sentences, snippet } from './text';
 
 export const MAX_ITEMS = 25;
-export const ALGORITHM_VERSION = 'rules-2';
+export const ALGORITHM_VERSION = 'rules-3';
 
 const EXPLICIT: ReadonlySet<Relation> = new Set(['blocks', 'blocked-by', 'relates', 'duplicates', 'mentions']);
 const STRONG_LINKS: ReadonlySet<Relation> = new Set(['blocks', 'blocked-by', 'duplicates', 'mentions']);
 
 /** Sentence cues that state an exclusive rule: if the change touches that rule, the item conflicts. */
-const CONFLICT_CUE =
-  /\b(only|no other|there is no|will not|won't|must not|cannot|can't|not (?:integrate|support|allow|offer))\b/i;
+const CONFLICT_CUE = /\b(only|no other|there is no|will not|won't|must not|cannot|can't|not (?:integrate|support|allow|offer))\b/i;
 
 interface TextSignal {
   /** Distinctive change terms the item shares (not introduced by the change). */
@@ -100,14 +89,8 @@ export function prescore(c: Candidate, edges: RawEdge[], s: TextSignal, changeAs
     if (e.relation === 'relates' && !overlap) w = 0.25;
     explicit = Math.max(explicit, w);
   }
-  const structure = Math.min(
-    0.4,
-    (has(edges, 'same-component') ? 0.4 : 0) + (has(edges, 'same-epic') ? 0.3 : 0),
-  );
-  const text = Math.min(
-    0.7,
-    0.15 * s.core.length + 0.2 * s.added.length + 0.03 * s.generic.length + (s.titleMatch ? 0.15 : 0),
-  );
+  const structure = Math.min(0.4, (has(edges, 'same-component') ? 0.4 : 0) + (has(edges, 'same-epic') ? 0.3 : 0));
+  const text = Math.min(0.7, 0.15 * s.core.length + 0.2 * s.added.length + 0.03 * s.generic.length + (s.titleMatch ? 0.15 : 0));
   const conflict = s.conflict ? 0.5 : 0;
 
   let score = explicit + structure + text + conflict;
@@ -286,7 +269,7 @@ export function analyze(bundle: RetrievalBundle, source: 'rules' | 'demo' = 'rul
     summary,
     items,
     edges,
-    notifications: notificationsFor(change.key, change.after.title, items),
+    notifications: notificationsFor(items),
     source,
     generatedAt: now.toISOString(),
     issueUpdatedAt: change.updated,
@@ -301,7 +284,7 @@ export function analyze(bundle: RetrievalBundle, source: 'rules' | 'demo' = 'rul
 }
 
 /** One drafted note per owner of an affected or maybe item. */
-function notificationsFor(changeKey: string, newTitle: string, items: ImpactItem[]): Notification[] {
+function notificationsFor(items: ImpactItem[]): Notification[] {
   const byOwner = new Map<string, ImpactItem[]>();
   for (const i of items) {
     if (i.verdict === 'unaffected' || !i.owner) continue;
@@ -312,9 +295,14 @@ function notificationsFor(changeKey: string, newTitle: string, items: ImpactItem
     accountId,
     displayName: owned[0].owner?.displayName,
     nodeIds: owned.map((i) => i.nodeId),
+    // The comment's intro already says what is changing, so each note only names the person's items.
     message:
-      `${changeKey} is changing to "${newTitle}". Please check ` +
-      owned.map((i) => `${i.type === 'page' ? `"${i.title}"` : i.nodeId} (${i.verdict === 'affected' ? 'likely affected' : 'may be affected'})`).join(', ') +
+      'Please check ' +
+      owned
+        .map(
+          (i) => `${i.type === 'page' ? `"${i.title}"` : i.nodeId} (${i.verdict === 'affected' ? 'likely affected' : 'may be affected'})`,
+        )
+        .join(', ') +
       '.',
   }));
 }
