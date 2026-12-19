@@ -139,6 +139,21 @@ export function buildComment(plan: ApprovalPlan, siteUrl: string | undefined, cr
     );
   }
 
+  if (created.length > 0) {
+    // Right after the mentions, so the new tasks are not lost below the flagged list.
+    content.push(paragraph(text(created.length === 1 ? 'Follow-up task created' : 'Follow-up tasks created', [{ type: 'strong' }])));
+    content.push(
+      bullets(
+        created.map((t) => {
+          const item = plan.followUps.find((i) => i.nodeId === t.nodeId);
+          const about = item ? ` to check ${item.type === 'issue' ? item.nodeId : `"${item.title}"`}` : '';
+          const owner = item?.owner?.displayName ? `, assigned to ${item.owner.displayName}` : '';
+          return [linked(t.key, `/browse/${t.key}`, siteUrl), text(`${about}${owner}.`)];
+        }),
+      ),
+    );
+  }
+
   if (plan.listed.length > 0) {
     content.push(paragraph(text('What ChangeRadar flagged', [{ type: 'strong' }])));
     content.push(
@@ -152,15 +167,6 @@ export function buildComment(plan: ApprovalPlan, siteUrl: string | undefined, cr
     );
   }
 
-  if (created.length > 0) {
-    const tasks: Adf[] = [text('Follow-up tasks: ', [{ type: 'strong' }])];
-    created.forEach((t, idx) => {
-      if (idx > 0) tasks.push(text(', '));
-      tasks.push(linked(t.key, `/browse/${t.key}`, siteUrl));
-    });
-    content.push(paragraph(...tasks));
-  }
-
   content.push(
     paragraph(
       text(
@@ -172,9 +178,22 @@ export function buildComment(plan: ApprovalPlan, siteUrl: string | undefined, cr
   return { type: 'doc', version: 1, content };
 }
 
+/** Label put on follow-up tasks that ChangeRadar creates, so later analyses skip them. */
+export const FOLLOW_UP_LABEL = 'changeradar-follow-up';
+
+const taskSuffix = (changeKey: string) => ` against the ${changeKey} change`;
+
+/** A task ChangeRadar created for this change: labelled, or (for ones made before the label) titled the way buildTask titles it. */
+export function isOwnFollowUp(issue: { summary: string; labels?: string[] }, changeKey: string): boolean {
+  if (issue.labels?.includes(FOLLOW_UP_LABEL)) return true;
+  return issue.summary.startsWith('Check ') && issue.summary.endsWith(taskSuffix(changeKey));
+}
+
 /** Summary and description for one follow-up task. */
 export function buildTask(item: ImpactItem, changeKey: string, siteUrl: string | undefined): { summary: string; description: Adf } {
-  const summary = `Check ${item.type === 'issue' ? item.nodeId : `"${item.title}"`} against the ${changeKey} change`.slice(0, 250);
+  const suffix = taskSuffix(changeKey);
+  const name = item.type === 'issue' ? item.nodeId : `"${item.title}"`;
+  const summary = `Check ${name.slice(0, 250 - 'Check '.length - suffix.length)}${suffix}`;
   const description: Adf = {
     type: 'doc',
     version: 1,

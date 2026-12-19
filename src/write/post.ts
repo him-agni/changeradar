@@ -6,7 +6,7 @@
 import api, { route } from '@forge/api';
 import { kvs } from '@forge/kvs';
 import { ALGORITHM_VERSION } from '../core/analyze';
-import { buildComment, buildTask, type ApprovalPlan, type CreatedTask } from '../core/approval';
+import { buildComment, buildTask, FOLLOW_UP_LABEL, type ApprovalPlan, type CreatedTask } from '../core/approval';
 
 export interface PostResult {
   commentId: string;
@@ -73,13 +73,17 @@ async function createFollowUps(plan: ApprovalPlan, projectKey: string, siteUrl: 
 
   for (const item of plan.followUps) {
     const { summary, description } = buildTask(item, plan.issueKey, siteUrl);
-    const fields: Record<string, unknown> = { project: { key: projectKey }, issuetype: { id: typeId }, summary, description };
-    if (item.owner && !item.owner.accountId.startsWith('demo:')) fields.assignee = { accountId: item.owner.accountId };
-    let res = await jira(route`/rest/api/3/issue`, 'POST', { fields });
-    if (!res.ok && fields.assignee) {
-      // The owner may not be assignable in this project: create it unassigned instead.
-      delete fields.assignee;
-      res = await jira(route`/rest/api/3/issue`, 'POST', { fields });
+    const required = { project: { key: projectKey }, issuetype: { id: typeId }, summary, description };
+    const optional: Record<string, unknown> = { labels: [FOLLOW_UP_LABEL] };
+    if (item.owner && !item.owner.accountId.startsWith('demo:')) optional.assignee = { accountId: item.owner.accountId };
+    let res = await jira(route`/rest/api/3/issue`, 'POST', { fields: { ...required, ...optional } });
+    if (!res.ok) {
+      // The owner may not be assignable, or labels may not be on the create screen: keep only what is required.
+      const rejected = Object.keys((res.json as { errors?: Record<string, unknown> } | undefined)?.errors ?? {});
+      console.warn(
+        `follow-up for ${item.nodeId}: retrying without optional fields after status ${res.status} (${rejected.join(', ') || 'none'})`,
+      );
+      res = await jira(route`/rest/api/3/issue`, 'POST', { fields: required });
     }
     const key = (res.json as { key?: string } | undefined)?.key;
     if (!res.ok || !key) {

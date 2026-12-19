@@ -6,8 +6,9 @@ import api, { route } from '@forge/api';
 import type { Candidate, ChangeInfo, Person, RawEdge, StatusCategory, TextVersion } from '../types';
 import { adfToText, snippet } from '../core/text';
 import { searchPhrases } from '../core/terms';
+import { isOwnFollowUp } from '../core/approval';
 
-const FIELDS = 'summary,description,status,assignee,components,parent,project,updated';
+const FIELDS = 'summary,description,status,assignee,components,parent,project,updated,labels';
 const PER_QUERY = 25;
 
 interface JiraUser {
@@ -25,6 +26,7 @@ interface JiraIssue {
     parent?: { key: string };
     project: { key: string };
     updated: string;
+    labels?: string[];
     issuelinks?: {
       type: { name: string; inward: string; outward: string };
       inwardIssue?: { key: string };
@@ -81,9 +83,7 @@ export function beforeVersion(issue: JiraIssue, afterText: string): TextVersion 
 
 /** Reads the changed issue with its links and history. Returns the raw issue for link handling. */
 export async function getChange(issueKey: string): Promise<{ change: ChangeInfo; raw: JiraIssue }> {
-  const res = await api
-    .asUser()
-    .requestJira(route`/rest/api/3/issue/${issueKey}?fields=${FIELDS},issuelinks&expand=changelog`);
+  const res = await api.asUser().requestJira(route`/rest/api/3/issue/${issueKey}?fields=${FIELDS},issuelinks&expand=changelog`);
   if (!res.ok) throw new Error(`Jira ${res.status} reading ${issueKey}`);
   const raw = (await res.json()) as JiraIssue;
   const c = toCandidate(raw);
@@ -107,9 +107,7 @@ export async function getChange(issueKey: string): Promise<{ change: ChangeInfo;
 }
 
 async function search(jql: string, max = PER_QUERY): Promise<JiraIssue[]> {
-  const res = await api
-    .asUser()
-    .requestJira(route`/rest/api/3/search/jql?jql=${jql}&maxResults=${max}&fields=${FIELDS}`);
+  const res = await api.asUser().requestJira(route`/rest/api/3/search/jql?jql=${jql}&maxResults=${max}&fields=${FIELDS}`);
   if (!res.ok) throw new Error(`Jira search ${res.status}`);
   return ((await res.json()) as { issues?: JiraIssue[] }).issues ?? [];
 }
@@ -134,7 +132,14 @@ export async function findRelatedIssues(
   const edges: RawEdge[] = [];
   const notes: string[] = [];
   const found = new Map<string, Candidate>();
-  const add = (issues: JiraIssue[]) => issues.forEach((i) => i.key !== key && found.set(i.key, toCandidate(i)));
+  // Follow-up tasks ChangeRadar created are its own output, not impact.
+  const skip = new Set<string>();
+  const add = (issues: JiraIssue[]) =>
+    issues.forEach((i) => {
+      if (i.key === key) return;
+      if (isOwnFollowUp(i.fields, key)) skip.add(i.key);
+      else found.set(i.key, toCandidate(i));
+    });
 
   // Explicit links, from the changed issue's side.
   const linkKeys: string[] = [];
@@ -157,13 +162,11 @@ export async function findRelatedIssues(
     ['links', linkKeys.length ? `key in (${linkKeys.join(',')})` : '', 50],
     ['mentions', `text ~ ${quote(key)} AND key != ${key}`, PER_QUERY],
     ['epic', change.epicKey ? `parent = ${change.epicKey} AND key != ${key}` : '', PER_QUERY],
-    ...change.components.map(
-      (c): [string, string, number] => [
-        `component:${c}`,
-        `component = ${quote(c)} AND key != ${key} AND statusCategory != Done ORDER BY updated DESC`,
-        15,
-      ],
-    ),
+    ...change.components.map((c): [string, string, number] => [
+      `component:${c}`,
+      `component = ${quote(c)} AND key != ${key} AND statusCategory != Done ORDER BY updated DESC`,
+      15,
+    ]),
     ['introduced terms', textQuery(groups.introduced), 20],
     ['topic terms', textQuery(groups.topic), 20],
   ];
@@ -184,18 +187,25 @@ export async function findRelatedIssues(
     add(issues);
     notes.push(`jira ${name}: ${issues.length}`);
     for (const i of issues) {
-      if (i.key === key) continue;
+      if (i.key === key || skip.has(i.key)) continue;
       if (name === 'mentions') {
         const text = adfToText(i.fields.description);
         const line = text.split('\n').find((l) => l.includes(key)) ?? `${i.key} mentions ${key}`;
         edges.push({ target: i.key, relation: 'mentions', origin: 'jira-jql', snippet: snippet(line), url: browseUrl(i.key) });
       } else if (name === 'epic') {
-        edges.push({ target: i.key, relation: 'same-epic', origin: 'jira-jql', snippet: `In epic ${change.epicKey}`, detail: change.epicKey });
+        edges.push({
+          target: i.key,
+          relation: 'same-epic',
+          origin: 'jira-jql',
+          snippet: `In epic ${change.epicKey}`,
+          detail: change.epicKey,
+        });
       } else if (name.startsWith('component:')) {
         const comp = name.slice('component:'.length);
         edges.push({ target: i.key, relation: 'same-component', origin: 'jira-jql', snippet: `Component: ${comp}`, detail: comp });
       }
     }
   }
-  return { candidates: [...found.values()], edges, notes };
+  if (skip.size) notes.push(`jira follow-ups skipped: ${skip.size}`);
+  return { candidates: [...found.values()], edges: edges.filter((e) => !skip.has(e.target)), notes };
 }

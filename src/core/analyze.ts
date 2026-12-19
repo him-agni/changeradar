@@ -12,7 +12,7 @@ import { changeTerms, terms, type ChangeTerms } from './terms';
 import { sentences, snippet } from './text';
 
 export const MAX_ITEMS = 25;
-export const ALGORITHM_VERSION = 'rules-3';
+export const ALGORITHM_VERSION = 'rules-4';
 
 const EXPLICIT: ReadonlySet<Relation> = new Set(['blocks', 'blocked-by', 'relates', 'duplicates', 'mentions']);
 const STRONG_LINKS: ReadonlySet<Relation> = new Set(['blocks', 'blocked-by', 'duplicates', 'mentions']);

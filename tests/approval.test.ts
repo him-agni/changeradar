@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { analyze } from '../src/core/analyze';
-import { ApprovalError, buildComment, buildTask, defaultIntro, MAX_MESSAGE, planApproval } from '../src/core/approval';
+import {
+  ApprovalError,
+  buildComment,
+  buildTask,
+  defaultIntro,
+  FOLLOW_UP_LABEL,
+  isOwnFollowUp,
+  MAX_MESSAGE,
+  planApproval,
+} from '../src/core/approval';
 import { demoBundle } from '../src/demo/fixtureBundle';
 
 // The demo story analysed as if it were live, so it can be approved.
@@ -62,5 +71,27 @@ describe('approval', () => {
     const task = buildTask(affectedIssue, result.issueKey, 'https://example.atlassian.net');
     expect(task.summary).toBe(`Check ${affectedIssue.nodeId} against the ${result.issueKey} change`);
     expect(JSON.stringify(task.description)).toContain(affectedIssue.reason);
+  });
+
+  it('puts created follow-up tasks right after the mentions, with what to check and who owns it', () => {
+    const plan = planApproval({ approved: true, notify: everyone.slice(0, 1), followUps: [affectedIssue.nodeId] }, result);
+    const doc = JSON.stringify(buildComment(plan, 'https://example.atlassian.net', [{ key: 'AUTH-99', nodeId: affectedIssue.nodeId }]));
+    const task = doc.indexOf('Follow-up task created');
+    expect(task).toBeGreaterThan(doc.indexOf('"type":"mention"'));
+    expect(task).toBeLessThan(doc.indexOf('What ChangeRadar flagged'));
+    expect(doc).toContain(`to check ${affectedIssue.nodeId}`);
+    expect(doc).toContain(`assigned to ${affectedIssue.owner!.displayName}`);
+  });
+
+  it('recognises its own follow-up tasks so a later analysis does not flag them', () => {
+    const page = result.items.find((i) => i.type === 'page')!;
+    for (const item of [affectedIssue, { ...page, title: 'x'.repeat(400) }]) {
+      const { summary } = buildTask(item, 'AUTH-12', undefined);
+      expect(summary.length).toBeLessThanOrEqual(250);
+      expect(isOwnFollowUp({ summary }, 'AUTH-12')).toBe(true);
+      expect(isOwnFollowUp({ summary }, 'AUTH-1')).toBe(false);
+    }
+    expect(isOwnFollowUp({ summary: 'Anything', labels: [FOLLOW_UP_LABEL] }, 'AUTH-12')).toBe(true);
+    expect(isOwnFollowUp({ summary: 'Login acceptance tests' }, 'AUTH-12')).toBe(false);
   });
 });
