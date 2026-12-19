@@ -89,7 +89,8 @@ resolver.define('approveAndPost', async (req) => {
   }
 });
 
-resolver.define('getLastPost', async (req) => (await getLastPost(contextIssueKey(req.context))) ?? null);
+// Wrapped in an object: a bare null result may reach the panel as {} through the bridge.
+resolver.define('getLastPost', async (req) => ({ lastPost: (await getLastPost(contextIssueKey(req.context))) ?? null }));
 
 export const handler = resolver.getDefinitions();
 

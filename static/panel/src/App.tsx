@@ -14,6 +14,7 @@ import People from './components/People';
 import Approval from './components/Approval';
 import Working from './components/Working';
 import { openLink } from './links';
+import ErrorBoundary from './components/ErrorBoundary';
 
 // Must match the rovo:agent module in manifest.yml.
 const AGENT = { type: 'forge' as const, agentKey: 'changeradar-agent', agentName: 'ChangeRadar' };
@@ -25,6 +26,14 @@ type State =
   | { kind: 'result'; result: Result; emptyLive: boolean }
   | { kind: 'error'; message: string };
 type ViewMode = 'graph' | 'list';
+
+/** Accepts only a well-formed audit record; anything else means "never posted". */
+function asLastPost(value: unknown): LastPost | null {
+  const v = value as Partial<LastPost> | null | undefined;
+  return v && typeof v.commentId === 'string' && typeof v.postedAt === 'string' && Array.isArray(v.mentioned) && Array.isArray(v.followUps)
+    ? (v as LastPost)
+    : null;
+}
 /** The audit record of the last approved post (ids and counts only). */
 interface LastPost {
   issueKey: string;
@@ -127,17 +136,18 @@ export default function App() {
         </div>
       )}
       {state.kind === 'result' && (
-        <ResultView
-          key={state.result.generatedAt + state.result.source}
-          result={state.result}
-          emptyLive={state.emptyLive}
-          issueKey={issueKey}
-          mode={mode}
-          setMode={setMode}
-          selectedId={selectedId}
-          select={select}
-          selectInGraph={selectInGraph}
-        />
+        <ErrorBoundary key={state.result.generatedAt + state.result.source} onRetry={() => run(state.result.source === 'demo')}>
+          <ResultView
+            result={state.result}
+            emptyLive={state.emptyLive}
+            issueKey={issueKey}
+            mode={mode}
+            setMode={setMode}
+            selectedId={selectedId}
+            select={select}
+            selectInGraph={selectInGraph}
+          />
+        </ErrorBoundary>
       )}
     </main>
   );
@@ -175,8 +185,8 @@ function ResultView({ result, emptyLive, issueKey, mode, setMode, selectedId, se
   const [lastPost, setLastPost] = useState<LastPost | null>(null);
   const refreshLastPost = useCallback(() => {
     if (result.source !== 'rules') return setLastPost(null);
-    callBackend<LastPost | null>('getLastPost')
-      .then(setLastPost)
+    callBackend<{ lastPost?: unknown }>('getLastPost')
+      .then((res) => setLastPost(asLastPost(res?.lastPost)))
       .catch(() => setLastPost(null));
   }, [result]);
   useEffect(refreshLastPost, [refreshLastPost]);
