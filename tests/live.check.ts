@@ -16,14 +16,14 @@ const auth = `Basic ${Buffer.from(`${email}:${token}`).toString('base64')}`;
 
 vi.mock('@forge/api', async (importOriginal) => {
   const real = await importOriginal<typeof import('@forge/api')>();
-  const request = (r: { value: string }) =>
-    fetch(base + r.value, { headers: { Authorization: auth, Accept: 'application/json' } });
+  const request = (r: { value: string }) => fetch(base + r.value, { headers: { Authorization: auth, Accept: 'application/json' } });
   const client = { requestJira: request, requestConfluence: request };
   return { ...real, default: { ...real.default, asUser: () => client, asApp: () => client } };
 });
 
 const { getChange, retrieve } = await import('../src/retrieval/retrieve');
 const { analyze } = await import('../src/core/analyze');
+const { forAgent } = await import('../src/core/agentView');
 
 describe.skipIf(!site || !token)('live analysis', () => {
   it('analyzes AUTH-12 on the seeded site', async () => {
@@ -44,4 +44,17 @@ describe.skipIf(!site || !token)('live analysis', () => {
     );
     expect(result.items.length).toBeGreaterThan(0);
   }, 60_000);
+
+  // AGENT_OUT=path writes what the Rovo agent's action would return, to compare with fixtures/answer-key.json.
+  it.skipIf(!process.env.AGENT_OUT)(
+    'writes the agent payload for AUTH-12',
+    async () => {
+      const { change, raw } = await getChange('AUTH-12');
+      const payload = forAgent(analyze(await retrieve(change, raw)));
+      const { writeFileSync } = await import('node:fs');
+      writeFileSync(process.env.AGENT_OUT!, JSON.stringify(payload, null, 2));
+      expect(payload.items.length).toBeGreaterThan(0);
+    },
+    60_000,
+  );
 });
