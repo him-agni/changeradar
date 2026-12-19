@@ -4,6 +4,8 @@
  *   live=demo|empty|error  what Analyze impact returns (default demo data labelled as live)
  *   delay=ms               simulated backend time (default 300)
  *   rovo=off               pretend Rovo is not enabled
+ *   lastpost=empty|sample  getLastPost returns {} or a stored record
+ *   post=error             Approve and post fails
  */
 import { analyze } from '../../../src/core/analyze';
 import { demoBundle } from '../../../src/demo/fixtureBundle';
@@ -21,7 +23,14 @@ export async function invoke(key: string): Promise<unknown> {
     if (live === 'empty') return { ...demo, items: [], edges: [], notifications: [], source: 'rules' };
     return { ...demo, source: 'rules' };
   }
-  if (key === 'getLastPost') return null;
+  // lastpost=empty: the bridge hands back {} (what broke v4.0.0); lastpost=sample: a stored record.
+  if (key === 'getLastPost') {
+    const mode = params.get('lastpost');
+    if (mode === 'empty') return {};
+    if (mode === 'sample')
+      return { lastPost: { issueKey: 'AUTH-12', postedAt: new Date().toISOString(), commentId: '10001', mentioned: ['a', 'b'], followUps: ['AUTH-16'] } };
+    return { lastPost: null };
+  }
   if (key === 'approveAndPost') {
     if (params.get('post') === 'error') return { ok: false, error: 'Simulated: you do not have permission to comment.' };
     return {
