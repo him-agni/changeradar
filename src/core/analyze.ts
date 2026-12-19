@@ -12,7 +12,7 @@ import { changeTerms, terms, type ChangeTerms } from './terms';
 import { sentences, snippet } from './text';
 
 export const MAX_ITEMS = 25;
-export const ALGORITHM_VERSION = 'rules-4';
+export const ALGORITHM_VERSION = 'rules-5';
 
 const EXPLICIT: ReadonlySet<Relation> = new Set(['blocks', 'blocked-by', 'relates', 'duplicates', 'mentions']);
 const STRONG_LINKS: ReadonlySet<Relation> = new Set(['blocks', 'blocked-by', 'duplicates', 'mentions']);
@@ -45,13 +45,16 @@ export function textSignal(c: Candidate, ct: ChangeTerms): TextSignal {
   const generic = ct.generic.filter((t) => bodyTerms.has(t));
   const titleMatch = [...titleTerms].some((t) => changeSet.has(t));
 
+  // The quoted sentence should show what the change introduces when the item mentions it,
+  // so an introduced term outweighs any number of shared topic words.
   let bestSentence: string | undefined;
-  let bestCount = 0;
+  let bestScore = 0;
   let conflict: string | undefined;
   for (const s of sentences(c.text)) {
     const st = terms(s).filter((t) => changeSet.has(t));
-    if (st.length > bestCount) {
-      bestCount = st.length;
+    const score = st.length + 10 * st.filter((t) => addedSet.has(t)).length;
+    if (score > bestScore) {
+      bestScore = score;
       bestSentence = s;
     }
     if (!conflict && st.length > 0 && CONFLICT_CUE.test(s)) conflict = s;

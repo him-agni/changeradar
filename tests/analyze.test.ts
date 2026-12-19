@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import answerKey from '../fixtures/answer-key.json';
-import { analyze, MAX_ITEMS } from '../src/core/analyze';
+import { analyze, MAX_ITEMS, textSignal } from '../src/core/analyze';
+import { changeTerms } from '../src/core/terms';
 import { demoBundle, demoNodeIds } from '../src/demo/fixtureBundle';
 
 const result = analyze(demoBundle(), 'demo', new Date('2026-12-18T12:00:00Z'));
@@ -55,5 +56,17 @@ describe('analysis of the AUTH-12 demo story', () => {
 
   it('counts demo links the same way as live Jira links in the summary', () => {
     expect(result.summary).toContain('Jira links show 3;');
+  });
+
+  it('quotes the sentence with what the change introduces over one with more shared words', () => {
+    const ct = changeTerms({ title: 'Add email or SSO login', text: '' }, { title: 'Add email login', text: '' });
+    const page = {
+      id: 'page:1',
+      type: 'page' as const,
+      title: 'Benefits',
+      url: '#',
+      text: 'You will receive an email with your login details and password. Sign in to the portal with SSO.',
+    };
+    expect(textSignal(page, ct).bestSentence).toBe('Sign in to the portal with SSO.');
   });
 });
