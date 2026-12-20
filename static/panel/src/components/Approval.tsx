@@ -241,13 +241,15 @@ export default function Approval({ result, onClose, onPosted, onStale }: Props) 
       {preview ? (
         <div className="post-preview">
           <p className="muted small">One comment on {result.issueKey}, as you:</p>
-          <pre className="preview-text" aria-label="Comment preview">
+          <pre className="preview-text" role="region" aria-label="Comment preview" tabIndex={0}>
             {preview.comment}
           </pre>
           {preview.tasks.map((t) => (
             <details key={t.summary} className="preview-task">
               <summary>New task: {t.summary}</summary>
-              <pre className="preview-text">{t.description}</pre>
+              <pre className="preview-text" role="region" aria-label={`Task: ${t.summary}`} tabIndex={0}>
+                {t.description}
+              </pre>
             </details>
           ))}
         </div>

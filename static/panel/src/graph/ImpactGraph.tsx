@@ -51,7 +51,8 @@ const ItemNodeView = memo(function ItemNodeView({ data }: NodeProps<ItemNode>) {
       style={{ width: ITEM_W, height: ITEM_H }}
       role="button"
       tabIndex={0}
-      aria-label={`${item.verdict}${conflict ? ', conflict' : ''}: ${itemLabel(item)} ${item.title}`}
+      // The visible text (verdict, key, conflict, title) is the accessible name, so speech users can say what they see.
+      aria-pressed={selected}
       title={item.title}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
