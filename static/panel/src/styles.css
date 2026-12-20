@@ -816,3 +816,54 @@ button.link:hover:not(:disabled) {
 .how p {
   margin: 4px 0;
 }
+
+/* Graph/List tabs with the Expand button on the right. */
+.view-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.view-bar .tabs {
+  margin-bottom: 0;
+}
+
+button.expand {
+  padding: 3px 10px;
+}
+
+/* Full-screen graph modal: the graph takes all the height the header and legend leave. */
+.modal-graph {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  box-sizing: border-box;
+  padding: 8px 16px 0;
+}
+
+.modal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+
+.modal-head .badge.demo {
+  margin-bottom: 0;
+}
+
+.graph-pane.full {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.graph-pane.full .graph-wrap {
+  flex: 1;
+  height: auto;
+  min-height: 320px;
+}

@@ -4,12 +4,12 @@
  * The result shows the radar graph or the ranked list, an evidence drawer, and who needs to know.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { rovo, view } from '@forge/bridge';
+import { Modal, rovo, view } from '@forge/bridge';
 import { callBackend } from './api';
-import type { Edge, ImpactResult } from './types';
-import ImpactGraph from './graph/ImpactGraph';
+import type { ImpactResult } from './types';
+import GraphPane from './graph/GraphPane';
+import type { GraphModalContext } from './GraphModal';
 import ItemList from './components/ItemList';
-import EvidenceDetails from './components/EvidenceDetails';
 import People from './components/People';
 import Approval from './components/Approval';
 import Working from './components/Working';
@@ -99,7 +99,6 @@ export default function App() {
   }, [issueKey]);
 
   const select = useCallback((id?: string) => setSelectedId(id), []);
-  const selectInGraph = useCallback((id: string) => setSelectedId((cur) => (cur === id ? undefined : id)), []);
 
   const busy = state.kind === 'working';
 
@@ -145,7 +144,6 @@ export default function App() {
             setMode={setMode}
             selectedId={selectedId}
             select={select}
-            selectInGraph={selectInGraph}
           />
         </ErrorBoundary>
       )}
@@ -176,10 +174,9 @@ interface ResultProps {
   setMode: (m: ViewMode) => void;
   selectedId?: string;
   select: (id?: string) => void;
-  selectInGraph: (id: string) => void;
 }
 
-function ResultView({ result, emptyLive, issueKey, mode, setMode, selectedId, select, selectInGraph }: ResultProps) {
+function ResultView({ result, emptyLive, issueKey, mode, setMode, selectedId, select }: ResultProps) {
   const edgeById = useMemo(() => new Map(result.edges.map((e) => [e.id, e])), [result]);
   const [reviewing, setReviewing] = useState(false);
   const [lastPost, setLastPost] = useState<LastPost | null>(null);
@@ -190,8 +187,15 @@ function ResultView({ result, emptyLive, issueKey, mode, setMode, selectedId, se
       .catch(() => setLastPost(null));
   }, [result]);
   useEffect(refreshLastPost, [refreshLastPost]);
-  const selected = result.items.find((i) => i.nodeId === selectedId);
-  const selectedEdges = selected ? selected.edgeIds.map((id) => edgeById.get(id)).filter((e): e is Edge => !!e) : [];
+  const [expandFailed, setExpandFailed] = useState(false);
+  // Opens the graph full-screen in a Forge modal, handing over this result and the selected item.
+  const expand = useCallback(() => {
+    const context: GraphModalContext = { kind: 'graph', result, selectedId };
+    setExpandFailed(false);
+    new Modal({ size: 'fullscreen', title: `ChangeRadar: impact of changing ${result.issueKey}`, context })
+      .open()
+      .catch(() => setExpandFailed(true));
+  }, [result, selectedId]);
   const { before, after, addedTerms } = result.change;
 
   return (
@@ -233,33 +237,27 @@ function ResultView({ result, emptyLive, issueKey, mode, setMode, selectedId, se
         <div className="notice info">No connected work found for {result.issueKey}.</div>
       ) : (
         <>
-          <div className="tabs" role="tablist" aria-label="View">
-            <button role="tab" aria-selected={mode === 'graph'} className={mode === 'graph' ? 'on' : ''} onClick={() => setMode('graph')}>
-              Graph
-            </button>
-            <button role="tab" aria-selected={mode === 'list'} className={mode === 'list' ? 'on' : ''} onClick={() => setMode('list')}>
-              List
-            </button>
+          <div className="view-bar">
+            <div className="tabs" role="tablist" aria-label="View">
+              <button role="tab" aria-selected={mode === 'graph'} className={mode === 'graph' ? 'on' : ''} onClick={() => setMode('graph')}>
+                Graph
+              </button>
+              <button role="tab" aria-selected={mode === 'list'} className={mode === 'list' ? 'on' : ''} onClick={() => setMode('list')}>
+                List
+              </button>
+            </div>
+            {mode === 'graph' && (
+              <button className="expand" onClick={expand} title="Open the graph full-screen">
+                <span aria-hidden="true">⤢</span> Expand
+              </button>
+            )}
           </div>
+          {expandFailed && (
+            <p className="muted small">The full-screen view could not be opened here. The graph below shows the same result.</p>
+          )}
 
           {mode === 'graph' ? (
-            <>
-              <div className="graph-wrap">
-                <ImpactGraph result={result} selectedId={selectedId} onSelect={selectInGraph} />
-                {selected && (
-                  <aside className="drawer" aria-label="Evidence">
-                    <EvidenceDetails
-                      item={selected}
-                      edges={selectedEdges}
-                      changeKey={result.issueKey}
-                      showHeader
-                      onClose={() => select(undefined)}
-                    />
-                  </aside>
-                )}
-              </div>
-              <Legend />
-            </>
+            <GraphPane result={result} selectedId={selectedId} onSelect={select} />
           ) : (
             <ItemList items={result.items} edgeById={edgeById} changeKey={result.issueKey} selectedId={selectedId} onSelect={select} />
           )}
@@ -299,28 +297,5 @@ function ResultView({ result, emptyLive, issueKey, mode, setMode, selectedId, se
         </p>
       </details>
     </section>
-  );
-}
-
-function Legend() {
-  return (
-    <div className="legend muted small">
-      <span>
-        <i className="dot affected" /> Affected
-      </span>
-      <span>
-        <i className="dot maybe" /> Maybe
-      </span>
-      <span>
-        <i className="dot unaffected" /> Unaffected
-      </span>
-      <span>
-        <i className="line solid" /> Jira link or mention
-      </span>
-      <span>
-        <i className="line dashed" /> Found by ChangeRadar
-      </span>
-      <span>Click a node for its evidence.</span>
-    </div>
   );
 }
