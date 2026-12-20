@@ -58,7 +58,9 @@ describe('markdown report', () => {
 
   it('lists conflicts first with their quote, and every other item exactly once', () => {
     expect(md.indexOf('### Conflicts')).toBeLessThan(md.indexOf('### Affected'));
-    expect(md).toContain('We will not integrate third-party identity providers in 2026.');
+    expect(md).toContain(
+      'says “We will not integrate third-party identity providers in 2026”. Revisit this decision before approving the change.',
+    );
     for (const i of result.items) {
       const name = i.type === 'issue' ? `${i.nodeId} ` : escapeMarkdown(i.title);
       const hits = md
