@@ -1,23 +1,122 @@
 # ChangeRadar
 
+[![CI](https://github.com/him-agni/changeradar/actions/workflows/ci.yml/badge.svg)](https://github.com/him-agni/changeradar/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Before you change a requirement, see exactly what you will break and who needs to know.**
 
-ChangeRadar is a Forge app for Jira. Open an issue, click **Analyze impact**, and see which Jira work, Confluence pages and people the change touches, with the evidence behind each claim. Then review and approve a drafted comment that @mentions the owners.
+ChangeRadar is a Forge app for Jira and Confluence, built for Atlassian Codegeist 2026 (Apps for Software Teams). Open an issue whose requirement is changing and click **Analyze impact**. ChangeRadar shows the Jira work, Confluence pages and people the change touches, with the evidence behind every item. You review a drafted heads-up and approve it, and it posts as one Jira comment with real @mentions. A Rovo agent explains the result in plain language.
 
-Built for Atlassian Codegeist 2026.
+![ChangeRadar panel on a Jira issue: the impact radar with the evidence for a conflicting decision page](docs/images/panel.png)
 
-> Work in progress. Install steps and judge instructions will be added before submission.
+## The problem
+
+Requirements change mid-flight. A story's summary gets edited from "Add email login" to "Add email or SSO login", and the work that depends on the old wording keeps going: the test plan, the onboarding guide, another team's provisioning flow, a decision page that ruled SSO out.
+
+Jira links capture only part of this. In the demo story, **Jira's own links show 3 of the 8 connected items**. The rest live in other projects, in Confluence, or only in the text. People find out late, after work has been built on the old assumption.
+
+## What ChangeRadar does
+
+1. **Reads the change.** It compares the issue's title and description before and after the last edit, using Jira's history, and picks out what the change *introduces* (here: SSO, IdP, SAML, OIDC).
+2. **Finds connected work, as you.** Jira links, mentions of the issue key, the same epic and components, and JQL text search across projects. Confluence CQL search for pages that mention the issue or the new terms. Every call runs with your permissions.
+3. **Judges each item with fixed rules, and shows the evidence.** Each item is *affected*, *maybe* or *unaffected*, with a confidence, a reason and the evidence behind it: the link, the search, and a quote of at most 300 characters. Statements the change contradicts, like *"We will not integrate third-party identity providers in 2026"*, are flagged as **conflicts**.
+4. **Shows it as a radar and a list.** The changed issue sits at the centre, affected work on the inner ring and maybe items further out. Solid spokes are Jira links; dashed spokes are connections ChangeRadar found. Click any item for its evidence, or expand the graph to full screen.
+5. **Drafts the heads-up, and posts it only when you approve.** **Review and notify…** drafts one message per owner. You can edit or drop anyone and pick follow-up tasks. Nothing is written until you click **Approve and post**. Then ChangeRadar posts one comment with @mentions, and creates and links the tasks, as you.
+6. **Explains it with Rovo.** **Explain with Rovo** opens the ChangeRadar agent. It calls a read-only action that returns the same analysis, then explains each verdict, cites the evidence and leads with any conflict.
+
+| Full-screen graph | Review and notify |
+| --- | --- |
+| ![The impact radar in full screen](docs/images/graph-full-screen.png) | ![The review step: an editable message and one note per person to mention](docs/images/review-and-notify.png) |
+
+## Try it
+
+### On your own site
+
+1. Install ChangeRadar from the install link on the Devpost page. It needs Jira; Confluence is optional.
+2. Open any Jira issue and find the **ChangeRadar** panel.
+3. Click **Use demo data** to see the full demo story, with no setup and no data of your own.
+4. To analyze a real issue, edit its summary or description, then click **Analyze impact**.
+
+If nothing on your site connects to the issue yet, ChangeRadar says so and shows the demo story instead, labelled as demo data.
+
+### The demo story
+
+The demo data, the test suite and the seeded demo site all use one story ([fixtures/seed.json](fixtures/seed.json)). AUTH-12 changes from "Add email login" to "Add email or SSO login". The expected verdicts are written down in [fixtures/answer-key.json](fixtures/answer-key.json):
+
+- **Affected:** the login acceptance tests (blocked by AUTH-12), the QA test plan (says email and password is the only way to sign in), another team's user provisioning (assumes every user sets a password), and a decision page that rules out SSO in 2026 (a **conflict**).
+- **Maybe:** the password reset flow, the sign-in audit log and the onboarding guide.
+- **Unaffected:** the session timeout story, which is linked to AUTH-12 but works the same however the user signed in.
+
+On the live demo site, ChangeRadar checks 38 candidates and keeps 13 in about 2 seconds. Every item in the answer key gets its expected verdict.
+
+## How it works
+
+```mermaid
+flowchart LR
+  Panel["Jira issue panel<br/>(Custom UI, React, React Flow)"] -- invoke --> Resolver
+  Agent["Rovo agent"] -- "analyze-impact (read-only)" --> Action
+  subgraph Forge["Forge functions"]
+    Resolver["Resolvers"] --> Analyze
+    Action["Agent action"] --> Analyze
+    Analyze["Retrieve + rules"]
+    Resolver -- "only after approval" --> Post["Post comment and tasks"]
+  end
+  Analyze -- "asUser: issue, history, JQL" --> Jira
+  Analyze -- "asUser: CQL, page text" --> Confluence
+  Post -- "asUser" --> Jira
+  Post -- "ids and counts" --> KVS[("Forge storage")]
+```
+
+- **Retrieval** ([src/retrieval](src/retrieval)) reads the changed issue with its links and edit history. It then runs the Jira and Confluence searches in parallel, each capped. Confluence failures never stop the analysis.
+- **Rules** ([src/core/analyze.ts](src/core/analyze.ts)) score each candidate from its evidence: link type, mentions, shared terms, terms the change introduces, conflicting statements and status. They then set a verdict, a confidence, a reason and a suggested action. The rules are deterministic and tested against the answer key.
+- **The panel** ([static/panel](static/panel)) is Custom UI (React 19, Vite, TypeScript), with the radar drawn by React Flow on a collision-free ring layout. The full-screen view is a Forge modal that receives the result from the panel.
+- **The approval step** ([src/core/approval.ts](src/core/approval.ts), [src/write/post.ts](src/write/post.ts)) re-runs the analysis as the approving user and accepts only people and tasks the analysis found. It builds one Atlassian Document Format comment with mentions and links.
+- **The Rovo agent** ([manifest.yml](manifest.yml), [resources/agent/agent-prompt.txt](resources/agent/agent-prompt.txt), [src/core/agentView.ts](src/core/agentView.ts)) receives the change's description, each item with its evidence and location, and who owns it. Its instructions say how to judge impact, to cite edge ids and to never claim to post. Its answers were checked against the answer key over two runs ([docs/agent-eval.md](docs/agent-eval.md)).
+
+### Why rules, not an LLM, for the verdicts
+
+Every verdict has to be checkable. Fixed rules give the same answer every time, show exactly why, cost nothing per analysis and send no data anywhere. The AI explanation comes from Rovo, which works from the same evidence and cites it.
+
+## Privacy and security
+
+- **Your permissions only.** Every Jira and Confluence call runs as the person using the app.
+- **No outside calls.** The app runs entirely on Atlassian Forge, and Forge reports it as eligible for **Runs on Atlassian**.
+- **No personal data stored, and no analysis results stored.** Each analysis runs fresh for the person asking. After a post, only ids and counts are kept.
+- **Logs** hold ids, counts and timings, never issue or page text.
+- **Writes only after explicit approval,** which the backend checks. The Rovo agent is read-only.
+
+Details: [docs/privacy-and-security.md](docs/privacy-and-security.md).
 
 ## Development
+
+Requires Node 24 and the [Forge CLI](https://developer.atlassian.com/platform/forge/getting-started/).
 
 ```bash
 npm install
 npm --prefix static/panel install
-npm run build:panel
+
+npm test                 # rules, layout, approval and agent payload tests against the demo story
+npm run typecheck        # backend and panel
+npm run build:panel      # build the panel before deploying
+
 forge deploy
-forge install
+forge install            # Jira; add Confluence with: forge install --product confluence
 ```
+
+- **Preview the panel locally** without deploying: `npm --prefix static/panel run preview`. It uses a stand-in Forge bridge over the demo story. URL options such as `?auto=demo&select=AUTH-14` are listed in [static/panel/preview/main.ts](static/panel/preview/main.ts) and [static/panel/preview/bridge.ts](static/panel/preview/bridge.ts).
+- **Seed a demo site** with the story: `SEED_SITE=your-site.atlassian.net node scripts/seed.ts`. It uses `SEED_EMAIL` and `SEED_API_TOKEN`.
+- **Check the analysis on a live site:** `SEED_SITE=your-site.atlassian.net npx vitest run --config vitest.live.config.mts`.
+
+On Windows, run `npm test` from a path with an uppercase drive letter (`C:\...`).
+
+## Roadmap
+
+- Warn automatically when a requirement is edited, before anyone asks.
+- Admin settings: which projects and spaces to search, and how sensitive the rules are.
+- Teamwork Graph as an extra source of connections.
+- Impact on code: pull requests and repositories in Bitbucket.
+- A Marketplace listing.
 
 ## License
 
-MIT
+[MIT](LICENSE)
