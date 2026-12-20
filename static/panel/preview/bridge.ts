@@ -1,11 +1,13 @@
 /**
  * Stand-in for @forge/bridge in the local preview: serves the demo fixture through the real
  * analysis code, so the panel can be checked without deploying. Query parameters:
- *   live=demo|empty|error  what Analyze impact returns (default demo data labelled as live)
+ *   live=demo|empty|error|partial  what Analyze impact returns (default demo data labelled as live;
+ *                          partial: some searches failed and Confluence is not available)
  *   delay=ms               simulated backend time (default 300)
  *   rovo=off               pretend Rovo is not enabled
  *   lastpost=empty|sample  getLastPost returns {} or a stored record
- *   post=error             Approve and post fails
+ *   post=error|partial|stale|duplicate  Approve and post is refused: no permission; comment failed after a task
+ *                          was created; the analysis changed since review; the same post was just made
  *   modal=demo             render the full-screen graph modal with the demo result (select=<nodeId> preselects)
  *   modal=open             render the modal with the context the panel's Expand button stored
  */
@@ -23,6 +25,12 @@ export async function invoke(key: string): Promise<unknown> {
     const live = params.get('live') ?? 'demo';
     if (live === 'error') throw new Error('Simulated failure');
     if (live === 'empty') return { ...demo, items: [], edges: [], notifications: [], source: 'rules' };
+    if (live === 'partial')
+      return {
+        ...demo,
+        source: 'rules',
+        coverage: { failed: ['Jira component search', '1 Confluence page could not be read in full'], capped: [], unavailable: [] },
+      };
     return { ...demo, source: 'rules' };
   }
   // lastpost=empty: the bridge hands back {} (what broke v4.0.0); lastpost=sample: a stored record.
@@ -42,11 +50,30 @@ export async function invoke(key: string): Promise<unknown> {
     return { lastPost: null };
   }
   if (key === 'approveAndPost') {
-    if (params.get('post') === 'error') return { ok: false, error: 'Simulated: you do not have permission to comment.' };
+    const post = params.get('post');
+    if (post === 'error') return { ok: false, error: 'Simulated: you do not have permission to comment.' };
+    if (post === 'partial')
+      return {
+        ok: false,
+        error: 'The comment could not be posted. You may not have permission to comment on this issue.',
+        created: [{ key: 'AUTH-16', nodeId: 'AUTH-14', assigned: true, linked: true }],
+      };
+    if (post === 'stale') {
+      const fresh = analyze(demoBundle(), 'rules');
+      fresh.items.find((i) => i.nodeId === 'AUTH-14')!.reason += ' Status changed to Done.';
+      return { ok: false, stale: true, error: 'Something changed since you reviewed this.', result: fresh };
+    }
+    if (post === 'duplicate')
+      return {
+        ok: false,
+        duplicate: true,
+        error: 'This heads-up was already posted a few minutes ago.',
+        commentUrl: '/browse/AUTH-12?focusedCommentId=10001',
+      };
     return {
       ok: true,
       commentUrl: '/browse/AUTH-12?focusedCommentId=10001',
-      created: [{ key: 'AUTH-16', nodeId: 'AUTH-14' }],
+      created: [{ key: 'AUTH-16', nodeId: 'AUTH-14', assigned: false, linked: true }],
       failedFollowUps: [],
       postedAt: new Date().toISOString(),
     };

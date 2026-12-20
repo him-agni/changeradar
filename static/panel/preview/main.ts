@@ -3,7 +3,8 @@
  *   auto=analyze|demo   click Analyze impact or Use demo data on load
  *   view=list           switch to the list view
  *   select=AUTH-14      open the evidence for the node whose label contains this text
- *   review=1            open the Review and notify step (add approve=1 to click Approve and post)
+ *   review=1            open the Review and notify step (add approve=1 to click Approve and post,
+ *                       followup=AUTH-14 to tick that follow-up task first)
  *   showall=1           after selecting, click the graph's "Show the whole graph" control
  *   copy=1|blocked      click Copy report; blocked makes both clipboard paths fail, to show the manual fallback
  */
@@ -41,7 +42,16 @@ if (auto) {
     if (params.get('review')) {
       whenFound(button('Review and notify…'), (r) => {
         r.click();
-        if (params.get('approve')) whenFound(button('Approve and post'), (a) => a.click());
+        const followUp = params.get('followup');
+        if (followUp)
+          whenFound(
+            () =>
+              [...document.querySelectorAll<HTMLLabelElement>('.approval-tasks label')]
+                .find((l) => l.textContent?.includes(`Check ${followUp}`))
+                ?.querySelector('input'),
+            (box) => box.click(),
+          );
+        if (params.get('approve')) setTimeout(() => whenFound(button('Approve and post'), (a) => a.click()), 200);
       });
     }
     if (select) {
