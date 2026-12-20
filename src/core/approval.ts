@@ -5,6 +5,7 @@
  * The client can only choose from the analysis: it may drop people, edit their message, and pick
  * follow-up items, but every account id and node id must come from the server's own result.
  */
+import { absoluteUrl, itemName } from './links';
 import type { ImpactItem, ImpactResult } from '../types';
 
 export const MAX_INTRO = 1500;
@@ -102,8 +103,7 @@ const bullets = (items: Adf[][]): Adf => ({
 
 /** Text with a link when the URL can be made absolute; plain text otherwise (demo URLs, no site URL). */
 function linked(label: string, url: string | undefined, siteUrl: string | undefined): Adf {
-  if (!url || url.startsWith('#')) return text(label);
-  const href = /^https?:\/\//.test(url) ? url : siteUrl ? `${siteUrl.replace(/\/$/, '')}${url}` : undefined;
+  const href = absoluteUrl(url, siteUrl);
   return href ? text(label, [{ type: 'link', attrs: { href } }]) : text(label);
 }
 
@@ -114,8 +114,6 @@ function multiline(t: string): Adf[] {
     .flatMap((line, i) => (i === 0 ? [text(line)] : [{ type: 'hardBreak' }, text(line)]))
     .filter((n) => n.text !== '');
 }
-
-const itemName = (i: ImpactItem) => (i.type === 'issue' ? `${i.nodeId} ${i.title}` : i.title);
 
 export interface CreatedTask {
   key: string;
