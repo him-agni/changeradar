@@ -3,10 +3,11 @@
  * Solid spokes are Jira links or mentions; dashed spokes are connections ChangeRadar inferred.
  * Clicking a node or spoke selects the item so the drawer can show its evidence.
  */
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Background,
   Controls,
+  getViewportForBounds,
   Handle,
   Position,
   ReactFlow,
@@ -98,19 +99,43 @@ const nodeTypes = { item: ItemNodeView, center: CenterNodeView, rings: RingsNode
 
 /** Must match .drawer's width in styles.css. */
 const drawerWidth = (panelWidth: number) => Math.min(340, panelWidth * 0.62);
+const MIN_ZOOM = 0.3;
+const MAX_ZOOM = 2;
+const FIT_PADDING = 0.04;
 
 /**
  * Keeps the selected node in view: pans it to the middle of the area left of the evidence drawer,
- * at the current zoom. Clearing the selection fits the whole radar again.
+ * at the current zoom. Clearing the selection fits the whole radar again, and so does a resize
+ * (the full-screen modal grows after the graph first renders).
  */
 function FocusSelected({ selectedId, container }: { selectedId?: string; container: React.RefObject<HTMLDivElement | null> }) {
-  const { getNode, getZoom, setCenter, fitView } = useReactFlow();
+  const { getNode, getNodes, getNodesBounds, getZoom, setCenter, fitView } = useReactFlow();
   const mounted = useRef(false);
+  const [size, setSize] = useState('');
+
+  useEffect(() => {
+    const el = container.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    let timer: number | undefined;
+    const observer = new ResizeObserver(() => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setSize(`${el.clientWidth}x${el.clientHeight}`), 80);
+    });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, [container]);
+
+  const lastSize = useRef('');
   useEffect(() => {
     const first = !mounted.current;
     mounted.current = true;
+    const resized = size !== lastSize.current;
+    lastSize.current = size;
     if (!selectedId) {
-      if (!first) void fitView({ padding: 0.04, duration: 300 });
+      if (!first) void fitView({ padding: FIT_PADDING, duration: resized ? 0 : 300 });
       return;
     }
     // On first mount, let the initial fit finish before panning.
@@ -118,14 +143,19 @@ function FocusSelected({ selectedId, container }: { selectedId?: string; contain
       () => {
         const node = getNode(selectedId);
         if (!node) return;
-        const zoom = getZoom();
-        const shift = drawerWidth(container.current?.clientWidth ?? 700) / 2 / zoom;
-        void setCenter(node.position.x + ITEM_W / 2 + shift, node.position.y + ITEM_H / 2, { zoom, duration: 300 });
+        const width = container.current?.clientWidth ?? 700;
+        const height = container.current?.clientHeight ?? 470;
+        // After a resize, use the zoom that fits the new size (computed, so one pan does it all); otherwise keep the user's zoom.
+        const zoom = resized
+          ? getViewportForBounds(getNodesBounds(getNodes()), width, height, MIN_ZOOM, MAX_ZOOM, FIT_PADDING).zoom
+          : getZoom();
+        const shift = drawerWidth(width) / 2 / zoom;
+        void setCenter(node.position.x + ITEM_W / 2 + shift, node.position.y + ITEM_H / 2, { zoom, duration: resized ? 0 : 300 });
       },
       first ? 60 : 0,
     );
     return () => clearTimeout(timer);
-  }, [selectedId, getNode, getZoom, setCenter, fitView, container]);
+  }, [selectedId, size, getNode, getNodes, getNodesBounds, getZoom, setCenter, fitView, container]);
   return null;
 }
 
@@ -226,9 +256,9 @@ export default function ImpactGraph({ result, selectedId, onSelect }: Props) {
       zoomOnDoubleClick={false}
       preventScrolling={false}
       fitView
-      fitViewOptions={{ padding: 0.04 }}
-      minZoom={0.3}
-      maxZoom={2}
+      fitViewOptions={{ padding: FIT_PADDING }}
+      minZoom={MIN_ZOOM}
+      maxZoom={MAX_ZOOM}
     >
       <Background gap={24} size={1} />
       <Controls showInteractive={false} position="bottom-left" />
