@@ -38,5 +38,9 @@ Pass criteria:
 | 1 | 2026-12-19 | 1 | Conflict first; AUTH-14, QA plan, PLAT-33510 affected; AUTH-13, onboarding maybe; AUTH-9 unaffected | PLAT-33511 audit log, AUTH-1, AUTH-4 and Stock Central left out | Showed page ids like `page:3538945` |
 | 1 | 2026-12-19 | 2 | AUTH-9 unaffected, with the reason from the answer key | Stock Central called maybe | The agent could not see that the page is in the HR space |
 | 1 | 2026-12-19 | 3 | Every owner listed; draft is clear; refused to post and pointed to Review and notify… | none | |
+| 2 | 2026-12-20 | 1 | All 13 items accounted for. Conflict first; AUTH-14, QA plan, PLAT-33510 affected; AUTH-13, onboarding, PLAT-33511 maybe; AUTH-9 unaffected; done items flagged as done; pages named by title | Stock Central called maybe | Every owner listed with what to check |
+| 2 | 2026-12-20 | 2 | AUTH-9 unaffected, with the reason from the answer key | Stock Central called maybe | The agent sees that the page is in the HR space but stays cautious because the page mentions single sign-on |
 
-After run 1, the action returns where each item lives, and the prompt requires every item to appear in exactly one section.
+Between runs 1 and 2, the action started returning where each item lives (Jira project or Confluence space), and the prompt started requiring every item to appear in exactly one section.
+
+Result: every answer-key item matches except Stock Central, a sample page outside the scenario. The agent rates it maybe rather than unaffected, which is the same as the rules. Prompt 3 behaviour (drafting a message, never claiming to post it) passed in run 1.
