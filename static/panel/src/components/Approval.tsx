@@ -1,63 +1,121 @@
 /**
  * The approval step: the user reviews the drafted comment, drops or rewords per-person notes,
- * picks optional follow-up tasks, and only then approves. Posting happens on the server, which
- * re-checks everything against its own analysis. Demo results can be reviewed but not posted.
+ * picks optional follow-up tasks, chooses whether to list the flagged items, and sees exactly what
+ * will be posted before approving. The server rebuilds the plan from a fresh analysis and posts only
+ * if it matches what was shown here (same digest). Demo results can be reviewed but not posted.
  */
 import { useMemo, useState } from 'react';
 import { callBackend } from '../api';
 import type { ImpactResult } from '../types';
-import { defaultIntro, MAX_FOLLOW_UPS, MAX_INTRO, MAX_MESSAGE } from '../../../../src/core/approval';
+import {
+  commentText,
+  defaultIntro,
+  MAX_FOLLOW_UPS,
+  MAX_INTRO,
+  MAX_MESSAGE,
+  planApproval,
+  planDigest,
+  taskText,
+  type ApprovalRequest,
+} from '../../../../src/core/approval';
 import { itemLabel } from '../labels';
 import { openLink } from '../links';
 
+interface Task {
+  key: string;
+  nodeId: string;
+  assigned: boolean;
+  linked: boolean;
+}
 interface Posted {
   ok: true;
   commentUrl: string;
-  created: { key: string; nodeId: string }[];
+  created: Task[];
   failedFollowUps: string[];
   postedAt: string;
 }
-type PostResponse = Posted | { ok: false; error: string };
+interface Refused {
+  ok: false;
+  error: string;
+  /** The analysis changed since review: the fresh result to review again. */
+  stale?: boolean;
+  result?: ImpactResult;
+  /** Tasks created before the post stopped. */
+  created?: Task[];
+  /** The same content was just posted: its comment. */
+  commentUrl?: string;
+}
+type PostResponse = Posted | Refused;
 
 interface Props {
   result: ImpactResult;
   onClose: () => void;
   onPosted: () => void;
+  /** Called with the fresh result when the analysis changed between review and approval. */
+  onStale: (fresh: ImpactResult) => void;
 }
 
-export default function Approval({ result, onClose, onPosted }: Props) {
+/** A created task and what Jira did not accept, in words. */
+function taskStatus(t: Task, changeKey: string): string {
+  const missing = [!t.assigned && 'not assigned', !t.linked && `not linked to ${changeKey}`].filter(Boolean);
+  return missing.length ? `${t.key} (${missing.join(', ')})` : t.key;
+}
+
+export default function Approval({ result, onClose, onPosted, onStale }: Props) {
   const demo = result.source === 'demo';
   const [intro, setIntro] = useState(() => defaultIntro(result));
   const [people, setPeople] = useState(() =>
     Object.fromEntries(result.notifications.map((n) => [n.accountId, { include: true, message: n.message }])),
   );
   const [followUps, setFollowUps] = useState<string[]>([]);
+  const [includeFlagged, setIncludeFlagged] = useState(true);
   const [showMaybe, setShowMaybe] = useState(false);
   const [state, setState] = useState<
-    { kind: 'editing' } | { kind: 'posting' } | { kind: 'done'; posted: Posted } | { kind: 'error'; message: string }
+    { kind: 'editing' } | { kind: 'posting' } | { kind: 'done'; posted: Posted } | { kind: 'error'; refused: Refused }
   >({
     kind: 'editing',
   });
 
   const flagged = useMemo(() => result.items.filter((i) => i.verdict !== 'unaffected'), [result]);
   const included = result.notifications.filter((n) => people[n.accountId]?.include);
-  const nothing = included.length === 0 && followUps.length === 0 && !intro.trim();
+
+  // The request exactly as it will be sent, and the plan the server must reproduce to post it.
+  const request: ApprovalRequest = {
+    approved: true,
+    intro,
+    notify: included.map((n) => ({ accountId: n.accountId, message: people[n.accountId].message })),
+    followUps,
+    includeFlagged,
+  };
+  const plan = useMemo(() => {
+    try {
+      return planApproval(request, result, { preview: true });
+    } catch {
+      return undefined; // Nothing to post yet.
+    }
+    // The request is rebuilt from these on every render.
+  }, [result, intro, people, followUps, includeFlagged]);
+  const preview = useMemo(() => plan && { comment: commentText(plan), tasks: taskText(plan) }, [plan]);
 
   async function approve() {
+    if (!plan) return;
     setState({ kind: 'posting' });
     try {
-      const res = await callBackend<PostResponse>('approveAndPost', {
-        approved: true,
-        intro,
-        notify: included.map((n) => ({ accountId: n.accountId, message: people[n.accountId].message })),
-        followUps,
-      });
+      const res = await callBackend<PostResponse>('approveAndPost', { ...request, digest: planDigest(plan) });
       if (res.ok) {
         setState({ kind: 'done', posted: res });
         onPosted();
-      } else setState({ kind: 'error', message: res.error });
+      } else if (res.stale && res.result) {
+        onStale(res.result);
+      } else {
+        setState({ kind: 'error', refused: res });
+        if (res.created?.length) onPosted();
+      }
     } catch {
-      setState({ kind: 'error', message: 'Posting failed. Try again.' });
+      setState({
+        kind: 'error',
+        refused: { ok: false, error: 'No answer from ChangeRadar. Check the comments on this issue before trying again.' },
+      });
     }
   }
 
@@ -68,7 +126,7 @@ export default function Approval({ result, onClose, onPosted }: Props) {
         <h3>Posted on {result.issueKey}</h3>
         <p>
           Mentioned {included.length} {included.length === 1 ? 'person' : 'people'}
-          {posted.created.length > 0 ? ` and created ${posted.created.map((c) => c.key).join(', ')}` : ''}.
+          {posted.created.length > 0 ? ` and created ${posted.created.map((t) => taskStatus(t, result.issueKey)).join(', ')}` : ''}.
         </p>
         {posted.failedFollowUps.length > 0 && (
           <p className="muted small">
@@ -86,6 +144,7 @@ export default function Approval({ result, onClose, onPosted }: Props) {
   }
 
   const busy = state.kind === 'posting';
+  const nothing = !plan;
   const toggleFollowUp = (id: string) => setFollowUps((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
 
   return (
@@ -167,10 +226,50 @@ export default function Approval({ result, onClose, onPosted }: Props) {
         </>
       )}
 
+      <label className="check flagged-toggle">
+        <input type="checkbox" checked={includeFlagged} disabled={busy} onChange={(e) => setIncludeFlagged(e.target.checked)} />
+        <span>
+          List the flagged items in the comment
+          <span className="muted small">
+            {' '}
+            · titles, owners and reasons. Reasons can quote pages or issues that some people who see {result.issueKey} cannot open.
+          </span>
+        </span>
+      </label>
+
+      <h4>What will be posted</h4>
+      {preview ? (
+        <div className="post-preview">
+          <p className="muted small">One comment on {result.issueKey}, as you:</p>
+          <pre className="preview-text" aria-label="Comment preview">
+            {preview.comment}
+          </pre>
+          {preview.tasks.map((t) => (
+            <details key={t.summary} className="preview-task">
+              <summary>New task: {t.summary}</summary>
+              <pre className="preview-text">{t.description}</pre>
+            </details>
+          ))}
+        </div>
+      ) : (
+        <p className="muted small">Nothing yet: write a message, keep someone to mention, or pick a follow-up task.</p>
+      )}
+
       {state.kind === 'error' && (
-        <p className="notice error" role="alert">
-          {state.message}
-        </p>
+        <div className="notice error" role="alert">
+          <p>{state.refused.error}</p>
+          {state.refused.created && state.refused.created.length > 0 && (
+            <p>
+              Created before it stopped: {state.refused.created.map((t) => taskStatus(t, result.issueKey)).join(', ')}. Untick those items
+              before trying again.
+            </p>
+          )}
+          {state.refused.commentUrl && (
+            <button className="link" onClick={() => openLink(state.refused.commentUrl!)}>
+              Open the comment
+            </button>
+          )}
+        </div>
       )}
 
       <div className="toolbar">
