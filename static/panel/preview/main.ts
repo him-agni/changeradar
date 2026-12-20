@@ -4,6 +4,7 @@
  *   view=list           switch to the list view
  *   select=AUTH-14      open the evidence for the node whose label contains this text
  *   review=1            open the Review and notify step (add approve=1 to click Approve and post)
+ *   showall=1           after selecting, click the graph's "Show the whole graph" control
  */
 import '../src/main';
 
@@ -35,7 +36,15 @@ if (auto) {
         view === 'list'
           ? [...document.querySelectorAll<HTMLButtonElement>('.row-head')].find((r) => r.textContent?.includes(select))
           : [...document.querySelectorAll<HTMLElement>('.radar-node')].find((n) => n.getAttribute('aria-label')?.includes(select));
-      setTimeout(() => whenFound(target, (el) => el.click()), view === 'list' ? 100 : 0);
+      setTimeout(
+        () =>
+          whenFound(target, (el) => {
+            el.click();
+            if (params.get('showall'))
+              setTimeout(() => document.querySelector<HTMLButtonElement>('button[title="Show the whole graph"]')?.click(), 600);
+          }),
+        view === 'list' ? 100 : 0,
+      );
     }
   });
 }
