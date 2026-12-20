@@ -13,8 +13,21 @@
  */
 import { analyze } from '../../../src/core/analyze';
 import { demoBundle } from '../../../src/demo/fixtureBundle';
+import type { ImpactResult } from '../../../src/types';
 
 const params = new URLSearchParams(location.search);
+
+/** The demo story as if it came from this site: source "rules" and real site paths instead of demo anchors. */
+function live_(demo: ImpactResult): ImpactResult {
+  return {
+    ...demo,
+    source: 'rules',
+    items: demo.items.map((i) => ({
+      ...i,
+      url: i.type === 'issue' ? `/browse/${i.nodeId}` : `/wiki/spaces/IAM/pages/${i.nodeId.slice(5)}`,
+    })),
+  };
+}
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function invoke(key: string): Promise<unknown> {
@@ -27,11 +40,10 @@ export async function invoke(key: string): Promise<unknown> {
     if (live === 'empty') return { ...demo, items: [], edges: [], notifications: [], source: 'rules' };
     if (live === 'partial')
       return {
-        ...demo,
-        source: 'rules',
+        ...live_(demo),
         coverage: { failed: ['Jira component search', '1 Confluence page could not be read in full'], capped: [], unavailable: [] },
       };
-    return { ...demo, source: 'rules' };
+    return live_(demo);
   }
   // lastpost=empty: the bridge hands back {} (what broke v4.0.0); lastpost=sample: a stored record.
   if (key === 'getLastPost') {

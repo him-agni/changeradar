@@ -58,7 +58,7 @@ if (auto) {
       const target = () =>
         view === 'list'
           ? [...document.querySelectorAll<HTMLButtonElement>('.row-head')].find((r) => r.textContent?.includes(select))
-          : [...document.querySelectorAll<HTMLElement>('.radar-node')].find((n) => n.getAttribute('aria-label')?.includes(select));
+          : [...document.querySelectorAll<HTMLElement>('.radar-node')].find((n) => n.textContent?.includes(select));
       setTimeout(
         () =>
           whenFound(target, (el) => {
