@@ -61,10 +61,10 @@ permissions:
     - read:jira-user
     # Jira: post the approved comment, and create and link follow-up tasks. Only after the user approves.
     - write:jira-work
-    # Confluence: CQL search and page bodies for the top 10 pages.
+    # Confluence: CQL search, and page bodies for the most relevant pages (at most 12 per analysis).
     - search:confluence
     - read:page:confluence
-    # Forge key-value storage: result cache.
+    # Forge key-value storage: a record of each approved post (ids and counts only, no personal data).
     - storage:app
 
 app:
