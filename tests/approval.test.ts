@@ -10,6 +10,7 @@ import {
   isOwnFollowUp,
   MAX_MESSAGE,
   planApproval,
+  planDigest,
 } from '../src/core/approval';
 import { demoBundle } from '../src/demo/fixtureBundle';
 
@@ -51,8 +52,10 @@ describe('approval', () => {
   });
 
   it('builds a comment that mentions each approved person and lists flagged items with links', () => {
-    const plan = planApproval({ approved: true, intro: defaultIntro(result), notify: everyone }, result);
-    const doc = JSON.stringify(buildComment(plan, 'https://example.atlassian.net', [{ key: 'AUTH-99', nodeId: affectedIssue.nodeId }]));
+    const plan = planApproval({ approved: true, intro: defaultIntro(result), notify: everyone, includeFlagged: true }, result);
+    const doc = JSON.stringify(
+      buildComment(plan, 'https://example.atlassian.net', [{ key: 'AUTH-99', nodeId: affectedIssue.nodeId, assigned: true, linked: true }]),
+    );
     for (const n of everyone) expect(doc).toContain(`"type":"mention","attrs":{"id":"${n.accountId}"`);
     expect(doc).toContain('https://example.atlassian.net/browse/AUTH-99');
     expect(doc).toContain('What ChangeRadar flagged');
@@ -62,7 +65,7 @@ describe('approval', () => {
 
   it('lists every affected item, but only the maybe items of people who are mentioned', () => {
     const [first] = everyone;
-    const plan = planApproval({ approved: true, notify: [first] }, result);
+    const plan = planApproval({ approved: true, notify: [first], includeFlagged: true }, result);
     const affected = result.items.filter((i) => i.verdict === 'affected').map((i) => i.nodeId);
     const theirs = result.notifications[0].nodeIds;
     expect(plan.listed.map((i) => i.nodeId).sort()).toEqual([...new Set([...affected, ...theirs])].sort());
@@ -75,8 +78,13 @@ describe('approval', () => {
   });
 
   it('puts created follow-up tasks right after the mentions, with what to check and who owns it', () => {
-    const plan = planApproval({ approved: true, notify: everyone.slice(0, 1), followUps: [affectedIssue.nodeId] }, result);
-    const doc = JSON.stringify(buildComment(plan, 'https://example.atlassian.net', [{ key: 'AUTH-99', nodeId: affectedIssue.nodeId }]));
+    const plan = planApproval(
+      { approved: true, notify: everyone.slice(0, 1), followUps: [affectedIssue.nodeId], includeFlagged: true },
+      result,
+    );
+    const doc = JSON.stringify(
+      buildComment(plan, 'https://example.atlassian.net', [{ key: 'AUTH-99', nodeId: affectedIssue.nodeId, assigned: true, linked: true }]),
+    );
     const task = doc.indexOf('Follow-up task created');
     expect(task).toBeGreaterThan(doc.indexOf('"type":"mention"'));
     expect(task).toBeLessThan(doc.indexOf('What ChangeRadar flagged'));
@@ -100,8 +108,9 @@ describe('approval', () => {
     const plan = planApproval({ approved: true, notify: everyone, followUps: [affectedIssue.nodeId] }, result);
     const record = buildPostRecord(plan, {
       commentId: '10001',
-      created: [{ key: 'AUTH-99', nodeId: affectedIssue.nodeId }],
+      created: [{ key: 'AUTH-99', nodeId: affectedIssue.nodeId, assigned: true, linked: true }],
       postedAt: '2026-12-20T12:00:00.000Z',
+      digest: planDigest(plan),
       algorithm: 'test',
     });
     expect(record.mentionedCount).toBe(everyone.length);
