@@ -3,6 +3,7 @@ import { analyze } from '../src/core/analyze';
 import {
   ApprovalError,
   buildComment,
+  buildPostRecord,
   buildTask,
   defaultIntro,
   FOLLOW_UP_LABEL,
@@ -93,5 +94,23 @@ describe('approval', () => {
     }
     expect(isOwnFollowUp({ summary: 'Anything', labels: [FOLLOW_UP_LABEL] }, 'AUTH-12')).toBe(true);
     expect(isOwnFollowUp({ summary: 'Login acceptance tests' }, 'AUTH-12')).toBe(false);
+  });
+
+  it('keeps a post record with no personal data: no account ids, names or text', () => {
+    const plan = planApproval({ approved: true, notify: everyone, followUps: [affectedIssue.nodeId] }, result);
+    const record = buildPostRecord(plan, {
+      commentId: '10001',
+      created: [{ key: 'AUTH-99', nodeId: affectedIssue.nodeId }],
+      postedAt: '2026-12-20T12:00:00.000Z',
+      algorithm: 'test',
+    });
+    expect(record.mentionedCount).toBe(everyone.length);
+    expect(record.followUps).toEqual(['AUTH-99']);
+    const stored = JSON.stringify(record);
+    for (const n of result.notifications) {
+      expect(stored).not.toContain(n.accountId);
+      if (n.displayName) expect(stored).not.toContain(n.displayName);
+    }
+    expect(stored).not.toContain(affectedIssue.title);
   });
 });

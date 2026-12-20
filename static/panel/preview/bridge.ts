@@ -30,7 +30,15 @@ export async function invoke(key: string): Promise<unknown> {
     const mode = params.get('lastpost');
     if (mode === 'empty') return {};
     if (mode === 'sample')
-      return { lastPost: { issueKey: 'AUTH-12', postedAt: new Date().toISOString(), commentId: '10001', mentioned: ['a', 'b'], followUps: ['AUTH-16'] } };
+      return {
+        lastPost: {
+          issueKey: 'AUTH-12',
+          postedAt: new Date().toISOString(),
+          commentId: '10001',
+          mentionedCount: 2,
+          followUps: ['AUTH-16'],
+        },
+      };
     return { lastPost: null };
   }
   if (key === 'approveAndPost') {

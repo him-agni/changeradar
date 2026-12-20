@@ -210,3 +210,33 @@ export function buildTask(item: ImpactItem, changeKey: string, siteUrl: string |
   };
   return { summary, description };
 }
+
+/**
+ * What ChangeRadar keeps after a post: ids and counts only. No text and no account ids, so the app
+ * stores no personal data; the Jira comment itself records who posted it and who was mentioned.
+ */
+export interface PostRecord {
+  issueKey: string;
+  postedAt: string;
+  commentId: string;
+  mentionedCount: number;
+  /** Keys of the follow-up tasks created. */
+  followUps: string[];
+  flaggedItems: number;
+  algorithm: string;
+}
+
+export function buildPostRecord(
+  plan: ApprovalPlan,
+  post: { commentId: string; created: CreatedTask[]; postedAt: string; algorithm: string },
+): PostRecord {
+  return {
+    issueKey: plan.issueKey,
+    postedAt: post.postedAt,
+    commentId: post.commentId,
+    mentionedCount: plan.notes.length,
+    followUps: post.created.map((c) => c.key),
+    flaggedItems: plan.listed.length,
+    algorithm: post.algorithm,
+  };
+}

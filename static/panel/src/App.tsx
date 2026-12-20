@@ -27,19 +27,23 @@ type State =
   | { kind: 'error'; message: string };
 type ViewMode = 'graph' | 'list';
 
-/** Accepts only a well-formed audit record; anything else means "never posted". */
+/** Accepts only a well-formed post record; anything else means "never posted". */
 function asLastPost(value: unknown): LastPost | null {
   const v = value as Partial<LastPost> | null | undefined;
-  return v && typeof v.commentId === 'string' && typeof v.postedAt === 'string' && Array.isArray(v.mentioned) && Array.isArray(v.followUps)
+  return v &&
+    typeof v.commentId === 'string' &&
+    typeof v.postedAt === 'string' &&
+    typeof v.mentionedCount === 'number' &&
+    Array.isArray(v.followUps)
     ? (v as LastPost)
     : null;
 }
-/** The audit record of the last approved post (ids and counts only). */
+/** The record of the last approved post: ids and counts only, no personal data. */
 interface LastPost {
   issueKey: string;
   postedAt: string;
   commentId: string;
-  mentioned: string[];
+  mentionedCount: number;
   followUps: string[];
 }
 
@@ -276,7 +280,8 @@ function ResultView({ result, emptyLive, issueKey, mode, setMode, selectedId, se
       )}
       {lastPost && !reviewing && (
         <p className="muted small">
-          Last notified {new Date(lastPost.postedAt).toLocaleString()}: {lastPost.mentioned.length} people mentioned
+          Last notified {new Date(lastPost.postedAt).toLocaleString()}:{' '}
+          {lastPost.mentionedCount === 1 ? '1 person' : `${lastPost.mentionedCount} people`} mentioned
           {lastPost.followUps.length > 0 ? `, follow-ups ${lastPost.followUps.join(', ')}` : ''}.{' '}
           <button className="link" onClick={() => openLink(`/browse/${lastPost.issueKey}?focusedCommentId=${lastPost.commentId}`)}>
             Open the comment

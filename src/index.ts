@@ -5,7 +5,7 @@
  *   analyzeIssue: impact analysis for the issue the panel is open on.
  *   loadDemo: the same analysis over the bundled demo story, with no Jira or Confluence calls.
  *   approveAndPost: the only write. Posts the approved comment (and optional follow-up tasks) as the user.
- *   getLastPost: the audit record of the last approved post on this issue.
+ *   getLastPost: the record of the last approved post on this issue (ids and counts only).
  * - analyzeImpactAction: the Rovo agent's read-only action, returning the same evidence.
  */
 import Resolver from '@forge/resolver';
@@ -13,7 +13,7 @@ import { analyze } from './core/analyze';
 import { demoBundle } from './demo/fixtureBundle';
 import { getChange, retrieve } from './retrieval/retrieve';
 import { ApprovalError, planApproval, type ApprovalRequest } from './core/approval';
-import { getLastPost, postApproval } from './write/post';
+import { getLastPost, postApproval, purgeLegacyRecords } from './write/post';
 import { forAgent } from './core/agentView';
 import type { ChangeInfo, ImpactResult } from './types';
 
@@ -68,7 +68,6 @@ resolver.define('approveAndPost', async (req) => {
     const posted = await postApproval(plan, {
       projectKey: change.projectKey,
       siteUrl: typeof req.context.siteUrl === 'string' ? req.context.siteUrl : undefined,
-      accountId: typeof req.context.accountId === 'string' ? req.context.accountId : undefined,
     });
     return { ok: true, ...posted };
   } catch (e) {
@@ -79,7 +78,11 @@ resolver.define('approveAndPost', async (req) => {
 });
 
 // Wrapped in an object: a bare null result may reach the panel as {} through the bridge.
-resolver.define('getLastPost', async (req) => ({ lastPost: (await getLastPost(contextIssueKey(req.context))) ?? null }));
+resolver.define('getLastPost', async (req) => {
+  // Earlier versions stored names and account ids; delete those records the first time this runs.
+  await purgeLegacyRecords().catch((e) => console.error(`purge failed: ${(e as Error).name}`));
+  return { lastPost: (await getLastPost(contextIssueKey(req.context))) ?? null };
+});
 
 export const handler = resolver.getDefinitions();
 

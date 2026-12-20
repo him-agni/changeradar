@@ -4,9 +4,17 @@
  * first so the comment can link them; a task that fails does not stop the comment.
  */
 import api, { route } from '@forge/api';
-import { kvs } from '@forge/kvs';
+import { kvs, WhereConditions } from '@forge/kvs';
 import { ALGORITHM_VERSION } from '../core/analyze';
-import { buildComment, buildTask, FOLLOW_UP_LABEL, type ApprovalPlan, type CreatedTask } from '../core/approval';
+import {
+  buildComment,
+  buildPostRecord,
+  buildTask,
+  FOLLOW_UP_LABEL,
+  type ApprovalPlan,
+  type CreatedTask,
+  type PostRecord,
+} from '../core/approval';
 
 export interface PostResult {
   commentId: string;
@@ -17,19 +25,8 @@ export interface PostResult {
   postedAt: string;
 }
 
-/** What is kept for audit: ids and counts only, never the text. */
-export interface AuditRecord {
-  issueKey: string;
-  postedAt: string;
-  postedBy?: string;
-  commentId: string;
-  mentioned: string[];
-  followUps: string[];
-  flaggedItems: number;
-  algorithm: string;
-}
-
-const lastPostKey = (issueKey: string) => `lastPost:${issueKey}`;
+const lastPostKey = (issueKey: string) => `post:${issueKey}`;
+const historyKey = (issueKey: string, postedAt: string) => `post:${issueKey}:${postedAt}`;
 
 async function jira(path: ReturnType<typeof route>, method: string, body?: unknown) {
   const res = await api.asUser().requestJira(path, {
@@ -105,10 +102,7 @@ async function createFollowUps(plan: ApprovalPlan, projectKey: string, siteUrl: 
   return { created, failed };
 }
 
-export async function postApproval(
-  plan: ApprovalPlan,
-  ctx: { projectKey: string; siteUrl?: string; accountId?: string },
-): Promise<PostResult> {
+export async function postApproval(plan: ApprovalPlan, ctx: { projectKey: string; siteUrl?: string }): Promise<PostResult> {
   const { created, failed } = await createFollowUps(plan, ctx.projectKey, ctx.siteUrl);
 
   const res = await jira(route`/rest/api/3/issue/${plan.issueKey}/comment`, 'POST', { body: buildComment(plan, ctx.siteUrl, created) });
@@ -116,20 +110,11 @@ export async function postApproval(
   if (!res.ok || !commentId) throw new Error(`Comment failed with status ${res.status}`);
 
   const postedAt = new Date().toISOString();
-  const audit: AuditRecord = {
-    issueKey: plan.issueKey,
-    postedAt,
-    postedBy: ctx.accountId,
-    commentId,
-    mentioned: plan.notes.map((n) => n.accountId),
-    followUps: created.map((c) => c.key),
-    flaggedItems: plan.listed.length,
-    algorithm: ALGORITHM_VERSION,
-  };
-  await kvs.set(`audit:${plan.issueKey}:${postedAt}`, audit);
-  await kvs.set(lastPostKey(plan.issueKey), audit);
+  const record = buildPostRecord(plan, { commentId, created, postedAt, algorithm: ALGORITHM_VERSION });
+  await kvs.set(historyKey(plan.issueKey, postedAt), record);
+  await kvs.set(lastPostKey(plan.issueKey), record);
   console.log(
-    `posted ${plan.issueKey}: comment ${commentId}, ${audit.mentioned.length} mentions, ` +
+    `posted ${plan.issueKey}: comment ${commentId}, ${record.mentionedCount} mentions, ` +
       `${plan.followUps.length} follow-ups asked, ${created.length} created, ${failed.length} failed`,
   );
 
@@ -142,6 +127,32 @@ export async function postApproval(
   };
 }
 
-export async function getLastPost(issueKey: string): Promise<AuditRecord | undefined> {
-  return kvs.get<AuditRecord>(lastPostKey(issueKey));
+export async function getLastPost(issueKey: string): Promise<PostRecord | undefined> {
+  return kvs.get<PostRecord>(lastPostKey(issueKey));
+}
+
+const PURGED = 'migration:no-personal-data';
+/** Key prefixes of records from earlier versions: cached results and post records that held names and account ids. */
+const LEGACY_PREFIXES = ['impact:', 'audit:', 'lastPost:'];
+
+/**
+ * Deletes records written by earlier versions, which stored personal data. Runs until they are
+ * gone, then costs one read. Only installs that ran those versions have any.
+ */
+export async function purgeLegacyRecords(): Promise<void> {
+  if (await kvs.get<boolean>(PURGED)) return;
+  let deleted = 0;
+  for (const prefix of LEGACY_PREFIXES) {
+    let cursor: string | undefined;
+    do {
+      let query = kvs.query().where('key', WhereConditions.beginsWith(prefix)).limit(50);
+      if (cursor) query = query.cursor(cursor);
+      const page = await query.getMany();
+      await Promise.all(page.results.map((r) => kvs.delete(r.key)));
+      deleted += page.results.length;
+      cursor = page.nextCursor;
+    } while (cursor);
+  }
+  await kvs.set(PURGED, true);
+  console.log(`purged ${deleted} legacy records`);
 }
