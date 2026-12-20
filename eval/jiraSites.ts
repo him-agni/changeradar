@@ -25,29 +25,21 @@ export const SITES: Record<Site['name'], Site> = {
 };
 
 /**
- * What-if variants of ChangeRadar's two text searches, applied by rewriting their JQL here so the
- * product code stays as shipped:
- * - relevance: drop "ORDER BY updated DESC", so Jira orders matches by relevance.
- * - project: relevance, and only in the changed issue's project.
- * - atTime: every ChangeRadar search limited to issues created up to 30 days after the change, as if the
- *   panel had been opened when the change was made (this eval runs years later).
- * Note: Jira Cloud's search API returns newest first without ORDER BY (even with ORDER BY relevance),
- * so "relevance" only changes the order on Jira Data Center (Apache).
+ * "at the time": every ChangeRadar search limited to issues created up to 30 days after the change, as if
+ * the panel had been opened when the change was made (this eval runs years later). "today": as shipped.
+ * Jira Cloud's search API returns newest first without ORDER BY (even with ORDER BY relevance); Jira Data
+ * Center orders by relevance.
  */
-export type Variant = 'shipped' | 'relevance' | 'project' | 'atTime';
+export type Variant = 'today' | 'atTime';
 
 /** The site the current run reads, the issue whose links are held out, and the variant. */
-export const current = { site: SITES.apache, holdout: '', project: '', until: '', variant: 'shipped' as Variant };
+export const current = { site: SITES.apache, holdout: '', project: '', until: '', variant: 'today' as Variant };
 
-/** Rewrites a ChangeRadar text search for the current variant; other queries pass unchanged. */
+/** Adds the "at the time" bound to a ChangeRadar search; other variants pass it unchanged. */
 export function variantJql(jql: string): string {
-  if (current.variant === 'atTime') {
-    const [where, order] = jql.split(' ORDER BY ');
-    return `${where} AND created <= "${current.until}"${order ? ` ORDER BY ${order}` : ''}`;
-  }
-  if (current.variant === 'shipped' || !jql.startsWith('(text ~') || !jql.endsWith(' ORDER BY updated DESC')) return jql;
-  const relevance = jql.slice(0, -' ORDER BY updated DESC'.length);
-  return current.variant === 'project' ? `project = ${current.project} AND ${relevance}` : relevance;
+  if (current.variant !== 'atTime') return jql;
+  const [where, order] = jql.split(' ORDER BY ');
+  return `${where} AND created <= "${current.until}"${order ? ` ORDER BY ${order}` : ''}`;
 }
 export const stats = { requests: 0, cached: 0 };
 
@@ -156,7 +148,7 @@ export async function requestJira(path: string) {
     const q = new URLSearchParams(url.search);
     const jql = q.get('jql') ?? '';
     q.set('jql', variantJql(jql));
-    // Unchanged queries keep their exact path, so they share the cache with the shipped run.
+    // Unchanged queries keep their exact path, so they share the cache with the "today" run.
     const changed = q.get('jql') !== jql;
     const r = await get(current.site.cloud ? (changed ? `/rest/api/3/search/jql?${q}` : path) : `/rest/api/2/search?${q}`);
     return response(r.status, r.body);

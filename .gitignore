@@ -68,3 +68,4 @@ static/panel/playwright-report/
 # Dataset eval: cached Apache Jira responses and trial runs
 eval/.cache/
 eval/results/*.trial.json
+eval/results/tune-*.json

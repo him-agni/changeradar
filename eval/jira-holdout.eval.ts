@@ -16,10 +16,10 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { ALGORITHM_VERSION, analyze, MAX_ITEMS } from '../src/core/analyze';
-import { adfToText } from '../src/core/text';
 import { getChange } from '../src/retrieval/jira';
 import { retrieve } from '../src/retrieval/retrieve';
-import { current, search, SITES, stats, type Site, type Variant } from './jiraSites';
+import { current, SITES, stats, type Site, type Variant } from './jiraSites';
+import { atTime, componentBaseline, existing, sample, textBaseline, WINDOW } from './sample';
 import { bootstrap, scoreIssue, summarize, type IssueScore } from './metrics';
 
 vi.mock('@forge/api', async () => {
@@ -41,73 +41,10 @@ const RUNS: { site: Site; projects: string[]; label: string }[] = [
   { site: SITES.redhat, projects: ['WFLY', 'WFCORE'], label: 'Red Hat Jira (redhat.atlassian.net, Jira Cloud)' },
 ];
 const PER_PROJECT = Number(process.env.EVAL_N ?? 40);
-const WINDOW = ['2024-01-01', '2024-07-01'];
+
 const K = MAX_ITEMS; // 25: what the panel shows.
 const NOW = new Date('2026-12-20T00:00:00Z');
 const OUT = join(__dirname, 'results');
-
-interface Link {
-  key: string;
-  type: string;
-}
-
-/** Issues from the window with 1-10 links and a description, evenly spaced by key so the pick is fixed. */
-async function sample(project: string) {
-  const pool: { key: string; created: string; links: Link[] }[] = [];
-  const jql = `project = ${project} AND created >= ${WINDOW[0]} AND created < ${WINDOW[1]} ORDER BY key ASC`;
-  for (let from: string | undefined; ;) {
-    const page = await search(jql, 100, 'issuelinks,description,created', from);
-    for (const i of page.issues) {
-      const links = new Map<string, string>();
-      for (const l of i.fields.issuelinks ?? []) {
-        const other = l.outwardIssue?.key ?? l.inwardIssue?.key;
-        if (other && other !== i.key && !links.has(other)) links.set(other, l.type.name);
-      }
-      if (links.size >= 1 && links.size <= 10 && adfToText(i.fields.description).trim().length >= 80) {
-        pool.push({ key: i.key, created: i.fields.created, links: [...links].map(([key, type]) => ({ key, type })) });
-      }
-    }
-    if (!(from = page.next)) break;
-  }
-  const n = Math.min(PER_PROJECT, pool.length);
-  return { poolSize: pool.length, picked: Array.from({ length: n }, (_, i) => pool[Math.floor((i * pool.length) / n)]) };
-}
-
-/** The linked issues that still exist, with current keys, creation dates and projects. */
-async function existing(keys: string[]): Promise<Map<string, { created: string; project: string }>> {
-  const fields = 'created,project';
-  const found = await search(`key in (${keys.join(',')})`, 50, fields).catch(async () => {
-    // A deleted or hidden key fails the whole query; look the others up one by one.
-    const one = await Promise.all(keys.map((k) => search(`key = ${k}`, 1, fields).catch(() => ({ issues: [] }))));
-    return { issues: one.flatMap((p) => p.issues) };
-  });
-  return new Map(found.issues.map((i: any) => [i.key, { created: i.fields.created, project: i.fields.project.key }]));
-}
-
-const jqlString = (s: string) => `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
-
-/** The date 30 days after an issue was created, in JQL's format: "the time the change was made". */
-const atTime = (created: string) => new Date(Date.parse(created) + 30 * 864e5).toISOString().slice(0, 10).replace(/-/g, '/');
-
-/**
- * Baseline 1: Jira's own text search on the summary's words, in the same project, in Jira's default
- * order (relevance on Data Center; newest first on Cloud). With `until`, only issues created by then.
- */
-async function textBaseline(key: string, project: string, summary: string, until?: string): Promise<string[]> {
-  const words = [...new Set((summary.toLowerCase().match(/[a-z][a-z0-9]+/g) ?? []).filter((w) => w.length >= 3))].slice(0, 8);
-  if (!words.length) return [];
-  const bound = until ? ` AND created <= "${until}"` : '';
-  const jql = `project = ${project} AND key != ${key}${bound} AND (${words.map((w) => `text ~ ${jqlString(w)}`).join(' OR ')})`;
-  return (await search(jql, K, 'summary')).issues.map((i) => i.key);
-}
-
-/** Baseline 2: the newest issues in the same component (or project) when the issue was written. */
-async function componentBaseline(key: string, project: string, components: string[], created: string): Promise<string[]> {
-  const until = atTime(created);
-  const scope = components.length ? ` AND component in (${components.map(jqlString).join(', ')})` : '';
-  const jql = `project = ${project}${scope} AND key != ${key} AND created <= "${until}" ORDER BY created DESC`;
-  return (await search(jql, K, 'summary')).issues.map((i) => i.key);
-}
 
 const METHODS = [
   'jiraLinksOnly',
@@ -116,8 +53,6 @@ const METHODS = [
   'changeRadar',
   'changeRadarPrescoreOrder',
   'changeRadarCandidates',
-  'whatIfRelevance',
-  'whatIfProject',
   'textSearchAtTime',
   'changeRadarAtTime',
 ] as const;
@@ -133,7 +68,7 @@ describe('held-out Jira links', () => {
       const pools: Record<string, number> = {};
 
       for (const project of run.projects) {
-        const { poolSize, picked } = await sample(project);
+        const { poolSize, picked } = await sample(project, PER_PROJECT);
         pools[project] = poolSize;
         for (const s of picked) {
           current.holdout = s.key;
@@ -150,10 +85,8 @@ describe('held-out Jira links', () => {
             return { change, raw, bundle, result: analyze(bundle, 'rules', NOW) };
           };
           current.until = atTime(s.created);
-          const relevanceRun = await runVariant('relevance');
           const atTimeRun = await runVariant('atTime');
-          const projectRun = await runVariant('project');
-          const { change, bundle, result } = await runVariant('shipped');
+          const { change, bundle, result } = await runVariant('today');
           // getChange does not read the creation date, so it comes from the sample query.
           const created = s.created;
 
@@ -164,8 +97,6 @@ describe('held-out Jira links', () => {
             changeRadar: result.items.map((i) => i.nodeId),
             changeRadarPrescoreOrder: [...result.items].sort((a, b) => b.prescore - a.prescore).map((i) => i.nodeId),
             changeRadarCandidates: bundle.candidates.map((c) => c.id), // Everything retrieval returned, unranked.
-            whatIfRelevance: relevanceRun.result.items.map((i) => i.nodeId),
-            whatIfProject: projectRun.result.items.map((i) => i.nodeId),
             textSearchAtTime: await textBaseline(s.key, project, change.after.title, current.until),
             changeRadarAtTime: atTimeRun.result.items.map((i) => i.nodeId),
           };
@@ -200,9 +131,6 @@ describe('held-out Jira links', () => {
             .map((i) => ({ key: i.nodeId, verdict: i.verdict }));
           row.atTimeOtherProjects = atTimeRun.result.items.filter((i) => !i.nodeId.startsWith(`${project}-`)).length;
           row.atTimeShown = atTimeRun.result.items.length;
-          row.whatIfProjectFoundLinks = projectRun.result.items
-            .filter((i) => relevant.has(i.nodeId))
-            .map((i) => ({ key: i.nodeId, verdict: i.verdict }));
           row.coverage = result.coverage;
           rows.push(row);
         }
