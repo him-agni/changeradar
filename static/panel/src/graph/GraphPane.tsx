@@ -22,20 +22,15 @@ export default function GraphPane({ result, selectedId, onSelect, full }: Props)
   const selectedEdges = selected ? selected.edgeIds.map((id) => edgeById.get(id)).filter((e): e is Edge => !!e) : [];
   // Clicking the selected node again closes the drawer. Kept stable so the graph does not rebuild its nodes needlessly.
   const toggle = useCallback((id: string) => onSelect(id === selectedId ? undefined : id), [onSelect, selectedId]);
+  const clear = useCallback(() => onSelect(undefined), [onSelect]);
 
   return (
     <div className={full ? 'graph-pane full' : 'graph-pane'}>
       <div className="graph-wrap">
-        <ImpactGraph result={result} selectedId={selectedId} onSelect={toggle} />
+        <ImpactGraph result={result} selectedId={selectedId} onSelect={toggle} onClearSelection={clear} />
         {selected && (
           <aside className="drawer" aria-label="Evidence">
-            <EvidenceDetails
-              item={selected}
-              edges={selectedEdges}
-              changeKey={result.issueKey}
-              showHeader
-              onClose={() => onSelect(undefined)}
-            />
+            <EvidenceDetails item={selected} edges={selectedEdges} changeKey={result.issueKey} showHeader onClose={clear} />
           </aside>
         )}
       </div>

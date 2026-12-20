@@ -3,9 +3,10 @@
  * Solid spokes are Jira links or mentions; dashed spokes are connections ChangeRadar inferred.
  * Clicking a node or spoke selects the item so the drawer can show its evidence.
  */
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Background,
+  ControlButton,
   Controls,
   getViewportForBounds,
   Handle,
@@ -13,6 +14,7 @@ import {
   ReactFlow,
   type Edge as FlowEdge,
   type Node,
+  type Rect,
   type NodeProps,
   useReactFlow,
 } from '@xyflow/react';
@@ -103,13 +105,30 @@ const MIN_ZOOM = 0.3;
 const MAX_ZOOM = 2;
 const FIT_PADDING = 0.04;
 
+type Container = React.RefObject<HTMLDivElement | null>;
+
+/**
+ * Fits the whole radar into the container. Computed here and applied with setViewport, because
+ * React Flow's fitView() only queues a fit until the nodes next change, which may never happen.
+ * The fit is instant: an animated setViewport right after the drawer closes did not land.
+ */
+function useFitAll(container: Container, bounds: Rect) {
+  const { setViewport } = useReactFlow();
+  return useCallback(() => {
+    const el = container.current;
+    if (!el || el.clientWidth === 0) return;
+    void setViewport(getViewportForBounds(bounds, el.clientWidth, el.clientHeight, MIN_ZOOM, MAX_ZOOM, FIT_PADDING));
+  }, [container, bounds, setViewport]);
+}
+
 /**
  * Keeps the selected node in view: pans it to the middle of the area left of the evidence drawer,
  * at the current zoom. Clearing the selection fits the whole radar again, and so does a resize
  * (the full-screen modal grows after the graph first renders).
  */
-function FocusSelected({ selectedId, container }: { selectedId?: string; container: React.RefObject<HTMLDivElement | null> }) {
-  const { getNode, getNodes, getNodesBounds, getZoom, setCenter, fitView } = useReactFlow();
+function FocusSelected({ selectedId, container, bounds }: { selectedId?: string; container: Container; bounds: Rect }) {
+  const { getNode, getZoom, setCenter } = useReactFlow();
+  const fitAll = useFitAll(container, bounds);
   const mounted = useRef(false);
   const [size, setSize] = useState('');
 
@@ -135,7 +154,7 @@ function FocusSelected({ selectedId, container }: { selectedId?: string; contain
     const resized = size !== lastSize.current;
     lastSize.current = size;
     if (!selectedId) {
-      if (!first) void fitView({ padding: FIT_PADDING, duration: resized ? 0 : 300 });
+      if (!first) fitAll();
       return;
     }
     // On first mount, let the initial fit finish before panning.
@@ -146,16 +165,14 @@ function FocusSelected({ selectedId, container }: { selectedId?: string; contain
         const width = container.current?.clientWidth ?? 700;
         const height = container.current?.clientHeight ?? 470;
         // After a resize, use the zoom that fits the new size (computed, so one pan does it all); otherwise keep the user's zoom.
-        const zoom = resized
-          ? getViewportForBounds(getNodesBounds(getNodes()), width, height, MIN_ZOOM, MAX_ZOOM, FIT_PADDING).zoom
-          : getZoom();
+        const zoom = resized ? getViewportForBounds(bounds, width, height, MIN_ZOOM, MAX_ZOOM, FIT_PADDING).zoom : getZoom();
         const shift = drawerWidth(width) / 2 / zoom;
         void setCenter(node.position.x + ITEM_W / 2 + shift, node.position.y + ITEM_H / 2, { zoom, duration: resized ? 0 : 300 });
       },
       first ? 60 : 0,
     );
     return () => clearTimeout(timer);
-  }, [selectedId, size, getNode, getNodes, getNodesBounds, getZoom, setCenter, fitView, container]);
+  }, [selectedId, size, getNode, getZoom, setCenter, fitAll, container, bounds]);
   return null;
 }
 
@@ -163,11 +180,40 @@ interface Props {
   result: ImpactResult;
   selectedId?: string;
   onSelect: (nodeId: string) => void;
+  /** Closes the evidence drawer; the graph then fits itself again. */
+  onClearSelection: () => void;
 }
 
-export default function ImpactGraph({ result, selectedId, onSelect }: Props) {
+/**
+ * Replaces React Flow's fit-view button, which looked broken: the graph is already fitted when it
+ * opens, so the button seemed to do nothing. This one closes the evidence drawer if it is open,
+ * fits the whole radar, and its tooltip says what it does.
+ */
+function ShowAllButton({
+  selectedId,
+  onClearSelection,
+  container,
+  bounds,
+}: {
+  selectedId?: string;
+  onClearSelection: () => void;
+  container: Container;
+  bounds: Rect;
+}) {
+  const fitAll = useFitAll(container, bounds);
+  const label = 'Show the whole graph';
+  return (
+    <ControlButton title={label} aria-label={label} onClick={() => (selectedId ? onClearSelection() : fitAll())}>
+      <svg viewBox="0 0 32 30" aria-hidden="true">
+        <path d="M3.692 4.63c0-.53.4-.938.939-.938h5.215V0H4.708C2.13 0 0 2.054 0 4.63v5.216h3.692V4.631zM27.354 0h-5.2v3.692h5.17c.53 0 .984.4.984.939v5.215H32V4.631A4.624 4.624 0 0027.354 0zm.954 24.83c0 .532-.4.94-.939.94h-5.215v3.768h5.215c2.577 0 4.631-2.13 4.631-4.707v-5.139h-3.692v5.139zm-23.677.94c-.531 0-.939-.4-.939-.94v-5.138H0v5.139c0 2.577 2.13 4.707 4.708 4.707h5.138V25.77H4.631z" />
+      </svg>
+    </ControlButton>
+  );
+}
+
+export default function ImpactGraph({ result, selectedId, onSelect, onClearSelection }: Props) {
   const container = useRef<HTMLDivElement>(null);
-  const { nodes, edges } = useMemo(() => {
+  const { nodes, edges, bounds } = useMemo(() => {
     const edgeById = new Map(result.edges.map((e) => [e.id, e]));
     const { placed, rings } = radarLayout(result.items);
     const items = new Map(result.items.map((i) => [i.nodeId, i]));
@@ -238,7 +284,20 @@ export default function ImpactGraph({ result, selectedId, onSelect }: Props) {
         labelBgPadding: [4, 2] as [number, number],
       };
     });
-    return { nodes, edges };
+    // Every node's size is known here, so the radar's extent is exact (React Flow's measured sizes can lag).
+    const boxes = [
+      { x: -ringsW / 2, y: -ringsH / 2, w: ringsW, h: ringsH },
+      ...placed.map((p) => ({ x: p.x - ITEM_W / 2, y: p.y - ITEM_H / 2, w: ITEM_W, h: ITEM_H })),
+    ];
+    const left = Math.min(...boxes.map((b) => b.x));
+    const top = Math.min(...boxes.map((b) => b.y));
+    const bounds: Rect = {
+      x: left,
+      y: top,
+      width: Math.max(...boxes.map((b) => b.x + b.w)) - left,
+      height: Math.max(...boxes.map((b) => b.y + b.h)) - top,
+    };
+    return { nodes, edges, bounds };
   }, [result, selectedId, onSelect]);
 
   return (
@@ -261,8 +320,10 @@ export default function ImpactGraph({ result, selectedId, onSelect }: Props) {
       maxZoom={MAX_ZOOM}
     >
       <Background gap={24} size={1} />
-      <Controls showInteractive={false} position="bottom-left" />
-      <FocusSelected selectedId={selectedId} container={container} />
+      <Controls showInteractive={false} showFitView={false} position="bottom-left">
+        <ShowAllButton selectedId={selectedId} onClearSelection={onClearSelection} container={container} bounds={bounds} />
+      </Controls>
+      <FocusSelected selectedId={selectedId} container={container} bounds={bounds} />
     </ReactFlow>
   );
 }
