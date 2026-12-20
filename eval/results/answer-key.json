@@ -1,0 +1,73 @@
+{
+ "algorithm": "rules-7",
+ "runs": [
+  {
+   "verdictsCorrect": 9,
+   "verdictsTotal": 9,
+   "connectedShown": 8,
+   "connectedTotal": 8,
+   "inventedItems": 0,
+   "itemsWithoutEvidence": 0,
+   "longSnippets": 0,
+   "conflicts": 2,
+   "shown": 14,
+   "ms": 7.21,
+   "hash": "91fb2f1c140917fb"
+  },
+  {
+   "verdictsCorrect": 9,
+   "verdictsTotal": 9,
+   "connectedShown": 8,
+   "connectedTotal": 8,
+   "inventedItems": 0,
+   "itemsWithoutEvidence": 0,
+   "longSnippets": 0,
+   "conflicts": 2,
+   "shown": 14,
+   "ms": 2.43,
+   "hash": "91fb2f1c140917fb"
+  },
+  {
+   "verdictsCorrect": 9,
+   "verdictsTotal": 9,
+   "connectedShown": 8,
+   "connectedTotal": 8,
+   "inventedItems": 0,
+   "itemsWithoutEvidence": 0,
+   "longSnippets": 0,
+   "conflicts": 2,
+   "shown": 14,
+   "ms": 1.58,
+   "hash": "91fb2f1c140917fb"
+  },
+  {
+   "verdictsCorrect": 9,
+   "verdictsTotal": 9,
+   "connectedShown": 8,
+   "connectedTotal": 8,
+   "inventedItems": 0,
+   "itemsWithoutEvidence": 0,
+   "longSnippets": 0,
+   "conflicts": 2,
+   "shown": 14,
+   "ms": 1.51,
+   "hash": "91fb2f1c140917fb"
+  },
+  {
+   "verdictsCorrect": 9,
+   "verdictsTotal": 9,
+   "connectedShown": 8,
+   "connectedTotal": 8,
+   "inventedItems": 0,
+   "itemsWithoutEvidence": 0,
+   "longSnippets": 0,
+   "conflicts": 2,
+   "shown": 14,
+   "ms": 1.09,
+   "hash": "91fb2f1c140917fb"
+  }
+ ],
+ "identical": true,
+ "modelCalls": 0,
+ "costUsd": 0
+}
