@@ -14,7 +14,7 @@ import { sentences, snippet } from './text';
 import { linkedCount } from './summary';
 
 export const MAX_ITEMS = 25;
-export const ALGORITHM_VERSION = 'rules-7';
+export const ALGORITHM_VERSION = 'rules-8';
 
 const EXPLICIT: ReadonlySet<Relation> = new Set(['blocks', 'blocked-by', 'relates', 'duplicates', 'mentions']);
 const STRONG_LINKS: ReadonlySet<Relation> = new Set(['blocks', 'blocked-by', 'duplicates', 'mentions']);
@@ -40,14 +40,21 @@ interface TextSignal {
   conflict?: string;
 }
 
+/**
+ * How many of the change's distinctive terms count, title first. A long bug report has dozens of terms
+ * (stack traces, config names), and matching all of them makes every issue on the site look related.
+ * Terms the change introduces always count.
+ */
+export const KEY_TERMS = 12;
+
 /** Compares a candidate's text with the change's terms. */
 export function textSignal(c: Candidate, ct: ChangeTerms): TextSignal {
   const addedSet = new Set(ct.added);
-  const changeSet = new Set(ct.all);
+  const changeSet = new Set([...ct.all.slice(0, KEY_TERMS), ...ct.added]);
   const titleTerms = new Set(terms(c.title));
   const bodyTerms = new Set(terms(`${c.title}\n${c.text}`));
 
-  const matched = ct.all.filter((t) => bodyTerms.has(t));
+  const matched = ct.all.filter((t) => changeSet.has(t) && bodyTerms.has(t));
   const added = matched.filter((t) => addedSet.has(t));
   const core = matched.filter((t) => !addedSet.has(t));
   const generic = ct.generic.filter((t) => bodyTerms.has(t));
@@ -65,8 +72,14 @@ export function textSignal(c: Candidate, ct: ChangeTerms): TextSignal {
       bestScore = score;
       bestSentence = s;
     }
-    const affirmsNew = st.some((t) => addedSet.has(t));
-    if (!conflict && st.length > 0 && (NEGATION_CUE.test(s) || (EXCLUSIVE_CUE.test(s) && !affirmsNew))) conflict = s;
+    // A conflict needs something new to conflict with: a change without an edit adds nothing. Then the
+    // sentence either rules out what the change adds ("will not support SSO"), or limits things to the
+    // old way ("email is the only way to sign in"). Bug reports say "cannot" and "only" all the time;
+    // without these conditions, every one of them would read as a conflict.
+    const mentionsNew = st.some((t) => addedSet.has(t));
+    const rulesOutNew = mentionsNew && NEGATION_CUE.test(s);
+    const limitsToOld = st.length > 0 && !mentionsNew && EXCLUSIVE_CUE.test(s);
+    if (!conflict && addedSet.size > 0 && (rulesOutNew || limitsToOld)) conflict = s;
   }
   return { core, added, generic, titleMatch, bestSentence, conflict };
 }
@@ -191,6 +204,20 @@ function actionFor(x: Scored): string {
 
 const VERDICT_RANK: Record<Verdict, number> = { affected: 0, maybe: 1, unaffected: 2 };
 
+/**
+ * Order within a verdict: the pre-score, plus what predicted related issues on real Jira data
+ * (docs/eval.md): someone wrote the issue key, the summaries share the change's title terms, and the
+ * item is in the change's own project. Ordering only; verdicts do not use it.
+ */
+export function rankScore(x: Pick<Scored, 'candidate' | 'edges' | 'prescore'>, ct: ChangeTerms, projectKey: string): number {
+  const titleTerms = new Set(terms(x.candidate.title));
+  const titleSim = ct.title.length ? ct.title.filter((t) => titleTerms.has(t)).length / ct.title.length : 0;
+  const mentioned = has(x.edges, 'mentions') ? 0.3 : 0;
+  const elsewhere =
+    x.candidate.type === 'issue' && x.candidate.projectKey !== projectKey && !x.edges.some((e) => EXPLICIT.has(e.relation)) ? 0.15 : 0;
+  return x.prescore + mentioned + 0.3 * titleSim - elsewhere;
+}
+
 export function analyze(bundle: RetrievalBundle, source: 'rules' | 'demo' = 'rules', now = new Date()): ImpactResult {
   const { change } = bundle;
   const ct = changeTerms(change.after, change.before);
@@ -229,7 +256,8 @@ export function analyze(bundle: RetrievalBundle, source: 'rules' | 'demo' = 'rul
 
   // Inferred-only items with no impact are noise: count them but do not show them.
   const visible = scored.filter((x) => x.verdict !== 'unaffected' || x.edges.some((e) => EXPLICIT.has(e.relation)));
-  visible.sort((a, b) => VERDICT_RANK[a.verdict] - VERDICT_RANK[b.verdict] || b.prescore - a.prescore);
+  const rank = new Map(visible.map((x) => [x, rankScore(x, ct, change.projectKey)]));
+  visible.sort((a, b) => VERDICT_RANK[a.verdict] - VERDICT_RANK[b.verdict] || rank.get(b)! - rank.get(a)!);
   const shown = visible.slice(0, MAX_ITEMS);
 
   const edges: Edge[] = [];

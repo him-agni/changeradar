@@ -83,8 +83,20 @@ describe('analysis of the AUTH-12 demo story', () => {
       expect(conflictIn('We will not support SSO login this year.')).toBeTruthy();
       expect(conflictIn('There is no SSO login.')).toBeTruthy();
       expect(conflictIn('SSO is out of scope for this release.')).toBeTruthy();
-      expect(conflictIn('SAML login is not supported.')).toBeTruthy();
+      expect(conflictIn('SSO login is not supported.')).toBeTruthy();
       expect(conflictIn('We have no plans to offer SSO.')).toBeTruthy();
+    });
+
+    it('does not flag "cannot" or "not supported" about the old topic only (dataset eval finding)', () => {
+      // Bug reports say this all the time; on real Jira data it made most top items "affected".
+      expect(conflictIn('Login is not supported on the TV app.')).toBeUndefined();
+      expect(conflictIn('Users cannot login after the upgrade.')).toBeUndefined();
+    });
+
+    it('flags no conflict when the change introduces nothing (no edit in its history)', () => {
+      const unedited = changeTerms({ title: 'Add email login', text: '' });
+      const c = { id: 'QA-1', type: 'issue' as const, title: 'Login rules', url: '#', text: 'Only email login is supported.' };
+      expect(textSignal(c, unedited).conflict).toBeUndefined();
     });
 
     it('does not flag a statement that agrees with the change (audit finding)', () => {
