@@ -6,6 +6,8 @@
  *   rovo=off               pretend Rovo is not enabled
  *   lastpost=empty|sample  getLastPost returns {} or a stored record
  *   post=error             Approve and post fails
+ *   modal=demo             render the full-screen graph modal with the demo result (select=<nodeId> preselects)
+ *   modal=open             render the modal with the context the panel's Expand button stored
  */
 import { analyze } from '../../../src/core/analyze';
 import { demoBundle } from '../../../src/demo/fixtureBundle';
@@ -44,10 +46,29 @@ export async function invoke(key: string): Promise<unknown> {
   throw new Error(`Unknown resolver ${key}`);
 }
 
+const MODAL_KEY = 'changeradar-preview-modal';
+
+function modalContext(): unknown {
+  const mode = params.get('modal');
+  if (mode === 'demo') return { kind: 'graph', result: analyze(demoBundle(), 'demo'), selectedId: params.get('select') ?? undefined };
+  if (mode === 'open') return JSON.parse(localStorage.getItem(MODAL_KEY) ?? 'null') ?? undefined;
+  return undefined;
+}
+
 export const view = {
-  getContext: async () => ({ extension: { issue: { key: 'AUTH-12' } } }),
+  getContext: async () => ({ extension: { issue: { key: 'AUTH-12' }, modal: modalContext() } }),
   theme: { enable: async () => undefined },
+  close: async () => window.close(),
 };
+
+/** Opens the modal view in a new tab, passing the context through localStorage. */
+export class Modal {
+  constructor(private opts: { context?: unknown; title?: string }) {}
+  async open() {
+    localStorage.setItem(MODAL_KEY, JSON.stringify(this.opts.context ?? null));
+    window.open(`${location.pathname}?modal=open`, '_blank');
+  }
+}
 
 export const rovo = {
   isEnabled: async () => params.get('rovo') !== 'off',
