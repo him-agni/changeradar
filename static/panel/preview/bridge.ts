@@ -64,7 +64,7 @@ function modalContext(): unknown {
 }
 
 export const view = {
-  getContext: async () => ({ extension: { issue: { key: 'AUTH-12' }, modal: modalContext() } }),
+  getContext: async () => ({ siteUrl: 'https://example.atlassian.net', extension: { issue: { key: 'AUTH-12' }, modal: modalContext() } }),
   theme: { enable: async () => undefined },
   close: async () => window.close(),
 };

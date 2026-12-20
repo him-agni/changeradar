@@ -5,6 +5,7 @@
  *   select=AUTH-14      open the evidence for the node whose label contains this text
  *   review=1            open the Review and notify step (add approve=1 to click Approve and post)
  *   showall=1           after selecting, click the graph's "Show the whole graph" control
+ *   copy=1|blocked      click Copy report; blocked makes both clipboard paths fail, to show the manual fallback
  */
 import '../src/main';
 
@@ -18,6 +19,17 @@ function whenFound<T extends Element>(find: () => T | undefined | null, then: (e
 
 const button = (label: string) => () => [...document.querySelectorAll('button')].find((b) => b.textContent === label && !b.disabled);
 
+const copy = params.get('copy');
+if (copy === 'blocked') {
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('blocked')) } });
+  document.execCommand = () => false;
+} else if (copy) {
+  // Headless browsers have no clipboard: record what would have been copied.
+  Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async (text: string) => void (document.body.dataset.copied = String(text.length)) },
+  });
+}
+
 const auto = params.get('auto');
 if (auto) {
   whenFound(button(auto === 'demo' ? 'Use demo data' : 'Analyze impact'), (b) => {
@@ -25,6 +37,7 @@ if (auto) {
     const view = params.get('view');
     const select = params.get('select');
     if (view === 'list') whenFound(button('List'), (t) => t.click());
+    if (copy) whenFound(button('Copy report'), (c) => c.click());
     if (params.get('review')) {
       whenFound(button('Review and notify…'), (r) => {
         r.click();
