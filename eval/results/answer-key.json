@@ -1,5 +1,5 @@
 {
- "algorithm": "rules-7",
+ "algorithm": "rules-8",
  "runs": [
   {
    "verdictsCorrect": 9,
@@ -11,8 +11,8 @@
    "longSnippets": 0,
    "conflicts": 2,
    "shown": 14,
-   "ms": 7.21,
-   "hash": "91fb2f1c140917fb"
+   "ms": 5.76,
+   "hash": "b25f67fc4020e797"
   },
   {
    "verdictsCorrect": 9,
@@ -24,8 +24,8 @@
    "longSnippets": 0,
    "conflicts": 2,
    "shown": 14,
-   "ms": 2.43,
-   "hash": "91fb2f1c140917fb"
+   "ms": 1.88,
+   "hash": "b25f67fc4020e797"
   },
   {
    "verdictsCorrect": 9,
@@ -37,8 +37,8 @@
    "longSnippets": 0,
    "conflicts": 2,
    "shown": 14,
-   "ms": 1.58,
-   "hash": "91fb2f1c140917fb"
+   "ms": 1.22,
+   "hash": "b25f67fc4020e797"
   },
   {
    "verdictsCorrect": 9,
@@ -50,8 +50,8 @@
    "longSnippets": 0,
    "conflicts": 2,
    "shown": 14,
-   "ms": 1.51,
-   "hash": "91fb2f1c140917fb"
+   "ms": 1.31,
+   "hash": "b25f67fc4020e797"
   },
   {
    "verdictsCorrect": 9,
@@ -63,8 +63,8 @@
    "longSnippets": 0,
    "conflicts": 2,
    "shown": 14,
-   "ms": 1.09,
-   "hash": "91fb2f1c140917fb"
+   "ms": 1.37,
+   "hash": "b25f67fc4020e797"
   }
  ],
  "identical": true,
