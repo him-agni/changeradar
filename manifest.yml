@@ -64,7 +64,7 @@ permissions:
     # Confluence: CQL search, and page bodies for the most relevant pages (at most 12 per analysis).
     - search:confluence
     - read:page:confluence
-    # Forge key-value storage: a record of each approved post (ids and counts only, no personal data).
+    # Forge key-value storage: the last approved post on each issue (ids and counts only, no personal data).
     - storage:app
 
 app:
