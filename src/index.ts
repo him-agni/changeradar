@@ -12,8 +12,8 @@ import Resolver from '@forge/resolver';
 import { analyze } from './core/analyze';
 import { demoBundle } from './demo/fixtureBundle';
 import { getChange, retrieve } from './retrieval/retrieve';
-import { ApprovalError, planApproval, type ApprovalRequest } from './core/approval';
-import { getLastPost, postApproval, purgeLegacyRecords } from './write/post';
+import { ApprovalError, planApproval, planDigest, type ApprovalRequest } from './core/approval';
+import { getLastPost, PostError, postApproval, purgeLegacyRecords } from './write/post';
 import { forAgent } from './core/agentView';
 import type { ChangeInfo, ImpactResult } from './types';
 
@@ -52,35 +52,47 @@ resolver.define('analyzeIssue', async (req) => analyzeIssueKey(contextIssueKey(r
 
 resolver.define('loadDemo', async () => analyze(demoBundle(), 'demo'));
 
+/** What the panel shows when the analysis changed between review and approval. */
+const STALE = 'Something changed since you reviewed this, so nothing was posted. Here is the fresh result: review it again.';
+
 /**
- * The only write path. Refuses without the approval flag, then checks every person and follow-up
- * against a fresh analysis run as the same user, so the client
- * can drop or reword but never add.
+ * The only write path. Refuses without the approval flag, then rebuilds the plan from a fresh analysis
+ * run as the same user and posts only if it is exactly what the user reviewed (same digest). The client
+ * can drop or reword but never add, and nothing the user did not see is posted.
  */
 resolver.define('approveAndPost', async (req) => {
   const issueKey = contextIssueKey(req.context);
   const request = (req.payload ?? {}) as ApprovalRequest;
   if (request.approved !== true) return { ok: false, error: 'Nothing is posted without your approval.' };
+  if (typeof request.digest !== 'string') return { ok: false, error: 'Reload the panel and review the post again.' };
+  let result: ImpactResult | undefined;
   try {
     const { change, raw } = await getChange(issueKey);
-    const result = await analyzeChange(change, raw);
+    result = await analyzeChange(change, raw);
     const plan = planApproval(request, result);
-    const posted = await postApproval(plan, {
+    if (planDigest(plan) !== request.digest) {
+      console.log(`approveAndPost ${issueKey}: plan changed since review, not posted`);
+      return { ok: false, stale: true, error: STALE, result };
+    }
+    const posted = await postApproval(plan, request.digest, {
       projectKey: change.projectKey,
       siteUrl: typeof req.context.siteUrl === 'string' ? req.context.siteUrl : undefined,
     });
     return { ok: true, ...posted };
   } catch (e) {
-    if (e instanceof ApprovalError) return { ok: false, error: e.message };
-    console.error(`approveAndPost ${issueKey} failed: ${(e as Error).message}`);
-    return { ok: false, error: 'Posting failed. You may not have permission to comment on this issue or create tasks in this project.' };
+    if (e instanceof ApprovalError)
+      return e.stale && result ? { ok: false, stale: true, error: STALE, result } : { ok: false, error: e.message };
+    if (e instanceof PostError) return { ok: false, error: e.message, ...e.detail };
+    // The error name only: messages can carry issue text.
+    console.error(`approveAndPost ${issueKey} failed: ${(e as Error).name}`);
+    return { ok: false, error: 'Posting failed before anything was written. Check that you can comment on this issue, then try again.' };
   }
 });
 
 // Wrapped in an object: a bare null result may reach the panel as {} through the bridge.
 resolver.define('getLastPost', async (req) => {
-  // Earlier versions stored names and account ids; delete those records the first time this runs.
-  await purgeLegacyRecords().catch((e) => console.error(`purge failed: ${(e as Error).name}`));
+  // Earlier versions stored names, account ids and per-post history; delete those records a few at a time.
+  await purgeLegacyRecords().catch((e) => console.error(`cleanup failed: ${(e as Error).name}`));
   return { lastPost: (await getLastPost(contextIssueKey(req.context))) ?? null };
 });
 
@@ -95,9 +107,10 @@ interface AnalyzeImpactPayload {
  * Rovo action: the same analysis the panel shows, read-only.
  * Rovo's model fills issueKey from the chat, so validate it and fall back to the issue in context.
  */
-export async function analyzeImpactAction(payload: AnalyzeImpactPayload) {
-  const fromInput = payload.issueKey?.trim().toUpperCase();
-  const fromContext = payload.context?.jira?.issueKey;
+export async function analyzeImpactAction(payload: AnalyzeImpactPayload | undefined) {
+  // The model fills the payload: check every shape before using it.
+  const fromInput = typeof payload?.issueKey === 'string' ? payload.issueKey.trim().toUpperCase() : undefined;
+  const fromContext = payload?.context?.jira?.issueKey;
   const issueKey =
     fromInput && ISSUE_KEY_PATTERN.test(fromInput)
       ? fromInput
