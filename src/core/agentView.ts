@@ -23,6 +23,15 @@ export function forAgent(r: ImpactResult) {
       introduces: r.change.addedTerms,
     },
     summary: r.summary,
+    // How complete the search was. When complete is false, items may be missing: say so first.
+    coverage: {
+      complete: (r.coverage?.failed.length ?? 0) === 0,
+      failedSearches: r.coverage?.failed ?? [],
+      limitedSearches: r.coverage?.capped ?? [],
+      notSearched: r.coverage?.unavailable ?? [],
+      itemsHere: shown.length,
+      itemsInPanel: r.items.length,
+    },
     items: shown.map((i) => ({
       id: i.nodeId,
       type: i.type,

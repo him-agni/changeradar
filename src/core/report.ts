@@ -4,7 +4,7 @@
  */
 import type { Edge, ImpactItem, ImpactResult } from '../types';
 import { absoluteUrl, itemName } from './links';
-import { hasConflict, impactOverview } from './summary';
+import { coverageNotes, hasConflict, impactOverview } from './summary';
 
 const LEVEL = { high: 'High impact', medium: 'Medium impact', low: 'Low impact' } as const;
 
@@ -45,13 +45,18 @@ export function impactMarkdown(result: ImpactResult, siteUrl?: string): string {
     `**${LEVEL[o.level]}:** ${o.reason} ${o.affected} affected, ${o.maybe} maybe, across ${o.issues} issues and ${o.pages} pages. ` +
       `Jira links show ${o.jiraLinked}; ChangeRadar found ${o.found} that need a look.`,
   );
+  const notes = coverageNotes(result.coverage);
+  if (notes.incomplete) lines.push('', `**Incomplete:** ${escapeMarkdown(notes.incomplete)}`);
+  if (notes.unavailable) lines.push('', `_${escapeMarkdown(notes.unavailable)}_`);
 
   const conflicting = result.items.filter((i) => hasConflict(i, edges));
   if (conflicting.length) {
     lines.push('', '### Conflicts');
     for (const i of conflicting) {
       const quote = i.edgeIds.map((id) => edges.get(id)).find((e) => e?.relation === 'conflict')?.evidence.snippet;
-      lines.push(`- ${link(i, siteUrl)}${owner(i)}: says “${escapeMarkdown(quote ?? '').replace(/\.$/, '')}”. ${sentence(i.suggestedAction)}`);
+      lines.push(
+        `- ${link(i, siteUrl)}${owner(i)}: says “${escapeMarkdown(quote ?? '').replace(/\.$/, '')}”. ${sentence(i.suggestedAction)}`,
+      );
     }
   }
 

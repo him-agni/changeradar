@@ -3,7 +3,7 @@
  * found beyond Jira's own links. Pure, shared by the panel's summary strip, the Markdown report
  * and the analysis summary sentence.
  */
-import type { Edge, ImpactItem, ImpactResult, Relation } from '../types';
+import type { Coverage, Edge, ImpactItem, ImpactResult, Relation } from '../types';
 
 export type ImpactLevel = 'high' | 'medium' | 'low';
 
@@ -24,6 +24,24 @@ export interface ImpactOverview {
   jiraLinked: number;
   /** Affected and maybe items: what needs a look. */
   found: number;
+  /** Some searches failed: the counts are a lower bound. */
+  incomplete: boolean;
+}
+
+/**
+ * What the user must know about the search itself, or nothing when it was complete. Failed searches
+ * come first: they mean items may be missing, so a low count is not a clean bill of health.
+ */
+export function coverageNotes(coverage: Coverage | undefined): { incomplete?: string; unavailable?: string } {
+  if (!coverage) return {};
+  return {
+    incomplete: coverage.failed.length
+      ? `Some searches failed, so items may be missing: ${coverage.failed.join('; ')}. Analyze again to retry.`
+      : undefined,
+    unavailable: coverage.unavailable.length
+      ? `Not searched: ${coverage.unavailable.join(', ')} is not available to you on this site.`
+      : undefined,
+  };
 }
 
 /** Issue-link relations. Mentions are explicit too, but they are not Jira links. */
@@ -41,7 +59,7 @@ export function hasConflict(item: ImpactItem, edges: Map<string, Edge>): boolean
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-export function impactOverview(result: Pick<ImpactResult, 'items' | 'edges' | 'notifications'>): ImpactOverview {
+export function impactOverview(result: Pick<ImpactResult, 'items' | 'edges' | 'notifications'> & { coverage?: Coverage }): ImpactOverview {
   const { items, edges } = result;
   const byId = new Map(edges.map((e) => [e.id, e]));
   const count = (v: ImpactItem['verdict']) => items.filter((i) => i.verdict === v).length;
@@ -66,6 +84,9 @@ export function impactOverview(result: Pick<ImpactResult, 'items' | 'edges' | 'n
     reason = maybe > 0 ? `Only ${plural(maybe, 'item', 'items')} may be affected.` : 'Nothing connected looks affected.';
   }
 
+  const incomplete = (result.coverage?.failed.length ?? 0) > 0;
+  if (incomplete) reason += ' Some searches failed, so there may be more.';
+
   return {
     level,
     reason,
@@ -78,5 +99,6 @@ export function impactOverview(result: Pick<ImpactResult, 'items' | 'edges' | 'n
     people: result.notifications.length,
     jiraLinked: linkedCount(items, edges),
     found: affected + maybe,
+    incomplete,
   };
 }
