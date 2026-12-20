@@ -237,8 +237,130 @@ button.icon {
   font-size: 16px;
 }
 
-.summary {
+.summary-strip {
   margin: 8px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--ds-border, #091e4224);
+  border-radius: 3px;
+  background: var(--ds-surface-sunken, #f7f8f9);
+}
+
+.summary-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.summary-reason {
+  flex: 1 1 200px;
+}
+
+.level {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-transform: uppercase;
+  padding: 0 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.level.high {
+  color: var(--ds-text-inverse, #ffffff);
+  background: var(--ds-background-danger-bold, #c9372c);
+}
+
+.level.medium {
+  color: var(--ds-text-warning-inverse, #172b4d);
+  background: var(--ds-background-warning-bold, #f5cd47);
+}
+
+.level.low {
+  color: var(--ds-text-inverse, #ffffff);
+  background: var(--ds-background-success-bold, #1f845a);
+}
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column-reverse;
+  min-width: 72px;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: var(--ds-surface, #ffffff);
+  border: 1px solid var(--ds-border, #091e4224);
+}
+
+.tile dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 26px;
+}
+
+.tile dt {
+  font-size: 12px;
+  color: var(--ds-text-subtle, #44546f);
+}
+
+.tile.found {
+  border-color: var(--ds-border-brand, #0c66e4);
+}
+
+.tile.found dd {
+  color: var(--ds-text-brand, #0c66e4);
+}
+
+.tile.affected dd {
+  color: var(--ds-text-danger, #ae2e24);
+}
+
+.tile.maybe dd {
+  color: var(--ds-text-warning, #7f5f01);
+}
+
+.tiles-arrow {
+  color: var(--ds-text-subtlest, #626f86);
+}
+
+.summary-scope {
+  margin: 8px 0 0;
+}
+
+.copy-manual {
+  margin-top: 8px;
+}
+
+.copy-manual p {
+  margin: 0 0 4px;
+}
+
+.copy-manual textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font: 12px/1.4 var(--ds-font-family-code, ui-monospace, monospace);
+  color: var(--ds-text, #172b4d);
+  background: var(--ds-background-input, #ffffff);
+  border: 1px solid var(--ds-border-input, #8590a2);
+  border-radius: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .tabs {

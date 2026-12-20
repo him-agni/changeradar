@@ -15,6 +15,7 @@ import Approval from './components/Approval';
 import Working from './components/Working';
 import { openLink } from './links';
 import ErrorBoundary from './components/ErrorBoundary';
+import SummaryStrip from './components/SummaryStrip';
 
 // Must match the rovo:agent module in manifest.yml.
 const AGENT = { type: 'forge' as const, agentKey: 'changeradar-agent', agentName: 'ChangeRadar' };
@@ -52,6 +53,7 @@ const STEP_TIMES = [450, 1100];
 
 export default function App() {
   const [issueKey, setIssueKey] = useState<string>();
+  const [siteUrl, setSiteUrl] = useState<string>();
   const [state, setState] = useState<State>({ kind: 'idle' });
   const [mode, setMode] = useState<ViewMode>('graph');
   const [selectedId, setSelectedId] = useState<string>();
@@ -61,7 +63,11 @@ export default function App() {
   useEffect(() => {
     view
       .getContext()
-      .then((ctx) => setIssueKey((ctx.extension as { issue?: { key?: string } }).issue?.key))
+      .then((ctx) => {
+        setIssueKey((ctx.extension as { issue?: { key?: string } }).issue?.key);
+        // Makes links in the copied report absolute, so they work outside Jira.
+        if (typeof ctx.siteUrl === 'string') setSiteUrl(ctx.siteUrl);
+      })
       .catch(() => setState({ kind: 'error', message: 'Could not read the issue this panel is on.' }));
     rovo
       .isEnabled()
@@ -144,6 +150,7 @@ export default function App() {
             result={state.result}
             emptyLive={state.emptyLive}
             issueKey={issueKey}
+            siteUrl={siteUrl}
             mode={mode}
             setMode={setMode}
             selectedId={selectedId}
@@ -174,13 +181,14 @@ interface ResultProps {
   result: Result;
   emptyLive: boolean;
   issueKey?: string;
+  siteUrl?: string;
   mode: ViewMode;
   setMode: (m: ViewMode) => void;
   selectedId?: string;
   select: (id?: string) => void;
 }
 
-function ResultView({ result, emptyLive, issueKey, mode, setMode, selectedId, select }: ResultProps) {
+function ResultView({ result, emptyLive, issueKey, siteUrl, mode, setMode, selectedId, select }: ResultProps) {
   const edgeById = useMemo(() => new Map(result.edges.map((e) => [e.id, e])), [result]);
   const [reviewing, setReviewing] = useState(false);
   const [lastPost, setLastPost] = useState<LastPost | null>(null);
@@ -235,12 +243,11 @@ function ResultView({ result, emptyLive, issueKey, mode, setMode, selectedId, se
         )}
       </div>
 
-      <p className="summary">{result.summary}</p>
-
       {result.items.length === 0 ? (
         <div className="notice info">No connected work found for {result.issueKey}.</div>
       ) : (
         <>
+          <SummaryStrip result={result} siteUrl={siteUrl} />
           <div className="view-bar">
             <div className="tabs" role="tablist" aria-label="View">
               <button role="tab" aria-selected={mode === 'graph'} className={mode === 'graph' ? 'on' : ''} onClick={() => setMode('graph')}>
