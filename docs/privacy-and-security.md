@@ -60,7 +60,7 @@ The only code that writes to Jira is in [src/write/post.ts](../src/write/post.ts
 1. Refuses the request unless it carries the approval flag, and refuses demo results.
 2. Runs a fresh analysis as the same person and checks every person and follow-up task in the request against it. The panel can drop people or reword messages, but it cannot add anyone or anything the analysis did not find.
 3. Rebuilds the post from that fresh analysis and compares its fingerprint with the one the person reviewed. If anything differs (a new item, a changed reason or owner), nothing is posted and the panel shows the fresh result to review again.
-4. Refuses a second post on the same issue while one is running, and refuses to repeat the same post within 10 minutes.
+4. Refuses a second post on the same issue while one is running (an atomic create-if-absent lock in Forge storage), and refuses to repeat the same post within 10 minutes.
 5. Caps message lengths and the number of follow-up tasks (8).
 
 The comment and tasks are created as the approving person, so Jira's own permissions decide whether they are allowed.
@@ -94,6 +94,19 @@ On December 20, 2026, ChangeRadar had an end-to-end review: source and local exe
 | Logs could include component names and error messages | Status codes and error names only |
 | Post history grew without limit | One record per issue |
 
+A second review the same day (Forge static analysis with FSRT and OpenGrep, a full code read, resolver integration tests over a simulated Jira and Confluence, browser tests with accessibility checks, and a check against the live demo site) found no exploitable issue. It tightened:
+
+| Finding | Fix |
+| --- | --- |
+| Two simultaneous approvals could both pass the post lock | The lock is an atomic create-if-absent write with a TTL |
+| Links accepted any URL scheme other than demo anchors | Comments, reports and the panel link only to site paths and https |
+| A page title with parentheses could break a link in the copied report | Parentheses and spaces in report links are encoded |
+| "Out of scope", "not supported" and "no plans to" were not recognised as ruling something out | Added to the conflict rules, with tests |
+| An issue with many components fanned out one search per component | At most 5 component searches, and the result says when it stopped |
+| The list view had no way to open an item | The Open link appears in list rows too |
+| Graph nodes' accessible names differed from their visible text; scrollable previews were not keyboard reachable | Visible text is the name; previews are focusable regions |
+| The seed script would send the API token to any host | Only to `*.atlassian.net`, and seed state is tied to its site |
+
 Known limitations, by design or for later:
 
 - **Cross-project components.** The component search matches the component name in every project, so related work in another team's project is found. It is shown as a weaker "same component" connection.
@@ -101,6 +114,8 @@ Known limitations, by design or for later:
 - **What the change compares.** The latest edit to the summary or description, from the history Jira returns with the issue. Search terms come from the new text, so a change that only removes a requirement is found less reliably than one that adds something.
 - **Search limits.** Each search returns at most 15–50 results, and at most 12 pages are read in full. When a search hits its limit, the result says so.
 - **Testing with real permission differences** (two users who see different pages) is planned on a separate development site.
+- **The last-post line** shows follow-up task keys to anyone who opens the panel on the issue, even if a task itself is restricted. Keys only, no titles.
+- **Rovo answers** are instructed to treat item text as data, but an adversarial test inside Rovo (a page that tries to instruct the agent) still has to be run by hand.
 
 ## Reporting a problem
 
