@@ -29,14 +29,22 @@ export const SITES: Record<Site['name'], Site> = {
  * product code stays as shipped:
  * - relevance: drop "ORDER BY updated DESC", so Jira orders matches by relevance.
  * - project: relevance, and only in the changed issue's project.
+ * - atTime: every ChangeRadar search limited to issues created up to 30 days after the change, as if the
+ *   panel had been opened when the change was made (this eval runs years later).
+ * Note: Jira Cloud's search API returns newest first without ORDER BY (even with ORDER BY relevance),
+ * so "relevance" only changes the order on Jira Data Center (Apache).
  */
-export type Variant = 'shipped' | 'relevance' | 'project';
+export type Variant = 'shipped' | 'relevance' | 'project' | 'atTime';
 
 /** The site the current run reads, the issue whose links are held out, and the variant. */
-export const current = { site: SITES.apache, holdout: '', project: '', variant: 'shipped' as Variant };
+export const current = { site: SITES.apache, holdout: '', project: '', until: '', variant: 'shipped' as Variant };
 
 /** Rewrites a ChangeRadar text search for the current variant; other queries pass unchanged. */
 export function variantJql(jql: string): string {
+  if (current.variant === 'atTime') {
+    const [where, order] = jql.split(' ORDER BY ');
+    return `${where} AND created <= "${current.until}"${order ? ` ORDER BY ${order}` : ''}`;
+  }
   if (current.variant === 'shipped' || !jql.startsWith('(text ~') || !jql.endsWith(' ORDER BY updated DESC')) return jql;
   const relevance = jql.slice(0, -' ORDER BY updated DESC'.length);
   return current.variant === 'project' ? `project = ${current.project} AND ${relevance}` : relevance;

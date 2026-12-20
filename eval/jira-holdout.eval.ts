@@ -86,17 +86,24 @@ async function existing(keys: string[]): Promise<Map<string, { created: string; 
 
 const jqlString = (s: string) => `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 
-/** Baseline 1: Jira's own relevance search on the summary's words, in the same project. */
-async function textBaseline(key: string, project: string, summary: string): Promise<string[]> {
+/** The date 30 days after an issue was created, in JQL's format: "the time the change was made". */
+const atTime = (created: string) => new Date(Date.parse(created) + 30 * 864e5).toISOString().slice(0, 10).replace(/-/g, '/');
+
+/**
+ * Baseline 1: Jira's own text search on the summary's words, in the same project, in Jira's default
+ * order (relevance on Data Center; newest first on Cloud). With `until`, only issues created by then.
+ */
+async function textBaseline(key: string, project: string, summary: string, until?: string): Promise<string[]> {
   const words = [...new Set((summary.toLowerCase().match(/[a-z][a-z0-9]+/g) ?? []).filter((w) => w.length >= 3))].slice(0, 8);
   if (!words.length) return [];
-  const jql = `project = ${project} AND key != ${key} AND (${words.map((w) => `text ~ ${jqlString(w)}`).join(' OR ')})`;
+  const bound = until ? ` AND created <= "${until}"` : '';
+  const jql = `project = ${project} AND key != ${key}${bound} AND (${words.map((w) => `text ~ ${jqlString(w)}`).join(' OR ')})`;
   return (await search(jql, K, 'summary')).issues.map((i) => i.key);
 }
 
 /** Baseline 2: the newest issues in the same component (or project) when the issue was written. */
 async function componentBaseline(key: string, project: string, components: string[], created: string): Promise<string[]> {
-  const until = new Date(Date.parse(created) + 30 * 864e5).toISOString().slice(0, 10).replace(/-/g, '/');
+  const until = atTime(created);
   const scope = components.length ? ` AND component in (${components.map(jqlString).join(', ')})` : '';
   const jql = `project = ${project}${scope} AND key != ${key} AND created <= "${until}" ORDER BY created DESC`;
   return (await search(jql, K, 'summary')).issues.map((i) => i.key);
@@ -111,6 +118,8 @@ const METHODS = [
   'changeRadarCandidates',
   'whatIfRelevance',
   'whatIfProject',
+  'textSearchAtTime',
+  'changeRadarAtTime',
 ] as const;
 type Method = (typeof METHODS)[number];
 
@@ -140,7 +149,9 @@ describe('held-out Jira links', () => {
             const bundle = await retrieve(change, raw);
             return { change, raw, bundle, result: analyze(bundle, 'rules', NOW) };
           };
+          current.until = atTime(s.created);
           const relevanceRun = await runVariant('relevance');
+          const atTimeRun = await runVariant('atTime');
           const projectRun = await runVariant('project');
           const { change, bundle, result } = await runVariant('shipped');
           // getChange does not read the creation date, so it comes from the sample query.
@@ -155,6 +166,8 @@ describe('held-out Jira links', () => {
             changeRadarCandidates: bundle.candidates.map((c) => c.id), // Everything retrieval returned, unranked.
             whatIfRelevance: relevanceRun.result.items.map((i) => i.nodeId),
             whatIfProject: projectRun.result.items.map((i) => i.nodeId),
+            textSearchAtTime: await textBaseline(s.key, project, change.after.title, current.until),
+            changeRadarAtTime: atTimeRun.result.items.map((i) => i.nodeId),
           };
           const row: any = { key: s.key, project, links: links.length, shown: result.items.length, candidates: bundle.candidates.length };
           for (const m of METHODS) {
@@ -182,6 +195,11 @@ describe('held-out Jira links', () => {
             earlier: Date.parse(meta.get(l.key)!.created) < Date.parse(created),
           }));
           row.shownOtherProjects = result.items.filter((i) => !i.nodeId.startsWith(`${project}-`)).length;
+          row.atTimeFoundLinks = atTimeRun.result.items
+            .filter((i) => relevant.has(i.nodeId))
+            .map((i) => ({ key: i.nodeId, verdict: i.verdict }));
+          row.atTimeOtherProjects = atTimeRun.result.items.filter((i) => !i.nodeId.startsWith(`${project}-`)).length;
+          row.atTimeShown = atTimeRun.result.items.length;
           row.whatIfProjectFoundLinks = projectRun.result.items
             .filter((i) => relevant.has(i.nodeId))
             .map((i) => ({ key: i.nodeId, verdict: i.verdict }));
