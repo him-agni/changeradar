@@ -78,6 +78,36 @@ flowchart LR
 
 Every verdict has to be checkable. Fixed rules give the same answer every time, show exactly why, cost nothing per analysis and send no data anywhere. The AI explanation comes from Rovo, which works from the same evidence and cites it.
 
+## Evaluation
+
+ChangeRadar was measured on real, public Jira data as well as its own demo story. Full method, findings and limits: [docs/eval.md](docs/eval.md).
+
+**Real data: held-out links.** 160 issues from Apache Jira (KAFKA, SPARK; Jira Data Center) and Red Hat Jira (WildFly; Jira Cloud), from the Public Jira Dataset's sites. Each issue's links were hidden, and ChangeRadar ran exactly as the panel does, as if opened when the change was made. Score: how many of the hidden links appear among the 25 items it shows.
+
+| Method | Apache recall@25 | Apache hit@25 | Red Hat recall@25 | Red Hat hit@25 |
+| --- | --- | --- | --- | --- |
+| Jira links only (nothing linked yet) | 0% | 0% | 0% | 0% |
+| Jira text search on the summary, same project | 23% | 29% | 17% | 25% |
+| Newest issues in the same component | 11% | 13% | 25% | 35% |
+| **ChangeRadar** | **20%** | **24%** | **8%** | **13%** |
+| ChangeRadar's searches before ranking (no cut-off) | 30% | 36% | 11% | 15% |
+
+What this says, plainly:
+
+- ChangeRadar finds links that Jira would not show yet. On these large sites, though, it is no better than Jira's own text search: on Apache it is level within the 95% interval, and on Red Hat it is behind.
+- The searches find about twice what ChangeRadar shows. Its text searches run across the whole site, so on sites with hundreds of projects, 59–86% of the items it shows come from other projects. Jira Cloud's search returns the newest matches first and cannot rank by relevance, so ChangeRadar has to rank a larger pool itself. That is the next change (see the roadmap).
+- A Jira link is not the same as impact, and this eval leaves out Confluence, decisions and conflicts. It measures only the "find related issues" step.
+
+**Demo story: the answer key, 5 runs.**
+
+| Measure | Result |
+| --- | --- |
+| Verdicts matching the answer key | 9/9 in all 5 runs |
+| Connected items shown (Jira links show 3 of them) | 8/8 in all 5 runs |
+| Invented items; items without evidence | 0; 0 |
+| Identical output across runs | yes |
+| Model calls; cost per analysis | 0; $0 |
+
 ## Privacy and security
 
 - **Your permissions only.** Every Jira and Confluence call runs as the person using the app.
@@ -100,6 +130,7 @@ npm --prefix static/panel install
 npm test                 # rules, layout, report, approval and agent payload tests against the demo story
 npm run typecheck        # backend and panel
 npm run build:panel      # build the panel before deploying
+npm run eval             # dataset eval on public Apache and Red Hat Jira (cached after the first run)
 
 forge deploy
 forge install            # Jira; add Confluence with: forge install --product confluence
@@ -113,6 +144,7 @@ On Windows, run `npm test` from a path with an uppercase drive letter (`C:\...`)
 
 ## Roadmap
 
+- Better ranking on large sites, from the [eval](docs/eval.md): rank a larger pool, weigh the change's project and components higher, and add a "similar summary" search.
 - Warn automatically when a requirement is edited, before anyone asks.
 - Admin settings: which projects and spaces to search, and how sensitive the rules are.
 - Teamwork Graph as an extra source of connections.
