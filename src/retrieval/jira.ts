@@ -3,7 +3,7 @@
  * Every query is capped; text is flattened and trimmed before it leaves this module.
  */
 import api, { route } from '@forge/api';
-import type { Candidate, ChangeInfo, Person, RawEdge, StatusCategory, TextVersion } from '../types';
+import type { Candidate, ChangeInfo, Coverage, Person, RawEdge, StatusCategory, TextVersion } from '../types';
 import { adfToText, snippet } from '../core/text';
 import { searchPhrases } from '../core/terms';
 import { isOwnFollowUp } from '../core/approval';
@@ -120,7 +120,21 @@ export interface JiraFindings {
   candidates: Candidate[];
   edges: RawEdge[];
   notes: string[];
+  coverage: Coverage;
 }
+
+/** What a query is, for the user. Component names stay out: notes and logs carry ids and counts only. */
+const QUERY_LABEL: Record<string, string> = {
+  links: 'Jira linked issues',
+  mentions: 'Jira search for mentions of the issue',
+  epic: 'Jira search of the epic',
+  component: 'Jira component search',
+  'introduced terms': 'Jira text search for the new terms',
+  'topic terms': 'Jira text search for the topic',
+};
+
+/** A status code or error name, never a message: messages can carry issue text. */
+export const errorCode = (e: unknown) => /\b(\d{3})\b/.exec(String((e as Error)?.message))?.[1] ?? (e as Error)?.name ?? 'error';
 
 /** Runs the link, mention, epic, component and keyword queries in parallel. */
 export async function findRelatedIssues(
@@ -131,6 +145,8 @@ export async function findRelatedIssues(
   const key = change.key;
   const edges: RawEdge[] = [];
   const notes: string[] = [];
+  const failed = new Set<string>();
+  const capped = new Set<string>();
   const found = new Map<string, Candidate>();
   // Follow-up tasks ChangeRadar created are its own output, not impact.
   const skip = new Set<string>();
@@ -162,8 +178,8 @@ export async function findRelatedIssues(
     ['links', linkKeys.length ? `key in (${linkKeys.join(',')})` : '', 50],
     ['mentions', `text ~ ${quote(key)} AND key != ${key}`, PER_QUERY],
     ['epic', change.epicKey ? `parent = ${change.epicKey} AND key != ${key}` : '', PER_QUERY],
-    ...change.components.map((c): [string, string, number] => [
-      `component:${c}`,
+    ...change.components.map((c, i): [string, string, number] => [
+      `component#${i + 1}`,
       `component = ${quote(c)} AND key != ${key} AND statusCategory != Done ORDER BY updated DESC`,
       15,
     ]),
@@ -177,11 +193,16 @@ export async function findRelatedIssues(
       try {
         return [name, await search(jql, max)] as const;
       } catch (e) {
-        notes.push(`jira ${name}: failed (${String(e).slice(0, 60)})`);
+        notes.push(`jira ${name}: failed (${errorCode(e)})`);
+        failed.add(QUERY_LABEL[name.replace(/#\d+$/, '')]);
         return [name, [] as JiraIssue[]] as const;
       }
     }),
   );
+  // A query that returned its limit may have more matches than were checked.
+  queries.forEach(([name, , max], i) => {
+    if (results[i][1].length >= max) capped.add(QUERY_LABEL[name.replace(/#\d+$/, '')]);
+  });
 
   for (const [name, issues] of results) {
     add(issues);
@@ -200,12 +221,17 @@ export async function findRelatedIssues(
           snippet: `In epic ${change.epicKey}`,
           detail: change.epicKey,
         });
-      } else if (name.startsWith('component:')) {
-        const comp = name.slice('component:'.length);
+      } else if (name.startsWith('component#')) {
+        const comp = change.components[Number(name.slice('component#'.length)) - 1];
         edges.push({ target: i.key, relation: 'same-component', origin: 'jira-jql', snippet: `Component: ${comp}`, detail: comp });
       }
     }
   }
   if (skip.size) notes.push(`jira follow-ups skipped: ${skip.size}`);
-  return { candidates: [...found.values()], edges: edges.filter((e) => !skip.has(e.target)), notes };
+  return {
+    candidates: [...found.values()],
+    edges: edges.filter((e) => !skip.has(e.target)),
+    notes,
+    coverage: { failed: [...failed], capped: [...capped], unavailable: [] },
+  };
 }

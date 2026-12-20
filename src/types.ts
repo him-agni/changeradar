@@ -88,12 +88,28 @@ export interface RawEdge {
   detail?: string;
 }
 
+/**
+ * How complete the search was, in words a user can act on. A result with failed searches is a lower
+ * bound, not a clean bill of health.
+ */
+export interface Coverage {
+  /** Searches or reads that failed, e.g. "Jira component search". */
+  failed: string[];
+  /** Searches that returned their limit, so older matches were not checked. */
+  capped: string[];
+  /** Sources the user cannot reach on this site, e.g. Confluence on a Jira-only site. */
+  unavailable: string[];
+}
+
+export const FULL_COVERAGE: Coverage = { failed: [], capped: [], unavailable: [] };
+
 export interface RetrievalBundle {
   change: ChangeInfo;
   candidates: Candidate[];
   edges: RawEdge[];
   /** Ids and counts only, for the footer and logs (never issue text). */
   notes: string[];
+  coverage?: Coverage;
 }
 
 export interface Edge {
@@ -145,4 +161,5 @@ export interface ImpactResult {
   issueUpdatedAt: string;
   stats: { candidates: number; shown: number; explicit: number; inferred: number };
   notes: string[];
+  coverage: Coverage;
 }

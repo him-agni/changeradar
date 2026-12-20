@@ -7,19 +7,25 @@
  * 3. Pre-score every candidate from its edges, then assign a verdict with explicit rules.
  * 4. Every shown item carries at least one edge, and every reason is built from those edges.
  */
+import { FULL_COVERAGE } from '../types';
 import type { Candidate, Edge, ImpactItem, ImpactResult, Notification, RawEdge, Relation, RetrievalBundle, Verdict } from '../types';
 import { changeTerms, terms, type ChangeTerms } from './terms';
 import { sentences, snippet } from './text';
 import { linkedCount } from './summary';
 
 export const MAX_ITEMS = 25;
-export const ALGORITHM_VERSION = 'rules-6';
+export const ALGORITHM_VERSION = 'rules-7';
 
 const EXPLICIT: ReadonlySet<Relation> = new Set(['blocks', 'blocked-by', 'relates', 'duplicates', 'mentions']);
 const STRONG_LINKS: ReadonlySet<Relation> = new Set(['blocks', 'blocked-by', 'duplicates', 'mentions']);
 
-/** Sentence cues that state an exclusive rule: if the change touches that rule, the item conflicts. */
-const CONFLICT_CUE = /\b(only|no other|there is no|will not|won't|must not|cannot|can't|not (?:integrate|support|allow|offer))\b/i;
+/** "Will not X", "cannot X": a statement that rules something out. If it shares the change's terms, it conflicts. */
+const NEGATION_CUE = /\b(will not|won't|must not|cannot|can't|there is no(?! other)|not (?:integrate|support|allow|offer))\b/i;
+/**
+ * "Only X", "no other way": a statement that limits things to X. It conflicts when X is the old way, and
+ * agrees with the change when X is what the change introduces ("Only SSO login is allowed").
+ */
+const EXCLUSIVE_CUE = /\b(only|no other)\b/i;
 
 interface TextSignal {
   /** Distinctive change terms the item shares (not introduced by the change). */
@@ -58,7 +64,8 @@ export function textSignal(c: Candidate, ct: ChangeTerms): TextSignal {
       bestScore = score;
       bestSentence = s;
     }
-    if (!conflict && st.length > 0 && CONFLICT_CUE.test(s)) conflict = s;
+    const affirmsNew = st.some((t) => addedSet.has(t));
+    if (!conflict && st.length > 0 && (NEGATION_CUE.test(s) || (EXCLUSIVE_CUE.test(s) && !affirmsNew))) conflict = s;
   }
   return { core, added, generic, titleMatch, bestSentence, conflict };
 }
@@ -287,6 +294,13 @@ export function analyze(bundle: RetrievalBundle, source: 'rules' | 'demo' = 'rul
       inferred: edges.filter((e) => e.kind === 'inferred').length,
     },
     notes: bundle.notes,
+    coverage: {
+      ...(bundle.coverage ?? FULL_COVERAGE),
+      capped: [
+        ...(bundle.coverage?.capped ?? []),
+        ...(visible.length > shown.length ? [`items shown (top ${shown.length} of ${visible.length})`] : []),
+      ],
+    },
   };
 }
 

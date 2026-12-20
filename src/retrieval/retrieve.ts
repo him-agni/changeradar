@@ -32,15 +32,17 @@ async function nameOwners(bundle: RetrievalBundle): Promise<void> {
 export async function retrieve(change: ChangeInfo, raw: Parameters<typeof findRelatedIssues>[1]): Promise<RetrievalBundle> {
   const ct = changeTerms(change.after, change.before);
   const groups = queryGroups(ct);
-  const [jira, confluence] = await Promise.all([
-    findRelatedIssues(change, raw, groups),
-    findRelatedPages(change, groups, ct),
-  ]);
+  const [jira, confluence] = await Promise.all([findRelatedIssues(change, raw, groups), findRelatedPages(change, groups, ct)]);
   const bundle: RetrievalBundle = {
     change,
     candidates: [...jira.candidates, ...confluence.candidates],
     edges: [...jira.edges, ...confluence.edges],
     notes: [`terms: ${groups.introduced.length}+${groups.topic.length}`, ...jira.notes, ...confluence.notes],
+    coverage: {
+      failed: [...jira.coverage.failed, ...confluence.coverage.failed],
+      capped: [...jira.coverage.capped, ...confluence.coverage.capped],
+      unavailable: confluence.coverage.unavailable,
+    },
   };
   await nameOwners(bundle);
   return bundle;

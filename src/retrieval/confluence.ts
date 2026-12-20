@@ -3,7 +3,8 @@
  * terms; bodies are fetched only for the 10 most promising pages to keep the analysis fast.
  */
 import api, { route } from '@forge/api';
-import type { Candidate, ChangeInfo, RawEdge } from '../types';
+import type { Candidate, ChangeInfo, Coverage, RawEdge } from '../types';
+import { errorCode } from './jira';
 import { mentionedAccountIds, snippet, storageToText } from '../core/text';
 import { searchPhrases, terms } from '../core/terms';
 
@@ -44,7 +45,16 @@ export interface ConfluenceFindings {
   candidates: Candidate[];
   edges: RawEdge[];
   notes: string[];
+  coverage: Coverage;
 }
+
+const SEARCH_LABEL: Record<string, string> = {
+  mentions: 'Confluence search for mentions of the issue',
+  'introduced terms': 'Confluence text search for the new terms',
+  'topic terms': 'Confluence text search for the topic',
+};
+/** Statuses that mean the user cannot reach Confluence here (not installed, or no access), not a failure. */
+const UNREACHABLE = new Set(['401', '403', '404']);
 
 export async function findRelatedPages(
   change: ChangeInfo,
@@ -53,6 +63,10 @@ export async function findRelatedPages(
 ): Promise<ConfluenceFindings> {
   const notes: string[] = [];
   const edges: RawEdge[] = [];
+  const failed: string[] = [];
+  const capped: string[] = [];
+  const unreachable: string[] = [];
+  let ran = 0;
   // One CQL query per term group, so common topic words cannot crowd out what the change introduces.
   const textCql = (group: string[]) => {
     const phrases = group.flatMap(searchPhrases);
@@ -61,12 +75,16 @@ export async function findRelatedPages(
 
   const run = async (name: string, q: string) => {
     if (!q) return [] as CqlResult[];
+    ran += 1;
     try {
       const r = await cql(q);
       notes.push(`confluence ${name}: ${r.length}`);
+      if (r.length >= SEARCH_LIMIT) capped.push(SEARCH_LABEL[name]);
       return r;
     } catch (e) {
-      notes.push(`confluence ${name}: unavailable (${String(e).slice(0, 50)})`);
+      const code = errorCode(e);
+      notes.push(`confluence ${name}: unavailable (${code})`);
+      (UNREACHABLE.has(code) ? unreachable : failed).push(SEARCH_LABEL[name]);
       return [] as CqlResult[];
     }
   };
@@ -91,10 +109,21 @@ export async function findRelatedPages(
           .filter((t) => termSet.has(t))
           .reduce((sum, t) => sum + (addedSet.has(t) ? 2 : 1), 0),
     }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, BODY_LIMIT);
+    .sort((a, b) => b.score - a.score);
+  if (ranked.length > BODY_LIMIT) capped.push(`Confluence pages read in full (top ${BODY_LIMIT} of ${ranked.length})`);
+  ranked.length = Math.min(ranked.length, BODY_LIMIT);
 
-  const pages = await Promise.all(ranked.map(({ r }) => pageBody(r.content!.id).then((b) => ({ r, b }))));
+  // One unreadable page must not stop the analysis: it falls back to its search excerpt.
+  const pages = await Promise.all(
+    ranked.map(({ r }) =>
+      pageBody(r.content!.id).then(
+        (b) => ({ r, b }),
+        () => ({ r, b: undefined }),
+      ),
+    ),
+  );
+  const unread = pages.filter((p) => !p.b).length;
+  if (unread) failed.push(`${unread} Confluence ${unread === 1 ? 'page' : 'pages'} could not be read in full`);
 
   const candidates: Candidate[] = [];
   for (const { r, b } of pages) {
@@ -119,6 +148,9 @@ export async function findRelatedPages(
       edges.push({ target: id, relation: 'mentions', origin: 'confluence-cql', snippet: snippet(line), url });
     }
   }
-  notes.push(`confluence bodies: ${candidates.length}`);
-  return { candidates, edges, notes };
+  notes.push(`confluence bodies: ${candidates.length - unread} of ${candidates.length}`);
+  // Every search unreachable: Confluence is not there for this user, which is normal on a Jira-only site.
+  const unavailable = ran > 0 && unreachable.length === ran ? ['Confluence'] : [];
+  if (!unavailable.length) failed.push(...unreachable);
+  return { candidates, edges, notes, coverage: { failed, capped, unavailable } };
 }

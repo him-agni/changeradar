@@ -69,4 +69,24 @@ describe('analysis of the AUTH-12 demo story', () => {
     };
     expect(textSignal(page, ct).bestSentence).toBe('Sign in to the portal with SSO.');
   });
+
+  describe('conflicting statements', () => {
+    const ct = changeTerms({ title: 'Add email or SSO login', text: '' }, { title: 'Add email login', text: '' });
+    const conflictIn = (text: string) => textSignal({ id: 'QA-1', type: 'issue', title: 'Login rules', url: '#', text }, ct).conflict;
+
+    it('flags a rule that limits things to the old way', () => {
+      expect(conflictIn('Users sign in with an email address and a password; there is no other way to sign in.')).toBeTruthy();
+      expect(conflictIn('Only email login is supported.')).toBeTruthy();
+    });
+
+    it('flags a statement that rules out what the change adds', () => {
+      expect(conflictIn('We will not support SSO login this year.')).toBeTruthy();
+      expect(conflictIn('There is no SSO login.')).toBeTruthy();
+    });
+
+    it('does not flag a statement that agrees with the change (audit finding)', () => {
+      expect(conflictIn('Only SSO login is allowed.')).toBeUndefined();
+      expect(conflictIn('SSO is the only login for contractors; there is no other way in.')).toBeUndefined();
+    });
+  });
 });
