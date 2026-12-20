@@ -25,8 +25,24 @@ export interface PostResult {
   postedAt: string;
 }
 
+/** A post that stopped or was refused, with whatever was already done, so the panel can say so. */
+export class PostError extends Error {
+  constructor(
+    message: string,
+    readonly detail: { created?: CreatedTask[]; commentUrl?: string; duplicate?: boolean } = {},
+  ) {
+    super(message);
+  }
+}
+
 const lastPostKey = (issueKey: string) => `post:${issueKey}`;
-const historyKey = (issueKey: string, postedAt: string) => `post:${issueKey}:${postedAt}`;
+const lockKey = (issueKey: string) => `posting:${issueKey}`;
+const commentUrl = (issueKey: string, commentId: string) => `/browse/${issueKey}?focusedCommentId=${commentId}`;
+
+/** A post for the same issue started this recently is treated as still running. */
+const LOCK_MS = 2 * 60 * 1000;
+/** The same reviewed content posted this recently is a repeat, not a new heads-up. */
+const REPEAT_MS = 10 * 60 * 1000;
 
 async function jira(path: ReturnType<typeof route>, method: string, body?: unknown) {
   const res = await api.asUser().requestJira(path, {
@@ -37,6 +53,9 @@ async function jira(path: ReturnType<typeof route>, method: string, body?: unkno
   const json = res.status === 204 ? undefined : await res.json().catch(() => undefined);
   return { ok: res.ok, status: res.status, json };
 }
+
+/** Field names Jira rejected. Names only: Jira's error values can echo issue text. */
+const rejectedFields = (json: unknown) => Object.keys((json as { errors?: Record<string, unknown> } | undefined)?.errors ?? {});
 
 /** The project's Task type, or its first standard (non-subtask, non-epic) type. */
 async function taskTypeId(projectKey: string): Promise<string | undefined> {
@@ -57,6 +76,9 @@ interface TypeInfo {
   subtask?: boolean;
 }
 
+/** Optional fields Jira may refuse (owner not assignable, labels not on the create screen) without the task being wrong. */
+const OPTIONAL_FIELDS = new Set(['assignee', 'labels']);
+
 async function createFollowUps(plan: ApprovalPlan, projectKey: string, siteUrl: string | undefined) {
   const created: CreatedTask[] = [];
   const failed: string[] = [];
@@ -73,86 +95,137 @@ async function createFollowUps(plan: ApprovalPlan, projectKey: string, siteUrl: 
     const required = { project: { key: projectKey }, issuetype: { id: typeId }, summary, description };
     const optional: Record<string, unknown> = { labels: [FOLLOW_UP_LABEL] };
     if (item.owner && !item.owner.accountId.startsWith('demo:')) optional.assignee = { accountId: item.owner.accountId };
+    let assigned = 'assignee' in optional;
     let res = await jira(route`/rest/api/3/issue`, 'POST', { fields: { ...required, ...optional } });
-    if (!res.ok) {
-      // The owner may not be assignable, or labels may not be on the create screen: keep only what is required.
-      const rejected = Object.keys((res.json as { errors?: Record<string, unknown> } | undefined)?.errors ?? {});
-      console.warn(
-        `follow-up for ${item.nodeId}: retrying without optional fields after status ${res.status} (${rejected.join(', ') || 'none'})`,
-      );
-      res = await jira(route`/rest/api/3/issue`, 'POST', { fields: required });
+    const rejected = rejectedFields(res.json);
+    // Retry only when Jira refused nothing but the optional fields; any other failure is real.
+    if (res.status === 400 && rejected.length > 0 && rejected.every((f) => OPTIONAL_FIELDS.has(f))) {
+      console.warn(`follow-up for ${item.nodeId}: retrying without ${rejected.join(', ')}`);
+      const kept = Object.fromEntries(Object.entries(optional).filter(([f]) => !rejected.includes(f)));
+      assigned = 'assignee' in kept;
+      res = await jira(route`/rest/api/3/issue`, 'POST', { fields: { ...required, ...kept } });
     }
     const key = (res.json as { key?: string } | undefined)?.key;
     if (!res.ok || !key) {
-      // Field names only: Jira's error values can echo issue text.
-      const fields = Object.keys((res.json as { errors?: Record<string, unknown> } | undefined)?.errors ?? {});
-      console.warn(`follow-up for ${item.nodeId} failed with status ${res.status}; fields: ${fields.join(', ') || 'none'}`);
+      console.warn(
+        `follow-up for ${item.nodeId} failed with status ${res.status}; fields: ${rejectedFields(res.json).join(', ') || 'none'}`,
+      );
       failed.push(item.nodeId);
       continue;
     }
-    created.push({ key, nodeId: item.nodeId });
-    // "Relates" exists on every site by default; a failed link still leaves the task.
+    // "Relates" exists on every site by default; a failed link still leaves the task, and the comment says so.
     const link = await jira(route`/rest/api/3/issueLink`, 'POST', {
       type: { name: 'Relates' },
       inwardIssue: { key },
       outwardIssue: { key: plan.issueKey },
     });
     if (!link.ok) console.warn(`link ${key} to ${plan.issueKey} failed with status ${link.status}`);
+    created.push({ key, nodeId: item.nodeId, assigned, linked: link.ok });
   }
   return { created, failed };
 }
 
-export async function postApproval(plan: ApprovalPlan, ctx: { projectKey: string; siteUrl?: string }): Promise<PostResult> {
-  const { created, failed } = await createFollowUps(plan, ctx.projectKey, ctx.siteUrl);
+/** Storage is bookkeeping: once Jira has the comment, a storage failure must not turn the post into a failure. */
+async function bestEffort(what: string, work: () => Promise<unknown>) {
+  try {
+    await work();
+  } catch (e) {
+    console.warn(`${what} failed: ${(e as Error).name}`);
+  }
+}
 
-  const res = await jira(route`/rest/api/3/issue/${plan.issueKey}/comment`, 'POST', { body: buildComment(plan, ctx.siteUrl, created) });
-  const commentId = (res.json as { id?: string } | undefined)?.id;
-  if (!res.ok || !commentId) throw new Error(`Comment failed with status ${res.status}`);
+/**
+ * Posts an approved plan. Refuses while another post for the issue is running, and refuses to repeat
+ * the same reviewed content within a few minutes. If the comment fails after tasks were created, the
+ * error carries the created tasks so the panel can show them.
+ */
+export async function postApproval(plan: ApprovalPlan, digest: string, ctx: { projectKey: string; siteUrl?: string }): Promise<PostResult> {
+  const now = Date.now();
+  const lock = await kvs.get<{ startedAt: number }>(lockKey(plan.issueKey));
+  if (lock && now - lock.startedAt < LOCK_MS) {
+    throw new PostError('Another post for this issue is still in progress. Wait a minute, then check the comments before trying again.');
+  }
+  const last = await getLastPost(plan.issueKey);
+  if (last?.digest === digest && now - Date.parse(last.postedAt) < REPEAT_MS) {
+    throw new PostError('This heads-up was already posted a few minutes ago.', {
+      duplicate: true,
+      commentUrl: commentUrl(plan.issueKey, last.commentId),
+    });
+  }
+  await kvs.set(lockKey(plan.issueKey), { startedAt: now });
 
-  const postedAt = new Date().toISOString();
-  const record = buildPostRecord(plan, { commentId, created, postedAt, algorithm: ALGORITHM_VERSION });
-  await kvs.set(historyKey(plan.issueKey, postedAt), record);
-  await kvs.set(lastPostKey(plan.issueKey), record);
-  console.log(
-    `posted ${plan.issueKey}: comment ${commentId}, ${record.mentionedCount} mentions, ` +
-      `${plan.followUps.length} follow-ups asked, ${created.length} created, ${failed.length} failed`,
-  );
+  try {
+    const { created, failed } = await createFollowUps(plan, ctx.projectKey, ctx.siteUrl);
 
-  return {
-    commentId,
-    commentUrl: `/browse/${plan.issueKey}?focusedCommentId=${commentId}`,
-    created,
-    failedFollowUps: failed,
-    postedAt,
-  };
+    let res: Awaited<ReturnType<typeof jira>>;
+    try {
+      res = await jira(route`/rest/api/3/issue/${plan.issueKey}/comment`, 'POST', { body: buildComment(plan, ctx.siteUrl, created) });
+    } catch {
+      // No response: the comment may or may not exist.
+      console.warn(`comment on ${plan.issueKey}: no response; ${created.length} tasks created`);
+      throw new PostError('The comment may not have been posted. Check the comments on this issue before trying again.', { created });
+    }
+    const commentId = (res.json as { id?: string } | undefined)?.id;
+    if (!res.ok || !commentId) {
+      console.warn(`comment on ${plan.issueKey} failed with status ${res.status}; ${created.length} tasks created`);
+      throw new PostError('The comment could not be posted. You may not have permission to comment on this issue.', { created });
+    }
+
+    const postedAt = new Date().toISOString();
+    const record = buildPostRecord(plan, { commentId, created, postedAt, digest, algorithm: ALGORITHM_VERSION });
+    await bestEffort('saving the post record', () => kvs.set(lastPostKey(plan.issueKey), record));
+    console.log(
+      `posted ${plan.issueKey}: comment ${commentId}, ${record.mentionedCount} mentions, ` +
+        `${plan.followUps.length} follow-ups asked, ${created.length} created, ${failed.length} failed`,
+    );
+    return { commentId, commentUrl: commentUrl(plan.issueKey, commentId), created, failedFollowUps: failed, postedAt };
+  } finally {
+    await bestEffort('releasing the post lock', () => kvs.delete(lockKey(plan.issueKey)));
+  }
 }
 
 export async function getLastPost(issueKey: string): Promise<PostRecord | undefined> {
   return kvs.get<PostRecord>(lastPostKey(issueKey));
 }
 
-const PURGED = 'migration:no-personal-data';
-/** Key prefixes of records from earlier versions: cached results and post records that held names and account ids. */
-const LEGACY_PREFIXES = ['impact:', 'audit:', 'lastPost:'];
+const CLEANUP = 'migration:cleanup-2';
+/**
+ * Records from earlier versions: cached results and post records that held names and account ids
+ * (impact:, audit:, lastPost:), and per-post history (post:KEY:time), now one record per issue.
+ */
+const LEGACY: { prefix: string; legacy: (key: string) => boolean }[] = [
+  { prefix: 'impact:', legacy: () => true },
+  { prefix: 'audit:', legacy: () => true },
+  { prefix: 'lastPost:', legacy: () => true },
+  { prefix: 'post:', legacy: (key) => key.split(':').length > 2 },
+];
+/** Pages of 50 keys handled per call, so cleanup never holds up the panel for long. */
+const PAGES_PER_CALL = 4;
+
+type CleanupState = { done: true } | { done: false; step: number; cursor?: string };
 
 /**
- * Deletes records written by earlier versions, which stored personal data. Runs until they are
- * gone, then costs one read. Only installs that ran those versions have any.
+ * Deletes records written by earlier versions, a few pages per call, resuming where it stopped.
+ * Once finished it costs one read. Only installs that ran those versions have any.
  */
 export async function purgeLegacyRecords(): Promise<void> {
-  if (await kvs.get<boolean>(PURGED)) return;
+  const saved = (await kvs.get<CleanupState>(CLEANUP)) ?? { done: false, step: 0 };
+  if (saved.done) return;
+  let step: number = saved.step;
+  let cursor: string | undefined = saved.cursor;
   let deleted = 0;
-  for (const prefix of LEGACY_PREFIXES) {
-    let cursor: string | undefined;
-    do {
-      let query = kvs.query().where('key', WhereConditions.beginsWith(prefix)).limit(50);
-      if (cursor) query = query.cursor(cursor);
-      const page = await query.getMany();
-      await Promise.all(page.results.map((r) => kvs.delete(r.key)));
-      deleted += page.results.length;
-      cursor = page.nextCursor;
-    } while (cursor);
+  for (let pages = 0; pages < PAGES_PER_CALL && step < LEGACY.length; pages++) {
+    const { prefix, legacy } = LEGACY[step];
+    let query = kvs.query().where('key', WhereConditions.beginsWith(prefix)).limit(50);
+    if (cursor) query = query.cursor(cursor);
+    const page = await query.getMany();
+    const old = page.results.filter((r) => legacy(r.key));
+    await Promise.all(old.map((r) => kvs.delete(r.key)));
+    deleted += old.length;
+    cursor = page.nextCursor;
+    if (!cursor) step += 1;
   }
-  await kvs.set(PURGED, true);
-  console.log(`purged ${deleted} legacy records`);
+  const done = step >= LEGACY.length;
+  await kvs.set<CleanupState>(CLEANUP, done ? { done } : { done, step, cursor });
+  console.log(`cleanup: deleted ${deleted} old records${done ? ', finished' : ', continuing next time'}`);
 }
