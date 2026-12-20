@@ -7,7 +7,7 @@ interface Props {
   item: ImpactItem;
   edges: Edge[];
   changeKey: string;
-  /** Shows the header with title and Open link (the drawer); the list row already shows them. */
+  /** Shows the header with the title (the drawer); the list row already shows it. */
   showHeader?: boolean;
   onClose?: () => void;
 }
@@ -81,15 +81,14 @@ export default function EvidenceDetails({ item, edges, changeKey, showHeader, on
         })}
       </ul>
 
-      {showHeader && (
-        <div className="evidence-foot">
-          {hasLink(item.url) ? (
-            <button onClick={() => openLink(item.url)}>Open {item.type === 'issue' ? item.nodeId : 'page'} ↗</button>
-          ) : (
-            <span className="muted small">Demo item: not on this site.</span>
-          )}
-        </div>
-      )}
+      {/* In the drawer and in list rows: the only way to open the item itself. */}
+      <div className="evidence-foot">
+        {hasLink(item.url) ? (
+          <button onClick={() => openLink(item.url)}>Open {item.type === 'issue' ? item.nodeId : 'page'} ↗</button>
+        ) : (
+          <span className="muted small">Demo item: not on this site.</span>
+        )}
+      </div>
     </div>
   );
 }
