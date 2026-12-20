@@ -1,6 +1,6 @@
 name: CI
 
-# Type checks, the test suite (demo fixture and answer key), the panel build and dependency audits, on every push and pull request.
+# Type checks, unit and integration tests, the panel build, browser tests and dependency audits, on every push and pull request.
 on:
   push:
     branches: [main]
@@ -36,6 +36,14 @@ jobs:
 
       - name: Build the panel
         run: npm run build:panel
+
+      - name: Browser tests (panel, with the preview bridge)
+        working-directory: static/panel
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+        env:
+          CI: 'true'
 
       - name: Audit dependencies
         run: |
