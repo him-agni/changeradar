@@ -20,7 +20,8 @@ const EXPLICIT: ReadonlySet<Relation> = new Set(['blocks', 'blocked-by', 'relate
 const STRONG_LINKS: ReadonlySet<Relation> = new Set(['blocks', 'blocked-by', 'duplicates', 'mentions']);
 
 /** "Will not X", "cannot X": a statement that rules something out. If it shares the change's terms, it conflicts. */
-const NEGATION_CUE = /\b(will not|won't|must not|cannot|can't|there is no(?! other)|not (?:integrate|support|allow|offer))\b/i;
+const NEGATION_CUE =
+  /\b(will not|won't|must not|cannot|can't|there is no(?! other)|not (?:integrate|support|allow|offer)|(?:is|are) not supported|unsupported|out of scope|not in scope|not planned|no plans? to)\b/i;
 /**
  * "Only X", "no other way": a statement that limits things to X. It conflicts when X is the old way, and
  * agrees with the change when X is what the change introduces ("Only SSO login is allowed").

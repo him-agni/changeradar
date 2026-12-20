@@ -82,6 +82,9 @@ describe('analysis of the AUTH-12 demo story', () => {
     it('flags a statement that rules out what the change adds', () => {
       expect(conflictIn('We will not support SSO login this year.')).toBeTruthy();
       expect(conflictIn('There is no SSO login.')).toBeTruthy();
+      expect(conflictIn('SSO is out of scope for this release.')).toBeTruthy();
+      expect(conflictIn('SAML login is not supported.')).toBeTruthy();
+      expect(conflictIn('We have no plans to offer SSO.')).toBeTruthy();
     });
 
     it('does not flag a statement that agrees with the change (audit finding)', () => {
