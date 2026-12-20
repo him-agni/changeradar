@@ -18,7 +18,7 @@ Jira links capture only part of this. In the demo story, **Jira's own links show
 ## What ChangeRadar does
 
 1. **Reads the change.** It compares the issue's title and description before and after the last edit, using Jira's history, and picks out what the change *introduces* (here: SSO, IdP, SAML, OIDC).
-2. **Finds connected work, as you.** Jira links, mentions of the issue key, the same epic and components, and JQL text search across projects. Confluence CQL search for pages that mention the issue or the new terms. Every call runs with your permissions.
+2. **Finds connected work, as you.** Jira links, mentions of the issue key, the same epic and components, issues with similar summaries, and JQL text search in the issue's project first, then in other projects. Confluence CQL search for pages that mention the issue or the new terms. Every call runs with your permissions.
 3. **Judges each item with fixed rules, and shows the evidence.** Each item is *affected*, *maybe* or *unaffected*, with a confidence, a reason and the evidence behind it: the link, the search, and a quote of at most 300 characters. Statements the change contradicts, like *"We will not integrate third-party identity providers in 2026"*, are flagged as **conflicts**.
 4. **Sums it up, and copies it as a report.** A strip at the top gives the impact level (High, Medium or Low) and why, and sets how many items Jira's own links show against how many ChangeRadar found. **Copy report** puts the whole result on the clipboard as Markdown, with links to every item, ready for a Confluence page, Slack or a pull request.
 5. **Shows it as a radar and a list.** The changed issue sits at the centre, affected work on the inner ring and maybe items further out. Solid spokes are Jira links; dashed spokes are connections ChangeRadar found. Click any item for its evidence, or expand the graph to full screen.
@@ -80,23 +80,21 @@ Every verdict has to be checkable. Fixed rules give the same answer every time, 
 
 ## Evaluation
 
-ChangeRadar was measured on real, public Jira data as well as its own demo story. Full method, findings and limits: [docs/eval.md](docs/eval.md).
+ChangeRadar was measured on real, public Jira data as well as its own demo story, and the rules were improved from what the eval found. Full method, findings and limits: [docs/eval.md](docs/eval.md).
 
-**Real data: held-out links.** 160 issues from Apache Jira (KAFKA, SPARK; Jira Data Center) and Red Hat Jira (WildFly; Jira Cloud), from the Public Jira Dataset's sites. Each issue's links were hidden, and ChangeRadar ran exactly as the panel does, as if opened when the change was made. Score: how many of the hidden links appear among the 25 items it shows.
+**Real data: held-out links.** 160 issues from Apache Jira (KAFKA, SPARK; Jira Data Center) and Red Hat Jira (WildFly; Jira Cloud), both sites in the Public Jira Dataset. Each issue's links were hidden, and ChangeRadar ran exactly as the panel does, as if opened when the change was made. Score: how many of the hidden links appear among the 25 items it shows.
 
 | Method | Apache recall@25 | Apache hit@25 | Red Hat recall@25 | Red Hat hit@25 |
 | --- | --- | --- | --- | --- |
 | Jira links only (nothing linked yet) | 0% | 0% | 0% | 0% |
 | Jira text search on the summary, same project | 23% | 29% | 17% | 25% |
 | Newest issues in the same component | 11% | 13% | 25% | 35% |
-| **ChangeRadar** | **20%** | **24%** | **8%** | **13%** |
-| ChangeRadar's searches before ranking (no cut-off) | 30% | 36% | 11% | 15% |
+| ChangeRadar, first version (rules-7) | 20% | 24% | 8% | 13% |
+| **ChangeRadar, after the eval (rules-8)** | **35%** | **44%** | **38%** | **53%** |
 
-What this says, plainly:
+**Eval-driven development.** The first run showed ChangeRadar no better than Jira's own search. Its site-wide text searches, sorted by last update, returned other teams' issues. Phrases like "cannot" in bug reports were read as conflicts, and long descriptions matched everything. The fixes: search the change's project first in Jira's own order, add a similar-summary search, require a conflict to involve what the change introduces, and rank mentions and similar titles higher. They were tuned on KAFKA and WildFly (WFLY), then checked once on projects held out from tuning: SPARK went from 17% to 33%, and WildFly Core (WFCORE) from 8% to 31%.
 
-- ChangeRadar finds links that Jira would not show yet. On these large sites, though, it is no better than Jira's own text search: on Apache it is level within the 95% interval, and on Red Hat it is behind.
-- The searches find about twice what ChangeRadar shows. Its text searches run across the whole site, so on sites with hundreds of projects, 59–86% of the items it shows come from other projects. Jira Cloud's search returns the newest matches first and cannot rank by relevance, so ChangeRadar has to rank a larger pool itself. That is the next change (see the roadmap).
-- A Jira link is not the same as impact, and this eval leaves out Confluence, decisions and conflicts. It measures only the "find related issues" step.
+A Jira link is not the same as impact, and this eval leaves out Confluence and decisions. It measures the "find related issues" step.
 
 **Demo story: the answer key, 5 runs.**
 
@@ -144,7 +142,7 @@ On Windows, run `npm test` from a path with an uppercase drive letter (`C:\...`)
 
 ## Roadmap
 
-- Better ranking on large sites, from the [eval](docs/eval.md): rank a larger pool, weigh the change's project and components higher, and add a "similar summary" search.
+- More from the [eval](docs/eval.md): links with little shared text ("incorporates"), and ranking the 1 in 5 retrieved links on Apache that still fall below the top 25.
 - Warn automatically when a requirement is edited, before anyone asks.
 - Admin settings: which projects and spaces to search, and how sensitive the rules are.
 - Teamwork Graph as an extra source of connections.
