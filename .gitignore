@@ -60,3 +60,7 @@ static/panel/build/
 
 # Site-specific seed progress (keys and ids on one site)
 fixtures/.seed-state.json
+
+# Playwright output
+static/panel/test-results/
+static/panel/playwright-report/
