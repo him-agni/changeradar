@@ -1,6 +1,6 @@
 name: CI
 
-# Type checks, the test suite (demo fixture and answer key) and the panel build, on every push and pull request.
+# Type checks, the test suite (demo fixture and answer key), the panel build and dependency audits, on every push and pull request.
 on:
   push:
     branches: [main]
@@ -36,3 +36,8 @@ jobs:
 
       - name: Build the panel
         run: npm run build:panel
+
+      - name: Audit dependencies
+        run: |
+          npm audit --audit-level=high
+          npm audit --audit-level=high --prefix static/panel
