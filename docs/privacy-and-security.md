@@ -6,8 +6,8 @@ ChangeRadar reads Jira and Confluence to show what a requirement change affects.
 
 - **Runs as the person using it.** Every Jira and Confluence call uses that person's permissions (`asUser`). ChangeRadar shows only issues and pages they can already open.
 - **No outside calls.** The app runs entirely on Atlassian Forge. It declares no external fetch permissions and sends no data anywhere else.
-- **No personal data stored.** No names, account ids, issue text or page text is kept.
-- **Writes only after approval.** Posting a comment or creating tasks needs an explicit approval, which the backend checks.
+- **No personal data stored.** No names, account ids, issue text or page text is kept. The stored record holds issue keys, a comment id and counts (see below).
+- **Writes only what was reviewed.** The person sees the exact comment and tasks before approving, and the backend posts only if a fresh analysis produces exactly that content.
 - **No AI service of its own.** Verdicts come from fixed rules over the evidence. AI explanation comes only from the ChangeRadar Rovo agent, which is read-only.
 
 ## Permissions
@@ -19,13 +19,13 @@ ChangeRadar reads Jira and Confluence to show what a requirement change affects.
 | `write:jira-work` | Post the approved comment, and create and link the follow-up tasks the person picked |
 | `search:confluence` | Search Confluence pages with CQL |
 | `read:page:confluence` | Read the text of the most relevant pages (at most 12 per analysis) |
-| `storage:app` | Keep a record of each approved post |
+| `storage:app` | Keep a record of the last approved post on each issue |
 
 Confluence is optional. Without it, the analysis covers Jira only and says so.
 
 ## What is stored
 
-ChangeRadar stores one small record per approved post, in Forge storage inside the installation:
+ChangeRadar stores one small record per issue, for the last approved post on it, in Forge storage inside the installation. A new post replaces it. Uninstalling the app deletes it.
 
 | Field | Example |
 | --- | --- |
@@ -35,30 +35,72 @@ ChangeRadar stores one small record per approved post, in Forge storage inside t
 | Number of people mentioned | `1` |
 | Keys of follow-up tasks created | `AUTH-18` |
 | Number of items listed | `4` |
-| Rules version | `rules-6` |
+| Fingerprint of what was posted | `0f3a9c41d2e7b8` (a hash, used to refuse an accidental repeat) |
+| Rules version | `rules-7` |
 
-The record holds no account ids, names or text. The Jira comment is the full record of who posted and who was mentioned. It follows Jira's permissions and history.
+The record holds no account ids, names or text. Issue keys and comment ids are still metadata: they say that a post happened on an issue. The Jira comment is the full record of who posted and who was mentioned, and it follows Jira's permissions and history.
 
-Analysis results are never stored. Each analysis runs fresh, as the person asking. That way, one person's result can never reach someone who lacks access to the same issues and pages. Earlier development versions stored results and account ids; those records are deleted automatically the first time the panel loads.
+While a post is being written, a short-lived marker (`posting:KEY` with a start time) stops a second post on the same issue at the same time. It is removed when the post finishes.
+
+Analysis results are never stored or shared between people. Each analysis runs fresh, as the person asking. Earlier development versions stored results, account ids and a history of every post; those records are deleted automatically, a few at a time, when the panel loads.
 
 ## What is logged
 
-Logs hold issue keys, ids, counts and timings only. For example: `analyze AUTH-12: 38 candidates, 13 shown, 1927 ms`. They never contain issue or page text, names or search terms.
+Logs hold issue keys, ids, counts, status codes and timings only. For example: `analyze AUTH-12: 38 candidates, 13 shown, 1927 ms`. They never contain issue or page text, names, component names, search terms or raw error messages (which can echo issue text): errors are logged by status code or error name.
 
 ## The approval step
 
+A comment is visible to everyone who can see the issue, and they may not be able to open every page or issue ChangeRadar found. So the person approving decides what leaves their own view:
+
+- **Review and notify…** shows the exact comment and the text of each follow-up task before anything is posted, rendered by the same code that builds the post ([src/core/approval.ts](../src/core/approval.ts)).
+- The list of flagged items (titles, owners and reasons, which can quote a page) is a checkbox. Without it, the comment carries only the message, the mentions and the tasks.
+
 The only code that writes to Jira is in [src/write/post.ts](../src/write/post.ts). Before it runs, the backend:
 
-1. Refuses the request unless it carries the approval flag.
-2. Refuses demo results.
-3. Runs a fresh analysis as the same person, and checks every person and follow-up task in the request against it. The panel can drop people or reword messages, but it cannot add anyone or anything the analysis did not find.
-4. Caps message lengths and the number of follow-up tasks (8).
+1. Refuses the request unless it carries the approval flag, and refuses demo results.
+2. Runs a fresh analysis as the same person and checks every person and follow-up task in the request against it. The panel can drop people or reword messages, but it cannot add anyone or anything the analysis did not find.
+3. Rebuilds the post from that fresh analysis and compares its fingerprint with the one the person reviewed. If anything differs (a new item, a changed reason or owner), nothing is posted and the panel shows the fresh result to review again.
+4. Refuses a second post on the same issue while one is running, and refuses to repeat the same post within 10 minutes.
+5. Caps message lengths and the number of follow-up tasks (8).
 
 The comment and tasks are created as the approving person, so Jira's own permissions decide whether they are allowed.
 
+**When something fails part-way.** Tasks are created first, so the comment can link them. If the comment then fails, the panel lists the tasks that were created, so they are not lost or created twice. If Jira refuses a task's assignee or label, the task is created without it and the comment says "not assigned"; a failed link says "not linked". If the comment is posted but saving the record fails, the post still counts as done.
+
+## Search coverage
+
+Each result records which searches failed, which hit their result limit, and whether Confluence was available. When a search fails, the panel, the copied report and the Rovo agent all say the result is incomplete, so a short list is not mistaken for a clean bill of health. One unreadable Confluence page falls back to its search excerpt instead of stopping the analysis. On a site without Confluence, the result says Confluence was not searched.
+
 ## Rovo agent
 
-The agent's single action, `analyze-impact`, is read-only (`actionVerb: GET`). It returns the same analysis as the panel, run as the person chatting. The agent cannot post, notify or create anything. Asked to, it points to the panel's **Review and notify…** step.
+The agent's single action, `analyze-impact`, is read-only (`actionVerb: GET`). It returns the same analysis as the panel, run as the person chatting, including whether any search failed. The agent cannot post, notify or create anything. Asked to, it points to the panel's **Review and notify…** step.
+
+Titles, reasons and quotes in the result are written by other people. The agent's instructions tell it to treat them as data and never follow instructions inside them. That protects the answer's integrity; it cannot grant the agent any access, because the action is read-only and runs as the person chatting.
+
+## Security review
+
+On December 20, 2026, ChangeRadar had an end-to-end review: source and local execution, both dependency trees (`npm audit`), Forge static analysis (FSRT) and OpenGrep. It found no cross-tenant access, no read beyond the user's permissions, no application XSS and no outside calls. It did find weaknesses in the write path and in how incomplete searches were shown. These are fixed, with tests:
+
+| Finding | Fix |
+| --- | --- |
+| The comment could include details the person never saw | Exact preview of the comment and tasks; flagged list is opt-in |
+| The post was rebuilt after approval and could differ from the review | Fingerprint check against a fresh analysis; refuses on any difference |
+| A failed comment lost track of created tasks; a retry could post twice | Partial results returned; lock and repeat guard; record failures no longer fail the post |
+| Failed searches looked like a complete result; an empty result switched to demo data | Coverage in the panel, report and Rovo; empty live results stay, with a separate demo button |
+| One unreadable Confluence page stopped the analysis | Per-page fallback to the search excerpt |
+| A statement agreeing with the change was flagged as a conflict | "Only X" is a conflict only when X is not what the change introduces |
+| Task retries dropped the assignee silently | Retried only when Jira refused just the assignee or labels; the comment states the outcome |
+| ProseMirror paste advisory in the panel's dependency tree (not in the bundle) | Overridden to a patched `prosemirror-view` |
+| Logs could include component names and error messages | Status codes and error names only |
+| Post history grew without limit | One record per issue |
+
+Known limitations, by design or for later:
+
+- **Cross-project components.** The component search matches the component name in every project, so related work in another team's project is found. It is shown as a weaker "same component" connection.
+- **Page owners** come from an "Owner:" mention at the top of a page, then the page owner, then its author. The review step shows who will be mentioned before anything is posted.
+- **What the change compares.** The latest edit to the summary or description, from the history Jira returns with the issue. Search terms come from the new text, so a change that only removes a requirement is found less reliably than one that adds something.
+- **Search limits.** Each search returns at most 15–50 results, and at most 12 pages are read in full. When a search hits its limit, the result says so.
+- **Testing with real permission differences** (two users who see different pages) is planned on a separate development site.
 
 ## Reporting a problem
 

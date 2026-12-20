@@ -22,7 +22,7 @@ Jira links capture only part of this. In the demo story, **Jira's own links show
 3. **Judges each item with fixed rules, and shows the evidence.** Each item is *affected*, *maybe* or *unaffected*, with a confidence, a reason and the evidence behind it: the link, the search, and a quote of at most 300 characters. Statements the change contradicts, like *"We will not integrate third-party identity providers in 2026"*, are flagged as **conflicts**.
 4. **Sums it up, and copies it as a report.** A strip at the top gives the impact level (High, Medium or Low) and why, and sets how many items Jira's own links show against how many ChangeRadar found. **Copy report** puts the whole result on the clipboard as Markdown, with links to every item, ready for a Confluence page, Slack or a pull request.
 5. **Shows it as a radar and a list.** The changed issue sits at the centre, affected work on the inner ring and maybe items further out. Solid spokes are Jira links; dashed spokes are connections ChangeRadar found. Click any item for its evidence, or expand the graph to full screen.
-6. **Drafts the heads-up, and posts it only when you approve.** **Review and notify…** drafts one message per owner. You can edit or drop anyone and pick follow-up tasks. Nothing is written until you click **Approve and post**. Then ChangeRadar posts one comment with @mentions, and creates and links the tasks, as you.
+6. **Drafts the heads-up, and posts exactly what you approve.** **Review and notify…** drafts one message per owner. You can edit or drop anyone, pick follow-up tasks, and choose whether to list the flagged items. It shows the exact comment and tasks before you click **Approve and post**. Then ChangeRadar posts one comment with @mentions, and creates and links the tasks, as you.
 7. **Explains it with Rovo.** **Explain with Rovo** opens the ChangeRadar agent. It calls a read-only action that returns the same analysis, then explains each verdict, cites the evidence and leads with any conflict.
 
 | Full-screen graph | Review and notify |
@@ -82,11 +82,12 @@ Every verdict has to be checkable. Fixed rules give the same answer every time, 
 
 - **Your permissions only.** Every Jira and Confluence call runs as the person using the app.
 - **No outside calls.** The app runs entirely on Atlassian Forge, and Forge reports it as eligible for **Runs on Atlassian**.
-- **No personal data stored, and no analysis results stored.** Each analysis runs fresh for the person asking. After a post, only ids and counts are kept.
-- **Logs** hold ids, counts and timings, never issue or page text.
-- **Writes only after explicit approval,** which the backend checks. The Rovo agent is read-only.
+- **No personal data stored, and no analysis results stored.** Each analysis runs fresh for the person asking. After a post, only ids and counts are kept, one record per issue.
+- **Logs** hold ids, counts, status codes and timings, never issue or page text.
+- **Posts only what you reviewed.** You see the exact comment and tasks first. The backend posts only if a fresh analysis produces exactly that content, and refuses duplicates. The Rovo agent is read-only.
+- **Says when it is incomplete.** If a search fails, the panel, the copied report and the Rovo agent all say so.
 
-Details: [docs/privacy-and-security.md](docs/privacy-and-security.md).
+Details, including an end-to-end security review and what it changed: [docs/privacy-and-security.md](docs/privacy-and-security.md).
 
 ## Development
 
