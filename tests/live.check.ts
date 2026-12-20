@@ -47,6 +47,29 @@ describe.skipIf(!site || !token)('live analysis', () => {
     expect(result.items.length).toBeGreaterThan(0);
   }, 60_000);
 
+  it('meets the answer key and the evidence rules on the live site', async () => {
+    const { readFileSync } = await import('node:fs');
+    const key = JSON.parse(readFileSync('fixtures/answer-key.json', 'utf8')) as { items: { id: string; verdict: string; how: string }[] };
+    const seeded = JSON.parse(readFileSync('fixtures/.seed-state.json', 'utf8')) as { issues: Record<string, string>; pages: Record<string, string> };
+    const liveId = (id: string) => seeded.issues[id] ?? (seeded.pages[id] ? `page:${seeded.pages[id]}` : id);
+
+    const { change, raw } = await getChange('AUTH-12');
+    const result = analyze(await retrieve(change, raw));
+    const verdictOf = (id: string) => result.items.find((i) => i.nodeId === liveId(id))?.verdict ?? 'not shown';
+    const misses = key.items.filter((i) => verdictOf(i.id) !== (i.how === 'none' ? 'not shown' : i.verdict)).map((i) => `${i.id}: ${verdictOf(i.id)}`);
+    expect(misses).toEqual([]);
+
+    const edges = new Map(result.edges.map((e) => [e.id, e]));
+    for (const item of result.items) {
+      expect(item.edgeIds.length, item.nodeId).toBeGreaterThan(0);
+      for (const id of item.edgeIds) expect(edges.get(id)!.evidence.snippet.length, id).toBeLessThanOrEqual(300);
+      expect(item.url, item.nodeId).toMatch(/^\/(browse|wiki)\//);
+      expect(item.title, 'own follow-up task shown').not.toMatch(/^Check .* against the AUTH-12 change$/);
+    }
+    expect(result.coverage.failed).toEqual([]);
+    expect(result.coverage.unavailable).toEqual([]);
+  }, 60_000);
+
   // AGENT_OUT=path writes what the Rovo agent's action would return, to compare with fixtures/answer-key.json.
   it.skipIf(!process.env.AGENT_OUT)(
     'writes the agent payload for AUTH-12',
