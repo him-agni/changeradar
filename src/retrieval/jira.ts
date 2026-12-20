@@ -4,7 +4,7 @@
  */
 import api, { route } from '@forge/api';
 import type { Candidate, ChangeInfo, Coverage, Person, RawEdge, StatusCategory, TextVersion } from '../types';
-import { adfToText, snippet } from '../core/text';
+import { adfToText, MAX_TEXT, snippet } from '../core/text';
 import { searchPhrases } from '../core/terms';
 import { isOwnFollowUp } from '../core/approval';
 
@@ -78,7 +78,8 @@ export function beforeVersion(issue: JiraIssue, afterText: string): TextVersion 
     if (title !== undefined || text !== undefined) break; // Only the latest edit.
   }
   if (title === undefined && text === undefined) return undefined;
-  return { title: title ?? issue.fields.summary, text: text ?? afterText };
+  // The same limits as the current text, so both sides of the comparison are treated alike.
+  return { title: title ?? issue.fields.summary, text: text === undefined ? afterText : text.slice(0, MAX_TEXT) };
 }
 
 /** Reads the changed issue with its links and history. Returns the raw issue for link handling. */

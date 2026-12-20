@@ -1,6 +1,6 @@
 /** Text helpers: flatten Jira ADF and Confluence storage format, split sentences, cut snippets. */
 
-const MAX_TEXT = 4000;
+export const MAX_TEXT = 4000;
 export const MAX_SNIPPET = 300;
 
 interface AdfNode {
