@@ -95,6 +95,7 @@ export function percent(n: number): string {
 }
 
 /** Demo items have no real URL. */
+/** Site paths (/browse/..., /wiki/...) and https links only: demo "#" links and other schemes are not opened. */
 export function hasLink(url?: string): url is string {
-  return !!url && !url.startsWith('#');
+  return !!url && ((url.startsWith('/') && !url.startsWith('//')) || url.startsWith('https://'));
 }

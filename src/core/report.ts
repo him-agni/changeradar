@@ -16,9 +16,13 @@ export function escapeMarkdown(text: string): string {
     .trim();
 }
 
+/** encodeURIComponent leaves parentheses alone, and they end a Markdown link. */
+const URL_ESCAPES: Record<string, string> = { '(': '%28', ')': '%29' };
+
 function link(item: ImpactItem, siteUrl: string | undefined): string {
   const name = escapeMarkdown(itemName(item));
-  const href = absoluteUrl(item.url, siteUrl);
+  // Parentheses and spaces would end a Markdown link early.
+  const href = absoluteUrl(item.url, siteUrl)?.replace(/[()\s]/g, (c) => URL_ESCAPES[c] ?? '%20');
   return href ? `[${name}](${href})` : name;
 }
 
