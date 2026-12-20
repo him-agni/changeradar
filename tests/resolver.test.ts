@@ -127,6 +127,16 @@ describe('analyzeIssue', () => {
     expect(result.coverage.capped).toContain('Jira component search (first 5 of 7 components)');
   });
 
+  it('searches the change’s project first, then other projects, in Jira’s own order (dataset eval)', async () => {
+    await call<ImpactResult>('analyzeIssue');
+    const jql = env.site!.requests.filter((r) => r.url.startsWith('/rest/api/3/search/jql')).map((r) => r.url);
+    const text = jql.filter((u) => u.includes('text ~') && !u.includes('AUTH-12"'));
+    expect(text.filter((u) => u.includes('project = AUTH AND'))).toHaveLength(2);
+    expect(text.filter((u) => u.includes('project != AUTH AND'))).toHaveLength(2);
+    expect(jql.some((u) => u.includes('summary ~') && u.includes('project = AUTH AND'))).toBe(true);
+    expect(jql.some((u) => u.includes('ORDER BY updated'))).toBe(false);
+  });
+
   it('fails cleanly when the user cannot see the issue', async () => {
     await expect(call('analyzeIssue', {}, { extension: { issue: { key: 'NOPE-1' } } })).rejects.toThrow('Jira 404');
   });

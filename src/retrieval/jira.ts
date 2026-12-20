@@ -131,9 +131,15 @@ const QUERY_LABEL: Record<string, string> = {
   mentions: 'Jira search for mentions of the issue',
   epic: 'Jira search of the epic',
   component: 'Jira component search',
+  similar: 'Jira search for similar summaries',
   'introduced terms': 'Jira text search for the new terms',
   'topic terms': 'Jira text search for the topic',
+  'introduced terms elsewhere': 'Jira text search for the new terms in other projects',
+  'topic terms elsewhere': 'Jira text search for the topic in other projects',
 };
+
+/** Jira project keys are upper-case letters, digits and underscores; anything else is not put in JQL. */
+const PROJECT_KEY = /^[A-Z][A-Z0-9_]*$/;
 
 /** A status code or error name, never a message: messages can carry issue text. */
 export const errorCode = (e: unknown) => /\b(\d{3})\b/.exec(String((e as Error)?.message))?.[1] ?? (e as Error)?.name ?? 'error';
@@ -142,7 +148,7 @@ export const errorCode = (e: unknown) => /\b(\d{3})\b/.exec(String((e as Error)?
 export async function findRelatedIssues(
   change: ChangeInfo,
   raw: JiraIssue,
-  groups: { introduced: string[]; topic: string[] },
+  groups: { introduced: string[]; topic: string[]; title: string[] },
 ): Promise<JiraFindings> {
   const key = change.key;
   const edges: RawEdge[] = [];
@@ -172,22 +178,47 @@ export async function findRelatedIssues(
   }
 
   // One text query per term group, so common topic words cannot crowd out what the change introduces.
-  const textQuery = (group: string[]) => {
+  // The change's own project first, then the rest of the site with fewer results: on a site with many
+  // projects, a site-wide search fills up with other teams' issues. No ORDER BY: Jira Data Center then
+  // orders by relevance, and Jira Cloud by newest first. Sorting by last update found almost none of
+  // the related issues in the dataset eval (docs/eval.md).
+  const project = PROJECT_KEY.test(change.projectKey) ? change.projectKey : '';
+  const scope = (inProject: boolean) => (!project ? '' : inProject ? `project = ${project} AND ` : `project != ${project} AND `);
+  const textQuery = (group: string[], inProject: boolean) => {
+    if (!project && !inProject) return ''; // Without a project, the in-project query already searches the site.
     const clauses = group.flatMap(searchPhrases).map((p) => `text ~ ${phrase(p)}`);
-    return clauses.length ? `(${clauses.join(' OR ')}) AND key != ${key} ORDER BY updated DESC` : '';
+    return clauses.length ? `${scope(inProject)}(${clauses.join(' OR ')}) AND key != ${key}` : '';
+  };
+  // Similar summaries: every one of the first two title terms in the summary, in the change's project.
+  const similar = () => {
+    const title = groups.title.slice(0, 2);
+    if (title.length < 2) return '';
+    const all = title.map(
+      (t) =>
+        `(${searchPhrases(t)
+          .map((p) => `summary ~ ${phrase(p)}`)
+          .join(' OR ')})`,
+    );
+    return `${scope(true)}${all.join(' AND ')} AND key != ${key}`;
   };
   const queries: [string, string, number][] = [
     ['links', linkKeys.length ? `key in (${linkKeys.join(',')})` : '', 50],
     ['mentions', `text ~ ${quote(key)} AND key != ${key}`, PER_QUERY],
     ['epic', change.epicKey ? `parent = ${change.epicKey} AND key != ${key}` : '', PER_QUERY],
     // One query per component, at most MAX_COMPONENTS, so an issue with many components cannot fan out.
-    ...change.components.slice(0, MAX_COMPONENTS).map((c, i): [string, string, number] => [
-      `component#${i + 1}`,
-      `component = ${quote(c)} AND key != ${key} AND statusCategory != Done ORDER BY updated DESC`,
-      15,
-    ]),
-    ['introduced terms', textQuery(groups.introduced), 20],
-    ['topic terms', textQuery(groups.topic), 20],
+    // Done work is included (it may need rework); the rules rank it lower and call it at most "maybe".
+    ...change.components
+      .slice(0, MAX_COMPONENTS)
+      .map((c, i): [string, string, number] => [
+        `component#${i + 1}`,
+        `component = ${quote(c)} AND key != ${key} ORDER BY created DESC`,
+        15,
+      ]),
+    ['similar', similar(), 15],
+    ['introduced terms', textQuery(groups.introduced, true), 15],
+    ['topic terms', textQuery(groups.topic, true), 15],
+    ['introduced terms elsewhere', textQuery(groups.introduced, false), 10],
+    ['topic terms elsewhere', textQuery(groups.topic, false), 10],
   ];
 
   const results = await Promise.all(
