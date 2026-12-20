@@ -120,6 +120,13 @@ describe('analyzeIssue', () => {
     expect(result.items.length).toBeGreaterThan(0);
   });
 
+  it('searches at most 5 components, and says so', async () => {
+    env.site!.issues.get('AUTH-12')!.components = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+    const result = await call<ImpactResult>('analyzeIssue');
+    expect(env.site!.requests.filter((r) => r.url.includes('component ='))).toHaveLength(5);
+    expect(result.coverage.capped).toContain('Jira component search (first 5 of 7 components)');
+  });
+
   it('fails cleanly when the user cannot see the issue', async () => {
     await expect(call('analyzeIssue', {}, { extension: { issue: { key: 'NOPE-1' } } })).rejects.toThrow('Jira 404');
   });

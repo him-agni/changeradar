@@ -10,6 +10,7 @@ import { isOwnFollowUp } from '../core/approval';
 
 const FIELDS = 'summary,description,status,assignee,components,parent,project,updated,labels';
 const PER_QUERY = 25;
+const MAX_COMPONENTS = 5;
 
 interface JiraUser {
   accountId: string;
@@ -179,7 +180,8 @@ export async function findRelatedIssues(
     ['links', linkKeys.length ? `key in (${linkKeys.join(',')})` : '', 50],
     ['mentions', `text ~ ${quote(key)} AND key != ${key}`, PER_QUERY],
     ['epic', change.epicKey ? `parent = ${change.epicKey} AND key != ${key}` : '', PER_QUERY],
-    ...change.components.map((c, i): [string, string, number] => [
+    // One query per component, at most MAX_COMPONENTS, so an issue with many components cannot fan out.
+    ...change.components.slice(0, MAX_COMPONENTS).map((c, i): [string, string, number] => [
       `component#${i + 1}`,
       `component = ${quote(c)} AND key != ${key} AND statusCategory != Done ORDER BY updated DESC`,
       15,
@@ -200,6 +202,9 @@ export async function findRelatedIssues(
       }
     }),
   );
+  if (change.components.length > MAX_COMPONENTS) {
+    capped.add(`Jira component search (first ${MAX_COMPONENTS} of ${change.components.length} components)`);
+  }
   // A query that returned its limit may have more matches than were checked.
   queries.forEach(([name, , max], i) => {
     if (results[i][1].length >= max) capped.add(QUERY_LABEL[name.replace(/#\d+$/, '')]);
