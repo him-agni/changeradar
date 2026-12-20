@@ -42,7 +42,10 @@ vi.mock('@forge/kvs', () => {
   return {
     kvs: {
       get: async (k: string) => env.store.get(k),
-      set: async (k: string, v: unknown) => void env.store.set(k, v),
+      set: async (k: string, v: unknown, opts?: { keyPolicy?: string }) => {
+        if (opts?.keyPolicy === 'FAIL_IF_EXISTS' && env.store.has(k)) throw new Error('Key already exists');
+        env.store.set(k, v);
+      },
       delete: async (k: string) => void env.store.delete(k),
       query,
     },

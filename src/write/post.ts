@@ -125,6 +125,23 @@ async function createFollowUps(plan: ApprovalPlan, projectKey: string, siteUrl: 
   return { created, failed };
 }
 
+/**
+ * Takes the post lock for an issue atomically: the write fails if another post holds it. Expired keys
+ * can linger for a while, so a lock older than LOCK_MS is treated as abandoned and replaced.
+ */
+async function acquireLock(issueKey: string, now: number): Promise<boolean> {
+  const take = () =>
+    kvs.set(lockKey(issueKey), { startedAt: now }, { keyPolicy: 'FAIL_IF_EXISTS', ttl: { value: 5, unit: 'MINUTES' } }).then(
+      () => true,
+      () => false,
+    );
+  if (await take()) return true;
+  const held = await kvs.get<{ startedAt: number }>(lockKey(issueKey));
+  if (held && now - held.startedAt < LOCK_MS) return false;
+  await kvs.delete(lockKey(issueKey));
+  return take();
+}
+
 /** Storage is bookkeeping: once Jira has the comment, a storage failure must not turn the post into a failure. */
 async function bestEffort(what: string, work: () => Promise<unknown>) {
   try {
@@ -141,20 +158,18 @@ async function bestEffort(what: string, work: () => Promise<unknown>) {
  */
 export async function postApproval(plan: ApprovalPlan, digest: string, ctx: { projectKey: string; siteUrl?: string }): Promise<PostResult> {
   const now = Date.now();
-  const lock = await kvs.get<{ startedAt: number }>(lockKey(plan.issueKey));
-  if (lock && now - lock.startedAt < LOCK_MS) {
+  if (!(await acquireLock(plan.issueKey, now))) {
     throw new PostError('Another post for this issue is still in progress. Wait a minute, then check the comments before trying again.');
   }
-  const last = await getLastPost(plan.issueKey);
-  if (last?.digest === digest && now - Date.parse(last.postedAt) < REPEAT_MS) {
-    throw new PostError('This heads-up was already posted a few minutes ago.', {
-      duplicate: true,
-      commentUrl: commentUrl(plan.issueKey, last.commentId),
-    });
-  }
-  await kvs.set(lockKey(plan.issueKey), { startedAt: now });
-
+  const last = await getLastPost(plan.issueKey).catch(() => undefined);
   try {
+    if (last?.digest === digest && now - Date.parse(last.postedAt) < REPEAT_MS) {
+      throw new PostError('This heads-up was already posted a few minutes ago.', {
+        duplicate: true,
+        commentUrl: commentUrl(plan.issueKey, last.commentId),
+      });
+    }
+
     const { created, failed } = await createFollowUps(plan, ctx.projectKey, ctx.siteUrl);
 
     let res: Awaited<ReturnType<typeof jira>>;

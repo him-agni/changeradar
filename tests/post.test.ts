@@ -13,8 +13,9 @@ vi.mock('@forge/api', () => ({
 vi.mock('@forge/kvs', () => ({
   kvs: {
     get: async (k: string) => mocks.store.get(k),
-    set: async (k: string, v: unknown) => {
+    set: async (k: string, v: unknown, opts?: { keyPolicy?: string }) => {
       if (mocks.failSet && k.startsWith('post:')) throw new Error('Storage unavailable');
+      if (opts?.keyPolicy === 'FAIL_IF_EXISTS' && mocks.store.has(k)) throw new Error('Key already exists');
       mocks.store.set(k, v);
     },
     delete: async (k: string) => void mocks.store.delete(k),
@@ -77,6 +78,18 @@ describe('posting an approved plan', () => {
     mocks.store.set('posting:AUTH-12', { startedAt: Date.now() });
     await expect(postApproval(plan, planDigest(plan), ctx)).rejects.toThrow('still in progress');
     expect(mocks.request).not.toHaveBeenCalled();
+  });
+
+  it('lets only one of two simultaneous posts through, and replaces an abandoned lock', async () => {
+    const plan = planApproval({ approved: true, intro: 'Approved' }, result);
+    mocks.request.mockResolvedValue(response(201, { id: '10005' }));
+    const outcomes = await Promise.allSettled([postApproval(plan, planDigest(plan), ctx), postApproval(plan, 'other', ctx)]);
+    expect(outcomes.filter((o) => o.status === 'fulfilled')).toHaveLength(1);
+    expect(mocks.request).toHaveBeenCalledTimes(1);
+
+    mocks.store.clear();
+    mocks.store.set('posting:AUTH-12', { startedAt: Date.now() - 10 * 60 * 1000 });
+    await expect(postApproval(plan, planDigest(plan), ctx)).resolves.toMatchObject({ commentId: '10005' });
   });
 
   it('stores ids, counts and the digest under one key per issue', async () => {
