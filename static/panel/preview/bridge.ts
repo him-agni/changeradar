@@ -17,7 +17,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function invoke(key: string): Promise<unknown> {
   await wait(Number(params.get('delay') ?? 300));
-  const demo = { ...analyze(demoBundle(), 'demo'), cached: false };
+  const demo = analyze(demoBundle(), 'demo');
   if (key === 'loadDemo') return demo;
   if (key === 'analyzeIssue') {
     const live = params.get('live') ?? 'demo';

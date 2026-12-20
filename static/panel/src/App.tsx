@@ -19,7 +19,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 // Must match the rovo:agent module in manifest.yml.
 const AGENT = { type: 'forge' as const, agentKey: 'changeradar-agent', agentName: 'ChangeRadar' };
 
-type Result = ImpactResult & { cached: boolean };
+type Result = ImpactResult;
 type State =
   | { kind: 'idle' }
   | { kind: 'working'; step: number; demo: boolean }
@@ -74,7 +74,7 @@ export default function App() {
       window.setTimeout(() => setState((s) => (s.kind === 'working' ? { ...s, step: i + 1 } : s)), ms),
     );
     try {
-      let result = await callBackend<Result>(demo ? 'loadDemo' : 'analyzeIssue', { force: true });
+      let result = await callBackend<Result>(demo ? 'loadDemo' : 'analyzeIssue');
       let emptyLive = false;
       if (!demo && result.items.length === 0) {
         // Nothing on this site connects to the issue yet: show the demo story instead, and say so.
@@ -293,7 +293,8 @@ function ResultView({ result, emptyLive, issueKey, mode, setMode, selectedId, se
         </p>
         <p className="muted small">
           {result.source === 'demo' ? 'Source: demo fixture' : `Analyzed ${new Date(result.generatedAt).toLocaleString()}`}
-          {result.cached ? ' · cached' : ''} · {result.notes.join(' · ')}
+          {' · '}
+          {result.notes.join(' · ')}
         </p>
       </details>
     </section>

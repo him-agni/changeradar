@@ -2,7 +2,7 @@
  * ChangeRadar backend entry point.
  *
  * - handler: resolvers the Custom UI panel calls through invoke().
- *   analyzeIssue: impact analysis for the issue the panel is open on (cached by issue update time).
+ *   analyzeIssue: impact analysis for the issue the panel is open on.
  *   loadDemo: the same analysis over the bundled demo story, with no Jira or Confluence calls.
  *   approveAndPost: the only write. Posts the approved comment (and optional follow-up tasks) as the user.
  *   getLastPost: the audit record of the last approved post on this issue.
@@ -12,7 +12,6 @@ import Resolver from '@forge/resolver';
 import { analyze } from './core/analyze';
 import { demoBundle } from './demo/fixtureBundle';
 import { getChange, retrieve } from './retrieval/retrieve';
-import { getCached, putCached } from './cache';
 import { ApprovalError, planApproval, type ApprovalRequest } from './core/approval';
 import { getLastPost, postApproval } from './write/post';
 import { forAgent } from './core/agentView';
@@ -20,31 +19,24 @@ import type { ChangeInfo, ImpactResult } from './types';
 
 const ISSUE_KEY_PATTERN = /^[A-Z][A-Z0-9_]+-\d+$/;
 
-/** Full analysis for one issue, as the current user. Uses the cache unless force is set. */
-export async function analyzeIssueKey(issueKey: string, force = false): Promise<ImpactResult & { cached: boolean }> {
+/**
+ * Full analysis for one issue, always fresh and always as the current user. Results are never stored
+ * or shared: one user's result can include pages another user cannot open, and it names people.
+ */
+export async function analyzeIssueKey(issueKey: string): Promise<ImpactResult> {
   const { change, raw } = await getChange(issueKey);
-  return analyzeChange(change, raw, force);
+  return analyzeChange(change, raw);
 }
 
-async function analyzeChange(
-  change: ChangeInfo,
-  raw: Parameters<typeof retrieve>[1],
-  force: boolean,
-): Promise<ImpactResult & { cached: boolean }> {
+async function analyzeChange(change: ChangeInfo, raw: Parameters<typeof retrieve>[1]): Promise<ImpactResult> {
   const started = Date.now();
-  const issueKey = change.key;
-  if (!force) {
-    const cached = await getCached(issueKey, change.updated);
-    if (cached) return { ...cached, cached: true };
-  }
   const bundle = await retrieve(change, raw);
   const result = analyze(bundle, 'rules');
-  await putCached(result);
   // Ids and counts only, never issue text.
   console.log(
-    `analyze ${issueKey}: ${result.stats.candidates} candidates, ${result.stats.shown} shown, ${Date.now() - started} ms; ${bundle.notes.join('; ')}`,
+    `analyze ${change.key}: ${result.stats.candidates} candidates, ${result.stats.shown} shown, ${Date.now() - started} ms; ${bundle.notes.join('; ')}`,
   );
-  return { ...result, cached: false };
+  return result;
 }
 
 const resolver = new Resolver();
@@ -56,17 +48,13 @@ function contextIssueKey(context: Record<string, unknown>): string {
   return issueKey;
 }
 
-resolver.define('analyzeIssue', async (req) => {
-  const issueKey = contextIssueKey(req.context);
-  const force = Boolean((req.payload as { force?: boolean } | undefined)?.force);
-  return analyzeIssueKey(issueKey, force);
-});
+resolver.define('analyzeIssue', async (req) => analyzeIssueKey(contextIssueKey(req.context)));
 
-resolver.define('loadDemo', async () => ({ ...analyze(demoBundle(), 'demo'), cached: false }));
+resolver.define('loadDemo', async () => analyze(demoBundle(), 'demo'));
 
 /**
  * The only write path. Refuses without the approval flag, then checks every person and follow-up
- * against the server's own analysis (from the cache when the issue is unchanged), so the client
+ * against a fresh analysis run as the same user, so the client
  * can drop or reword but never add.
  */
 resolver.define('approveAndPost', async (req) => {
@@ -75,7 +63,7 @@ resolver.define('approveAndPost', async (req) => {
   if (request.approved !== true) return { ok: false, error: 'Nothing is posted without your approval.' };
   try {
     const { change, raw } = await getChange(issueKey);
-    const result = await analyzeChange(change, raw, false);
+    const result = await analyzeChange(change, raw);
     const plan = planApproval(request, result);
     const posted = await postApproval(plan, {
       projectKey: change.projectKey,
