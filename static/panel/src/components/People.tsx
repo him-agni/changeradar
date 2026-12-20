@@ -7,6 +7,8 @@ interface Props {
   items: ImpactItem[];
   onSelect: (nodeId: string) => void;
   onReview: () => void;
+  /** There are flagged items to post about, even if none has an owner. */
+  canReview: boolean;
 }
 
 function initials(name?: string): string {
@@ -18,8 +20,8 @@ function initials(name?: string): string {
     .join('');
 }
 
-export default function People({ notifications, items, onSelect, onReview }: Props) {
-  if (notifications.length === 0) return null;
+export default function People({ notifications, items, onSelect, onReview, canReview }: Props) {
+  if (notifications.length === 0 && !canReview) return null;
   const byId = new Map(items.map((i) => [i.nodeId, i]));
   return (
     <section className="people" aria-labelledby="people-heading">
@@ -29,6 +31,9 @@ export default function People({ notifications, items, onSelect, onReview }: Pro
           Review and notify…
         </button>
       </div>
+      {notifications.length === 0 && (
+        <p className="muted small">No owners found for the flagged items. You can still post a heads-up on the issue.</p>
+      )}
       <ul>
         {notifications.map((n) => (
           <li key={n.accountId}>

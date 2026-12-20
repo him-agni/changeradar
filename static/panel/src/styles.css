@@ -173,6 +173,11 @@ button.icon {
   background: var(--ds-background-information, #e9f2ff);
 }
 
+.notice.warning {
+  color: var(--ds-text-warning, #7f5f01);
+  background: var(--ds-background-warning, #fff7d6);
+}
+
 .notice.error {
   color: var(--ds-text-danger, #ae2e24);
   background: var(--ds-background-danger, #ffeceb);
@@ -988,4 +993,36 @@ button.expand {
   flex: 1;
   height: auto;
   min-height: 320px;
+}
+
+.flagged-toggle {
+  margin: 12px 0 4px;
+}
+
+.post-preview {
+  margin-bottom: 8px;
+}
+
+.post-preview p {
+  margin: 0 0 4px;
+}
+
+.preview-text {
+  margin: 0 0 6px;
+  padding: 8px 10px;
+  max-height: 260px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 13px/1.45 var(--ds-font-family-body, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+  color: var(--ds-text, #172b4d);
+  background: var(--ds-surface, #ffffff);
+  border: 1px solid var(--ds-border, #091e4224);
+  border-radius: 3px;
+}
+
+.preview-task summary {
+  cursor: pointer;
+  font-size: 13px;
+  margin: 2px 0 4px;
 }

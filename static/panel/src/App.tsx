@@ -1,6 +1,6 @@
 /**
  * ChangeRadar issue panel. States: idle, working (three steps), result, error.
- * A live analysis that finds nothing connected falls back to the demo story, clearly labelled.
+ * A live analysis that finds nothing stays on screen, with any failed searches, and offers the demo story.
  * The result shows the radar graph or the ranked list, an evidence drawer, and who needs to know.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -16,6 +16,7 @@ import Working from './components/Working';
 import { openLink } from './links';
 import ErrorBoundary from './components/ErrorBoundary';
 import SummaryStrip from './components/SummaryStrip';
+import { coverageNotes } from '../../../src/core/summary';
 
 // Must match the rovo:agent module in manifest.yml.
 const AGENT = { type: 'forge' as const, agentKey: 'changeradar-agent', agentName: 'ChangeRadar' };
@@ -24,7 +25,7 @@ type Result = ImpactResult;
 type State =
   | { kind: 'idle' }
   | { kind: 'working'; step: number; demo: boolean }
-  | { kind: 'result'; result: Result; emptyLive: boolean }
+  | { kind: 'result'; result: Result; notice?: string }
   | { kind: 'error'; message: string };
 type ViewMode = 'graph' | 'list';
 
@@ -84,14 +85,8 @@ export default function App() {
       window.setTimeout(() => setState((s) => (s.kind === 'working' ? { ...s, step: i + 1 } : s)), ms),
     );
     try {
-      let result = await callBackend<Result>(demo ? 'loadDemo' : 'analyzeIssue');
-      let emptyLive = false;
-      if (!demo && result.items.length === 0) {
-        // Nothing on this site connects to the issue yet: show the demo story instead, and say so.
-        result = await callBackend<Result>('loadDemo');
-        emptyLive = true;
-      }
-      setState({ kind: 'result', result, emptyLive });
+      const result = await callBackend<Result>(demo ? 'loadDemo' : 'analyzeIssue');
+      setState({ kind: 'result', result });
     } catch {
       setState({
         kind: 'error',
@@ -148,13 +143,18 @@ export default function App() {
         <ErrorBoundary key={state.result.generatedAt + state.result.source} onRetry={() => run(state.result.source === 'demo')}>
           <ResultView
             result={state.result}
-            emptyLive={state.emptyLive}
+            onDemo={() => run(true)}
             issueKey={issueKey}
             siteUrl={siteUrl}
             mode={mode}
             setMode={setMode}
             selectedId={selectedId}
             select={select}
+            notice={state.notice}
+            onFresh={(fresh, notice) => {
+              setSelectedId(undefined);
+              setState({ kind: 'result', result: fresh, notice });
+            }}
           />
         </ErrorBoundary>
       )}
@@ -179,16 +179,21 @@ function Idle({ issueKey, rovoEnabled }: { issueKey?: string; rovoEnabled?: bool
 
 interface ResultProps {
   result: Result;
-  emptyLive: boolean;
+  /** Shows the demo story, offered when the live result is empty. */
+  onDemo: () => void;
   issueKey?: string;
   siteUrl?: string;
   mode: ViewMode;
   setMode: (m: ViewMode) => void;
   selectedId?: string;
   select: (id?: string) => void;
+  /** Shown above the result, e.g. why it was refreshed. */
+  notice?: string;
+  /** Replaces the result, e.g. with the fresh one returned when a post was refused as stale. */
+  onFresh: (fresh: Result, notice: string) => void;
 }
 
-function ResultView({ result, emptyLive, issueKey, siteUrl, mode, setMode, selectedId, select }: ResultProps) {
+function ResultView({ result, onDemo, issueKey, siteUrl, mode, setMode, selectedId, select, notice, onFresh }: ResultProps) {
   const edgeById = useMemo(() => new Map(result.edges.map((e) => [e.id, e])), [result]);
   const [reviewing, setReviewing] = useState(false);
   const [lastPost, setLastPost] = useState<LastPost | null>(null);
@@ -209,13 +214,18 @@ function ResultView({ result, emptyLive, issueKey, siteUrl, mode, setMode, selec
       .catch(() => setExpandFailed(true));
   }, [result, selectedId]);
   const { before, after, addedTerms } = result.change;
+  const coverage = coverageNotes(result.coverage);
 
   return (
     <section className="result">
-      {emptyLive && (
-        <div className="notice info">
-          Nothing on this site is connected to {issueKey} yet, so you are seeing the demo story. Link issues or mention {issueKey} in
-          Confluence, then analyze again.
+      {notice && (
+        <div className="notice info" role="status">
+          {notice}
+        </div>
+      )}
+      {coverage.incomplete && (
+        <div className="notice warning" role="status">
+          <strong>Incomplete.</strong> {coverage.incomplete}
         </div>
       )}
       {result.source === 'demo' && <span className="badge demo">Demo data</span>}
@@ -244,7 +254,17 @@ function ResultView({ result, emptyLive, issueKey, siteUrl, mode, setMode, selec
       </div>
 
       {result.items.length === 0 ? (
-        <div className="notice info">No connected work found for {result.issueKey}.</div>
+        <div className="notice info">
+          <p>
+            {coverage.incomplete
+              ? 'Nothing found in the searches that worked'
+              : `Nothing on this site connects to ${issueKey ?? result.issueKey} yet`}
+            . Link related issues or mention {result.issueKey} in Confluence, then analyze again.
+          </p>
+          <div className="toolbar">
+            <button onClick={onDemo}>See the demo story</button>
+          </div>
+        </div>
       ) : (
         <>
           <SummaryStrip result={result} siteUrl={siteUrl} />
@@ -276,11 +296,22 @@ function ResultView({ result, emptyLive, issueKey, siteUrl, mode, setMode, selec
       )}
 
       {reviewing ? (
-        <Approval result={result} onClose={() => setReviewing(false)} onPosted={refreshLastPost} />
+        <Approval
+          result={result}
+          onClose={() => setReviewing(false)}
+          onPosted={refreshLastPost}
+          onStale={(fresh) =>
+            onFresh(
+              fresh,
+              'Something changed since you reviewed the post, so nothing was posted. This is the fresh result: review it again.',
+            )
+          }
+        />
       ) : (
         <People
           notifications={result.notifications}
           items={result.items}
+          canReview={result.items.some((i) => i.verdict !== 'unaffected')}
           onSelect={(id) => select(id)}
           onReview={() => setReviewing(true)}
         />
@@ -308,6 +339,10 @@ function ResultView({ result, emptyLive, issueKey, siteUrl, mode, setMode, selec
           {' · '}
           {result.notes.join(' · ')}
         </p>
+        {coverage.unavailable && <p className="muted small">{coverage.unavailable}</p>}
+        {(result.coverage?.capped.length ?? 0) > 0 && (
+          <p className="muted small">Hit a result limit, so older matches were not checked: {result.coverage.capped.join('; ')}.</p>
+        )}
       </details>
     </section>
   );
