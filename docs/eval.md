@@ -5,7 +5,9 @@ Two questions:
 1. **On real Jira data, does ChangeRadar put the issues that turned out to be related in front of you?** Measured on 160 issues from two public Jira sites, with their links held out.
 2. **On the planted demo story, are its verdicts right, stable and free of invented items?** Measured by running the answer key 5 times.
 
-Short version: the demo story is solved exactly, every time. On real data, ChangeRadar finds about 1 in 5 held-out links (Apache) and 1 in 12 (Red Hat), which is no better than Jira's own text search. The cause is clear and fixable: ChangeRadar's searches retrieve twice as many of the links as it shows, but on large multi-project sites the results it shows are mostly from other projects. Details, causes and fixes are below.
+The first eval found real weaknesses, so the rules and searches were changed and measured again. Below: the method, the first result (rules-7), what we changed and why (rules-8), and the result after the change.
+
+**Short version.** On real data, rules-7 found 20% (Apache) and 8% (Red Hat) of the held-out links among the 25 items it shows, which was no better than Jira's own text search. The eval pointed to three causes. After fixing them, rules-8 finds **35%** and **38%**, ahead of both baselines on both sites. The gain held on projects that were not used for tuning. The demo story still scores 9 of 9, identically in all 5 runs.
 
 ## 1. Held-out links on real Jira data
 
@@ -27,6 +29,7 @@ For each issue, its links are removed from what ChangeRadar sees, and ChangeRada
 - **Recall@25**: share of an issue's links among the 25 items the panel shows, averaged over issues, with a 95% bootstrap interval. **Hit@25**: share of issues with at least one link shown. **MRR**: 1 / rank of the first link shown.
 - Precision is not reported. An unlinked item can still be affected, so a shown item without a link is not necessarily wrong.
 - **At the time.** The issues are from 2024 and the eval ran in December 2026. ChangeRadar is meant to be opened when a change is made, so the main rows limit every search to issues created up to 30 days after the change. Rows marked "today" search the site as it is now.
+- **Tuning and test split.** The rules-8 changes were made while looking only at KAFKA and WFLY. SPARK and WFCORE were held out and run once, after the changes were final.
 - Confluence is not part of this eval (it reports as unavailable). Neither is the Rovo agent, which cannot be run programmatically; the agent was checked by hand in [agent-eval.md](agent-eval.md).
 
 Baselines:
@@ -37,43 +40,66 @@ Baselines:
 
 ### Results
 
-| Method | Apache recall@25 (95% CI) | Apache hit@25 | Red Hat recall@25 (95% CI) | Red Hat hit@25 |
-| --- | --- | --- | --- | --- |
-| Jira links only (links held out) | 0% | 0% | 0% | 0% |
-| Jira text search on the summary, same project | 23% (15–32) | 29% | 17% (10–24) | 25% |
-| Newest issues in the same component | 11% (5–18) | 13% | 25% (17–33) | 35% |
-| **ChangeRadar** | **20% (12–29)** | **24%** | **8% (3–13)** | **13%** |
-| ChangeRadar, run today | 15% (8–23) | 19% | 7% (3–12) | 10% |
-| ChangeRadar today, everything its searches returned (no cut-off) | 30% (21–40) | 36% | 11% (5–17) | 15% |
+At the time of the change:
 
-Full tables, including MRR, per-link-type recall and the what-if variants: [eval/results/tables.md](../eval/results/tables.md).
+| Method | Apache recall@25 (95% CI) | Apache hit@25 | Apache MRR | Red Hat recall@25 (95% CI) | Red Hat hit@25 | Red Hat MRR |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jira links only (links held out) | 0% | 0% | 0 | 0% | 0% | 0 |
+| Jira text search on the summary, same project | 23% (15–32) | 29% | 0.18 | 17% (10–24) | 25% | 0.03 |
+| Newest issues in the same component | 11% (5–18) | 13% | 0.01 | 25% (17–33) | 35% | 0.13 |
+| ChangeRadar rules-7 (before) | 20% (12–29) | 24% | 0.05 | 8% (3–13) | 13% | 0.02 |
+| **ChangeRadar rules-8 (after)** | **35% (25–45)** | **44%** | **0.24** | **38% (29–46)** | **53%** | **0.30** |
 
-### Findings
+Per project. KAFKA and WFLY were used for tuning; SPARK and WFCORE were held out:
 
-1. **ChangeRadar is not yet better than the simple baselines at finding linked issues.** On Apache, it is level with Jira's text search: 20% against 23%, with overlapping intervals. On Red Hat it is behind both baselines: WildFly's components predict links well (25%), and ChangeRadar's ranking does not weigh them enough.
-2. **Ranking and the 25-item cut-off lose half of what retrieval finds.** On Apache, ChangeRadar's searches return 30% of the links, but only 15% make it into the 25 items shown. 18 of the 99 missed links were retrieved and then ranked out.
-3. **Most shown items come from other projects.** ChangeRadar's two text searches run across the whole site, newest first, 20 results each. On Apache (hundreds of projects), 59% of shown items are from another project; on Red Hat it is 86%. Every one of the 160 issues hit the 20-result limit on a text search. ChangeRadar was designed for a team's own site, where cross-project items are meaningful. On a large shared site, they are noise.
-4. **Jira Cloud cannot rank search results by relevance.** On redhat.atlassian.net, a text search returns the newest matches first, with or without `ORDER BY relevance`. That is why the text-search baseline scores 0% there when run today. ChangeRadar runs on Cloud, so it must narrow its queries and rank a larger pool itself; it cannot rely on Jira to rank.
-5. **Mentions are the strongest signal.** Of the 16 linked issues ChangeRadar showed on Apache when run today, 14 had an issue-key mention and 15 a text match. Where people write the key, ChangeRadar finds the link.
-6. **Verdicts are cautious.** Of the linked issues it found, ChangeRadar called most "maybe affected" (19 of 22 on Apache, 11 of 12 on Red Hat). This is acceptable because a Jira link is not the same as impact (see Limits).
-7. **Some link types are out of reach for text.** Red Hat's most common link type is Cloners (67 of 148): backport clones, often in another project and created later. Incorporates links (24) carry little shared text. Neither text search nor ChangeRadar finds many of them.
+| Project | Used for | rules-7 | rules-8 | Jira text search | Same component |
+| --- | --- | --- | --- | --- | --- |
+| Apache KAFKA | tuning | 23% | **36%** | 19% | 14% |
+| Apache SPARK | held out | 17% | **33%** | 27% | 9% |
+| Red Hat WFLY | tuning | 8% | **44%** | 6% | 20% |
+| Red Hat WFCORE | held out | 8% | **31%** | 28% | 30% |
+
+Run today (no time limit), ChangeRadar went from 15% to 43% on Apache and from 7% to 21% on Red Hat. Red Hat is lower today because Jira Cloud returns the newest matches first, and two years of newer issues now crowd the results.
+
+Full tables, including per-link-type recall, are in [eval/results/tables.md](../eval/results/tables.md). The rules-7 tables are in [eval/results/rules-7/tables.md](../eval/results/rules-7/tables.md).
+
+### What the first eval found (rules-7)
+
+1. **Not better than the baselines.** 20% against 23% for Jira's text search on Apache; 8% against 17% and 25% on Red Hat.
+2. **The text searches found almost nothing.** ChangeRadar searched the whole site for the change's terms, sorted by last update. On the tuning projects these two searches, 20 results each, returned none of the linked issues. Sorting by last update brings up whatever was edited most recently across hundreds of projects: 59% (Apache) and 86% (Red Hat) of shown items came from other projects.
+3. **Bug reports looked like conflicts.** A "conflict" was any sentence with "cannot", "will not" or "only" that shared a term with the change. Bug reports are full of these, so on real data 151 of the 167 "affected" items in KAFKA's top 5 lists were conflict false positives. Because the list sorts by verdict, they pushed everything else down.
+4. **Long descriptions matched everything.** Real changes have 20 to 70 distinctive terms (stack traces, class names), so almost every candidate shared some.
+5. **Mentions were the best signal but were ranked low.** Of the linked issues ChangeRadar did retrieve, most were found because someone wrote the issue key. A done issue that mentioned the key scored below text-only noise and was cut.
+6. **Jira Cloud cannot rank by relevance.** On redhat.atlassian.net, a text search returns the newest matches first, with or without `ORDER BY relevance`. On Cloud, ChangeRadar has to narrow its queries and rank results itself.
+
+### What we changed (rules-8)
+
+| Change | Evidence from the eval |
+| --- | --- |
+| Text searches run in the change's own project first (15 results), then in other projects (10 results), in Jira's own order instead of by last update. | A probe on the tuning projects: the same query found 0 of 60 KAFKA links sorted by last update, and 7 without that sort. |
+| A new "similar summary" search: both of the first two title terms in the summary, in the change's project. | Best single query on WFLY (17 of 75 links). |
+| Component search includes done issues, newest first. Done work is still at most "maybe" and ranks lower. | Same-component was the strongest baseline on Red Hat. |
+| A conflict needs something the change introduces: a "will not" sentence must name a new term, and "only" sentences count only when the change adds an alternative. | Removed the conflict false positives; the demo's 2 conflicts are unchanged. |
+| Only a change's first 12 distinctive terms (title first) count, plus every term it introduces. | Stops long bug reports from matching every issue. The demo change has 7 terms, so it is unaffected. |
+| Within a verdict, items that mention the issue key, share title terms, or sit in the change's project rank higher. Verdicts are unchanged. | Raised MRR on the tuning projects from 0.20 to 0.27 (KAFKA) and from 0.16 to 0.25 (WFLY). |
+
+Each change was measured on the tuning projects before the next one; [eval/tune.eval.ts](../eval/tune.eval.ts) is the loop. The answer key and the integration tests passed after every step, and the live check on the demo site (9 of 9) after the last.
+
+### Findings now (rules-8)
+
+- **Ahead of both baselines on both sites, at the time of the change.** On Apache, ChangeRadar finds 35% against 23% for Jira's text search. On Red Hat, 38% against 25% for the same component. The intervals still overlap a little, so with 80 issues per site this is a clear but not a large-sample result.
+- **About half of the changes get at least one related issue in front of the user** (44% on Apache, 53% on Red Hat), and the first one is near the top (MRR 0.24 and 0.30).
+- **Fewer items from other projects:** run today, 15% on Apache and 29% on Red Hat, down from 59% and 86%.
+- **Still missed:** links whose issues share little text (Red Hat "Incorporates" links, 8%), and long-range links. On Apache (run today), 12 of the 66 missed links were retrieved but ranked below 25.
+- **Verdicts stay cautious.** Most linked issues found are "maybe affected". A Jira link is not the same as impact, so that is the intended reading.
 
 ### Limits of this eval
 
-- **A link is a proxy for impact, not the same thing.** Links include clones, backports and duplicates, which a requirement change does not necessarily affect. ChangeRadar answers a narrower question ("what will this change break?"), so this eval scores only its "find related issues" step.
+- **A link is a proxy for impact, not the same thing.** Links include clones, backports and duplicates, which a requirement change does not necessarily affect. This eval scores only the "find related issues" step.
 - **Several ChangeRadar signals are not exercised.** Confluence pages and decisions are unavailable here. Few of these issues have a description edit, so the "introduced terms" that drive conflict detection are mostly missing.
 - **"At the time" is approximate.** Issue text and status are as they are today, not as they were in 2024.
-- **Small sample.** 80 issues per site; the intervals are wide.
+- **Small sample.** 80 issues per site, 2 projects each; the intervals are wide. The rules were tuned on half of the projects, and the other half is the fairer number.
 - **Not comparable to link-type classifiers.** Published BERT baselines for link-type prediction on the Public Jira Dataset (for example macro F1 0.64 over 9 link types) classify the type of a known pair of issues. This eval asks which issues to show out of the whole site.
-
-### What we will change
-
-| Change | Why (from the numbers) |
-| --- | --- |
-| Rank a larger pool and weigh same-project and same-component items higher. Keep items from other projects only when there is explicit evidence (a link, mention or conflict). | Retrieval finds 2× what is shown; 59–86% of shown items are from other projects; the same component alone scores 25% on Red Hat. |
-| Add a "similar summary" search that requires several title terms together, in the change's project. | Jira's summary search is the strongest single baseline on Apache. On Cloud, narrower queries are the only way to get relevant results. |
-| Prefer issues created near the change, not the newest on the site. | Running at the time beats running today (20% against 15% on Apache). |
-| Re-run this eval on SPARK and WFCORE after tuning on KAFKA and WFLY. | Keeps the gain honest (no tuning on the test projects). |
 
 ### Datasets considered
 
@@ -90,7 +116,7 @@ Full tables, including MRR, per-link-type recall and the what-if variants: [eval
 
 The demo story ([fixtures/answer-key.json](../fixtures/answer-key.json)): AUTH-12 changes from "Add email login" to "Add email or SSO login".
 
-| Measure | Result |
+| Measure | Result (rules-8) |
 | --- | --- |
 | Verdicts matching the answer key | 9/9 in all 5 runs |
 | Connected items shown | 8/8 in all 5 runs |
@@ -99,15 +125,16 @@ The demo story ([fixtures/answer-key.json](../fixtures/answer-key.json)): AUTH-1
 | Conflicts found | 2 (the decision page, and the QA plan's "only way to sign in") |
 | Identical output across runs | yes |
 | Model calls; cost | 0; $0 |
-| Analysis time per run | about 1 to 25 ms |
+| Analysis time per run | about 1 to 6 ms |
 
-The same 9 verdicts held on the live demo site (tests/live.check.ts). The answer key was written with the demo story, and the rules were tuned while building it. It shows that the analysis is exact, stable and grounded, not that it generalises; section 1 measures that.
+The same 9 verdicts hold on the live demo site (tests/live.check.ts), before and after the rules-8 change. The answer key was written with the demo story, and the rules were first tuned while building it. It shows that the analysis is exact, stable and grounded; section 1 measures how it generalises.
 
 ## Reproduce
 
 ```bash
-npm run eval          # both evals; the first run fetches about 4,000 responses politely, then caches them
-node eval/report.mjs  # rebuilds eval/results/tables.md from the result files
+npm run eval                                   # both evals; the first run fetches about 3,500 responses politely, then caches them
+node eval/report.mjs                           # rebuilds eval/results/tables.md from the result files
+EVAL_SPLIT=tune npx vitest run --config vitest.eval.config.mts eval/tune.eval.ts   # the tuning loop (EVAL_SPLIT=test for the held-out projects)
 ```
 
 The eval reads anonymously, sends a generic User-Agent, keeps at most 2 requests in flight with 300 ms between starts, and caches every response in `eval/.cache` (not committed). The result files contain issue keys, counts and link types only, never issue text. The live sites change over time, so a later rerun can differ slightly.

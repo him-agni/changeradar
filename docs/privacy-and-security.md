@@ -36,7 +36,7 @@ ChangeRadar stores one small record per issue, for the last approved post on it,
 | Keys of follow-up tasks created | `AUTH-18` |
 | Number of items listed | `4` |
 | Fingerprint of what was posted | `0f3a9c41d2e7b8` (a hash, used to refuse an accidental repeat) |
-| Rules version | `rules-7` |
+| Rules version | `rules-8` |
 
 The record holds no account ids, names or text. Issue keys and comment ids are still metadata: they say that a post happened on an issue. The Jira comment is the full record of who posted and who was mentioned, and it follows Jira's permissions and history.
 
