@@ -11,6 +11,8 @@ import { describe, expect, it, vi } from 'vitest';
 const site = process.env.SEED_SITE ?? '';
 const email = process.env.SEED_EMAIL ?? process.env.FORGE_EMAIL ?? '';
 const token = process.env.SEED_API_TOKEN ?? process.env.FORGE_API_TOKEN ?? '';
+// The API token goes only to an Atlassian Cloud site.
+if (site && !/^[a-z0-9][a-z0-9-]*\.atlassian\.net$/.test(site)) throw new Error('SEED_SITE must look like your-site.atlassian.net');
 const base = `https://${site}`;
 const auth = `Basic ${Buffer.from(`${email}:${token}`).toString('base64')}`;
 

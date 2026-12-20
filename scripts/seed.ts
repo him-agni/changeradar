@@ -49,6 +49,8 @@ interface SeedState {
   changed: string[];
   spaceId?: string;
   pages: Record<string, string>;
+  /** The site this state belongs to: ids from one site are meaningless on another. */
+  site?: string;
 }
 
 // ---------- setup ----------
@@ -67,7 +69,18 @@ if (!site || !email || !token) {
   console.error('Set SEED_SITE, and SEED_EMAIL + SEED_API_TOKEN (or FORGE_EMAIL + FORGE_API_TOKEN).');
   process.exit(1);
 }
-const base = `https://${site.replace(/^https?:\/\//, '').replace(/\/$/, '')}`;
+const host = site.replace(/^https?:\/\//, '').replace(/\/$/, '');
+// The API token goes only to an Atlassian Cloud site.
+if (!/^[a-z0-9][a-z0-9-]*\.atlassian\.net$/.test(host)) {
+  console.error(`SEED_SITE must be an Atlassian Cloud host such as your-site.atlassian.net, not "${host}".`);
+  process.exit(1);
+}
+if (state.site && state.site !== host) {
+  console.error(`fixtures/.seed-state.json belongs to ${state.site}. Move it aside to seed ${host}.`);
+  process.exit(1);
+}
+state.site = host;
+const base = `https://${host}`;
 const auth = `Basic ${Buffer.from(`${email}:${token}`).toString('base64')}`;
 
 function saveState() {
@@ -243,10 +256,7 @@ async function createLinks() {
 
 async function ensureSpace() {
   if (state.spaceId) return;
-  const { results } = await call<{ results: { id: string }[] }>(
-    'GET',
-    `/wiki/api/v2/spaces?keys=${seed.space.key}`,
-  );
+  const { results } = await call<{ results: { id: string }[] }>('GET', `/wiki/api/v2/spaces?keys=${seed.space.key}`);
   if (results.length === 0) {
     await call('POST', '/wiki/rest/api/space', {
       key: seed.space.key,
@@ -291,9 +301,7 @@ async function verify() {
   }>('GET', `/rest/api/3/issue/${changedKey}?fields=summary,issuelinks`);
   console.log(`\n${changedKey}: ${data.fields.summary}`);
   for (const l of data.fields.issuelinks) {
-    const line = l.outwardIssue
-      ? `${l.type.outward} ${l.outwardIssue.key}`
-      : `${l.type.inward} ${l.inwardIssue?.key}`;
+    const line = l.outwardIssue ? `${l.type.outward} ${l.outwardIssue.key}` : `${l.type.inward} ${l.inwardIssue?.key}`;
     console.log(`  ${line}`);
   }
 }
