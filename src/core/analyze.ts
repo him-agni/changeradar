@@ -10,6 +10,7 @@
 import type { Candidate, Edge, ImpactItem, ImpactResult, Notification, RawEdge, Relation, RetrievalBundle, Verdict } from '../types';
 import { changeTerms, terms, type ChangeTerms } from './terms';
 import { sentences, snippet } from './text';
+import { linkedCount } from './summary';
 
 export const MAX_ITEMS = 25;
 export const ALGORITHM_VERSION = 'rules-6';
@@ -262,10 +263,7 @@ export function analyze(bundle: RetrievalBundle, source: 'rules' | 'demo' = 'rul
   });
 
   const count = (v: Verdict) => items.filter((i) => i.verdict === v).length;
-  // Count by relation, not origin, so demo-mode links count the same as live Jira links.
-  const linked = items.filter((i) =>
-    edges.some((e) => i.edgeIds.includes(e.id) && EXPLICIT.has(e.relation) && e.relation !== 'mentions'),
-  ).length;
+  const linked = linkedCount(items, edges);
   const found = count('affected') + count('maybe');
   const summary =
     `"${change.after.title}": ${count('affected')} affected and ${count('maybe')} maybe affected ` +
