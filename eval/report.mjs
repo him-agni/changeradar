@@ -25,8 +25,6 @@ const NAMES = {
   changeRadar: 'ChangeRadar, as shipped, run today',
   changeRadarPrescoreOrder: 'ChangeRadar today, ranked by pre-score only',
   changeRadarCandidates: 'ChangeRadar today, retrieval before ranking (no cut-off)',
-  whatIfRelevance: 'What if (today): text searches in relevance order',
-  whatIfProject: 'What if (today): relevance order, change’s project only',
 };
 
 lines.push('## Held-out links: summary', '');
@@ -58,8 +56,6 @@ table(
     'textSearch',
     'changeRadar',
     'changeRadarCandidates',
-    'whatIfRelevance',
-    'whatIfProject',
   ].map((m) => [
     NAMES[m],
     ...sites.map(([, d]) => {
@@ -69,6 +65,34 @@ table(
     }),
   ]),
 );
+
+// Before and after the eval-driven changes, per project: KAFKA and WFLY were used for tuning,
+// SPARK and WFCORE were held out and checked once.
+const before = [
+  ['Apache', load('rules-7/apache-jira.json')],
+  ['Red Hat', load('rules-7/redhat-jira.json')],
+];
+const perProject = (d, m) => {
+  const out = {};
+  for (const p of d.design.projects) {
+    const rs = d.rows.filter((r) => r.project === p);
+    out[p] = rs.reduce((a, r) => a + r[m].found.length / r.links, 0) / rs.length;
+  }
+  return out;
+};
+if (sites.length === 2 && before.every(([, d]) => d)) {
+  lines.push('## Before and after (recall@25 at the time, per project)', '');
+  const split = { KAFKA: 'tuning', WFLY: 'tuning', SPARK: 'held out', WFCORE: 'held out' };
+  const rowsBA = [];
+  for (const [i, [name, d]] of sites.entries()) {
+    const was = perProject(before[i][1], 'changeRadarAtTime');
+    const now = perProject(d, 'changeRadarAtTime');
+    const text = perProject(d, 'textSearchAtTime');
+    const comp = perProject(d, 'sameComponent');
+    for (const p of d.design.projects) rowsBA.push([`${name} ${p}`, split[p] ?? '', pct(was[p]), `**${pct(now[p])}**`, pct(text[p]), pct(comp[p])]);
+  }
+  table(['Project', 'Used for', `ChangeRadar ${before[0][1].algorithm}`, `ChangeRadar ${sites[0][1].algorithm}`, 'Jira text search', 'Same component'], rowsBA);
+}
 
 for (const [name, d] of sites) {
   const { rows } = d;

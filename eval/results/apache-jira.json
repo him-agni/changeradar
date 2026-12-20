@@ -1,0 +1,7282 @@
+{
+ "dataset": "Apache Jira (issues.apache.org/jira, Jira Data Center)",
+ "runOn": "2026-12-20",
+ "algorithm": "rules-8",
+ "design": {
+  "projects": [
+   "KAFKA",
+   "SPARK"
+  ],
+  "window": [
+   "2024-01-01",
+   "2024-07-01"
+  ],
+  "perProject": 40,
+  "k": 25,
+  "pools": {
+   "KAFKA": 237,
+   "SPARK": 164
+  }
+ },
+ "requests": {
+  "requests": 506,
+  "cached": 1215
+ },
+ "summary": {
+  "jiraLinksOnly": {
+   "issues": 80,
+   "macroRecall": 0,
+   "microRecall": 0,
+   "hitRate": 0,
+   "mrr": 0,
+   "macroRecallCI": [
+    0,
+    0
+   ],
+   "hitRateCI": [
+    0,
+    0
+   ]
+  },
+  "textSearch": {
+   "issues": 80,
+   "macroRecall": 0.3353472222222222,
+   "microRecall": 0.34782608695652173,
+   "hitRate": 0.3875,
+   "mrr": 0.2448994171033644,
+   "macroRecallCI": [
+    0.2420138888888889,
+    0.4373611111111112
+   ],
+   "hitRateCI": [
+    0.2875,
+    0.5
+   ]
+  },
+  "sameComponent": {
+   "issues": 80,
+   "macroRecall": 0.1125,
+   "microRecall": 0.08695652173913043,
+   "hitRate": 0.125,
+   "mrr": 0.013694444444444445,
+   "macroRecallCI": [
+    0.05,
+    0.18125
+   ],
+   "hitRateCI": [
+    0.0625,
+    0.2
+   ]
+  },
+  "changeRadar": {
+   "issues": 80,
+   "macroRecall": 0.4335416666666667,
+   "microRecall": 0.4260869565217391,
+   "hitRate": 0.5,
+   "mrr": 0.19255618940593364,
+   "macroRecallCI": [
+    0.33333333333333337,
+    0.5375
+   ],
+   "hitRateCI": [
+    0.3875,
+    0.6125
+   ]
+  },
+  "changeRadarPrescoreOrder": {
+   "issues": 80,
+   "macroRecall": 0.4335416666666667,
+   "microRecall": 0.4260869565217391,
+   "hitRate": 0.5,
+   "mrr": 0.13356439629687628,
+   "macroRecallCI": [
+    0.33333333333333337,
+    0.5375
+   ],
+   "hitRateCI": [
+    0.3875,
+    0.6125
+   ]
+  },
+  "changeRadarCandidates": {
+   "issues": 80,
+   "macroRecall": 0.5314583333333334,
+   "microRecall": 0.5304347826086957,
+   "hitRate": 0.5875,
+   "mrr": 0.2841902441731133,
+   "macroRecallCI": [
+    0.4291666666666666,
+    0.6366666666666666
+   ],
+   "hitRateCI": [
+    0.4875,
+    0.7
+   ]
+  },
+  "textSearchAtTime": {
+   "issues": 80,
+   "macroRecall": 0.2301388888888889,
+   "microRecall": 0.24347826086956523,
+   "hitRate": 0.2875,
+   "mrr": 0.17516401397515527,
+   "macroRecallCI": [
+    0.15347222222222223,
+    0.3180555555555556
+   ],
+   "hitRateCI": [
+    0.2,
+    0.3875
+   ]
+  },
+  "changeRadarAtTime": {
+   "issues": 80,
+   "macroRecall": 0.3451388888888889,
+   "microRecall": 0.3652173913043478,
+   "hitRate": 0.4375,
+   "mrr": 0.2356983294483294,
+   "macroRecallCI": [
+    0.24652777777777776,
+    0.44791666666666663
+   ],
+   "hitRateCI": [
+    0.3375,
+    0.55
+   ]
+  }
+ },
+ "rows": [
+  {
+   "key": "KAFKA-16073",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 79,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "KAFKA-15420"
+    ],
+    "rr": 0.083
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-15420"
+    ],
+    "rr": 0.03
+   },
+   "textSearchAtTime": {
+    "found": [
+     "KAFKA-15420"
+    ],
+    "rr": 0.2
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "KAFKA-15420",
+     "linkType": "Child-Issue",
+     "retrieved": true
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-15420",
+     "type": "Child-Issue",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 2,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 2,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 43)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16093",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 66,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "KAFKA-16108"
+    ],
+    "rr": 0.2
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-16108"
+    ],
+    "rr": 0.2
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-16108"
+    ],
+    "rr": 0.04
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-16108"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "KAFKA-16108"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-16108",
+     "linkType": "Issue split",
+     "verdict": "maybe",
+     "via": [
+      "mentions"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16108",
+     "type": "Issue split",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 10,
+   "atTimeFoundLinks": [
+    {
+     "key": "KAFKA-16108",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 12,
+   "atTimeShown": 23,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 30)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16111",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 70,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "KAFKA-16287"
+    ],
+    "rr": 1
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-16287"
+    ],
+    "rr": 0.333
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-16287"
+    ],
+    "rr": 0.071
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-16287"
+    ],
+    "rr": 0.048
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-16287",
+     "linkType": "Blocker",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16287",
+     "type": "Blocker",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 4,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 6,
+   "atTimeShown": 20,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 26)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16127",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 21,
+   "candidates": 50,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "KAFKA-15447",
+     "linkType": "Child-Issue",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-15447",
+     "type": "Child-Issue",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 2,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 2,
+   "atTimeShown": 20,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16135",
+   "project": "KAFKA",
+   "links": 2,
+   "shown": 25,
+   "candidates": 79,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "KAFKA-16151"
+    ],
+    "rr": 0.045
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-16151"
+    ],
+    "rr": 0.043
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-16151"
+    ],
+    "rr": 0.04
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-16151"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [
+     "KAFKA-16151"
+    ],
+    "rr": 0.063
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "KAFKA-16151"
+    ],
+    "rr": 0.091
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-16151",
+     "linkType": "Duplicate",
+     "verdict": "maybe",
+     "via": [
+      "mentions"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "KAFKA-16107",
+     "linkType": "Reference",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16151",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "KAFKA-16107",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 0,
+   "atTimeFoundLinks": [
+    {
+     "key": "KAFKA-16151",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 0,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 61)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16160",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 66,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "KAFKA-15250"
+    ],
+    "rr": 1
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-15250"
+    ],
+    "rr": 0.048
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-15250"
+    ],
+    "rr": 0.043
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-15250"
+    ],
+    "rr": 0.05
+   },
+   "textSearchAtTime": {
+    "found": [
+     "KAFKA-15250"
+    ],
+    "rr": 1
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "KAFKA-15250"
+    ],
+    "rr": 0.067
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-15250",
+     "linkType": "Reference",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "KAFKA-15250",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 3,
+   "atTimeFoundLinks": [
+    {
+     "key": "KAFKA-15250",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 6,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 32)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16188",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 53,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-14577"
+    ],
+    "rr": 0.083
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-14577"
+    ],
+    "rr": 0.04
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-14577"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "KAFKA-14577"
+    ],
+    "rr": 0.077
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-14577",
+     "linkType": "Blocker",
+     "verdict": "maybe",
+     "via": [
+      "mentions"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "KAFKA-14577",
+     "type": "Blocker",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 5,
+   "atTimeFoundLinks": [
+    {
+     "key": "KAFKA-14577",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 32)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16217",
+   "project": "KAFKA",
+   "links": 2,
+   "shown": 25,
+   "candidates": 87,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "KAFKA-21132"
+    ],
+    "rr": 0.111
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "KAFKA-14831",
+     "linkType": "Problem/Incident",
+     "retrieved": false
+    },
+    {
+     "key": "KAFKA-21132",
+     "linkType": "Reference",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-14831",
+     "type": "Problem/Incident",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "KAFKA-21132",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 0,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 1,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 60)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16230",
+   "project": "KAFKA",
+   "links": 3,
+   "shown": 25,
+   "candidates": 83,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "KAFKA-16231",
+     "KAFKA-16037"
+    ],
+    "rr": 1
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-16231"
+    ],
+    "rr": 0.042
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-16231"
+    ],
+    "rr": 0.04
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-16037",
+     "KAFKA-16231"
+    ],
+    "rr": 0.023
+   },
+   "textSearchAtTime": {
+    "found": [
+     "KAFKA-16231",
+     "KAFKA-16037"
+    ],
+    "rr": 1
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "KAFKA-16231"
+    ],
+    "rr": 0.25
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-16231",
+     "linkType": "Reference",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "KAFKA-15691",
+     "linkType": "Reference",
+     "retrieved": false
+    },
+    {
+     "key": "KAFKA-16037",
+     "linkType": "Reference",
+     "retrieved": true
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-15691",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "KAFKA-16231",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "KAFKA-16037",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 1,
+   "atTimeFoundLinks": [
+    {
+     "key": "KAFKA-16231",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 2,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 65)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16255",
+   "project": "KAFKA",
+   "links": 3,
+   "shown": 25,
+   "candidates": 69,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "KAFKA-16786",
+     "KAFKA-16256"
+    ],
+    "rr": 1
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-16786",
+     "KAFKA-16256"
+    ],
+    "rr": 0.125
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-16786",
+     "KAFKA-16256"
+    ],
+    "rr": 0.077
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-16786",
+     "KAFKA-16256"
+    ],
+    "rr": 0.024
+   },
+   "textSearchAtTime": {
+    "found": [
+     "KAFKA-16256"
+    ],
+    "rr": 0.2
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "KAFKA-16256"
+    ],
+    "rr": 0.2
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-16786",
+     "linkType": "Duplicate",
+     "verdict": "maybe",
+     "via": [
+      "text-match",
+      "conflict"
+     ]
+    },
+    {
+     "key": "KAFKA-16256",
+     "linkType": "Reference",
+     "verdict": "maybe",
+     "via": [
+      "text-match",
+      "conflict"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "KAFKA-15773",
+     "linkType": "Reference",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16786",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "KAFKA-16256",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "KAFKA-15773",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 2,
+   "atTimeFoundLinks": [
+    {
+     "key": "KAFKA-16256",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 3,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 42)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16268",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 85,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "KAFKA-15691",
+     "linkType": "Reference",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-15691",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 1,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 1,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 69)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16274",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 86,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "KAFKA-15691",
+     "linkType": "Reference",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-15691",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 1,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 1,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 73)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16288",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 65,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "KAFKA-16289"
+    ],
+    "rr": 0.167
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "KAFKA-16289",
+     "linkType": "Reference",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16289",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 8,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 10,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 35)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16312",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 69,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-16185"
+    ],
+    "rr": 0.125
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-16185"
+    ],
+    "rr": 0.04
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-16185"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "KAFKA-16185"
+    ],
+    "rr": 0.5
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-16185",
+     "linkType": "Reference",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16185",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 2,
+   "atTimeFoundLinks": [
+    {
+     "key": "KAFKA-16185",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 4,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 37)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16331",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 101,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "KAFKA-12689"
+    ],
+    "rr": 1
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-12689"
+    ],
+    "rr": 0.333
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-12689"
+    ],
+    "rr": 0.083
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-12689"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [
+     "KAFKA-12689"
+    ],
+    "rr": 1
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "KAFKA-12689"
+    ],
+    "rr": 0.5
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-12689",
+     "linkType": "Container",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "KAFKA-12689",
+     "type": "Container",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 0,
+   "atTimeFoundLinks": [
+    {
+     "key": "KAFKA-12689",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 0,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search of the epic",
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 82)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16347",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 51,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-17008"
+    ],
+    "rr": 1
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-17008"
+    ],
+    "rr": 0.167
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-17008"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-17008",
+     "linkType": "Duplicate",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "KAFKA-17008",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 8,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 8,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 32)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16372",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 65,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-16651"
+    ],
+    "rr": 0.167
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-16651"
+    ],
+    "rr": 0.091
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-16651"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-16651",
+     "linkType": "Duplicate",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16651",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 1,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 2,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 45)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16410",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 76,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "KAFKA-14593",
+     "linkType": "Problem/Incident",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-14593",
+     "type": "Problem/Incident",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 2,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 3,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 59)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16437",
+   "project": "KAFKA",
+   "links": 9,
+   "shown": 25,
+   "candidates": 53,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "KAFKA-13027"
+    ],
+    "rr": 0.1
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-17807",
+     "KAFKA-18235",
+     "KAFKA-13027"
+    ],
+    "rr": 0.167
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-17807",
+     "KAFKA-13027",
+     "KAFKA-18235"
+    ],
+    "rr": 0.1
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-17807",
+     "KAFKA-18235",
+     "KAFKA-13027"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [
+     "KAFKA-13027"
+    ],
+    "rr": 0.143
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "KAFKA-13027"
+    ],
+    "rr": 0.05
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-17807",
+     "linkType": "Reference",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    },
+    {
+     "key": "KAFKA-18235",
+     "linkType": "Reference",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    },
+    {
+     "key": "KAFKA-13027",
+     "linkType": "Duplicate",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "KAFKA-17857",
+     "linkType": "Blocker",
+     "retrieved": false
+    },
+    {
+     "key": "KAFKA-16096",
+     "linkType": "Blocker",
+     "retrieved": false
+    },
+    {
+     "key": "KAFKA-16326",
+     "linkType": "Completes",
+     "retrieved": false
+    },
+    {
+     "key": "KAFKA-12359",
+     "linkType": "Completes",
+     "retrieved": false
+    },
+    {
+     "key": "KAFKA-15496",
+     "linkType": "Duplicate",
+     "retrieved": false
+    },
+    {
+     "key": "KAFKA-12358",
+     "linkType": "Reference",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-17857",
+     "type": "Blocker",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "KAFKA-16096",
+     "type": "Blocker",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "KAFKA-16326",
+     "type": "Completes",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "KAFKA-12359",
+     "type": "Completes",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "KAFKA-13027",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "KAFKA-15496",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "KAFKA-17807",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "KAFKA-18235",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "KAFKA-12358",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 3,
+   "atTimeFoundLinks": [
+    {
+     "key": "KAFKA-13027",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 32)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16454",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 53,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "KAFKA-16947",
+     "linkType": "Child-Issue",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16947",
+     "type": "Child-Issue",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 6,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 6,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 37)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16465",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 84,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "KAFKA-16628"
+    ],
+    "rr": 0.2
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-16628"
+    ],
+    "rr": 0.04
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-16628"
+    ],
+    "rr": 0.04
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-16628"
+    ],
+    "rr": 0.022
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "KAFKA-16628"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-16628",
+     "linkType": "Reference",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16628",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 1,
+   "atTimeFoundLinks": [
+    {
+     "key": "KAFKA-16628",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 1,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 78)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16502",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 91,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "KAFKA-16992"
+    ],
+    "rr": 1
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-16992"
+    ],
+    "rr": 0.111
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-16992"
+    ],
+    "rr": 0.063
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-16992"
+    ],
+    "rr": 0.016
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-16992",
+     "linkType": "Duplicate",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16992",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 3,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 0,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 65)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16522",
+   "project": "KAFKA",
+   "links": 2,
+   "shown": 25,
+   "candidates": 71,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-16537",
+     "KAFKA-16535"
+    ],
+    "rr": 0.125
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "KAFKA-16535",
+     "linkType": "Blocker",
+     "retrieved": true
+    },
+    {
+     "key": "KAFKA-16537",
+     "linkType": "Blocker",
+     "retrieved": true
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16535",
+     "type": "Blocker",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "KAFKA-16537",
+     "type": "Blocker",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 4,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search of the epic",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 55)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16566",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 96,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "KAFKA-16459"
+    ],
+    "rr": 0.067
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "KAFKA-16459",
+     "linkType": "Child-Issue",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16459",
+     "type": "Child-Issue",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 0,
+   "atTimeFoundLinks": [
+    {
+     "key": "KAFKA-16459",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 0,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 60)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16583",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 66,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-16662"
+    ],
+    "rr": 0.091
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-16662"
+    ],
+    "rr": 0.071
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-16662"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "KAFKA-16662"
+    ],
+    "rr": 0.333
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-16662",
+     "linkType": "Duplicate",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16662",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 2,
+   "atTimeFoundLinks": [
+    {
+     "key": "KAFKA-16662",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 2,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 42)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16611",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 50,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "KAFKA-16589",
+     "linkType": "Reference",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16589",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 7,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 7,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 36)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16641",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 65,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "KAFKA-16364"
+    ],
+    "rr": 0.5
+   },
+   "sameComponent": {
+    "found": [
+     "KAFKA-16364"
+    ],
+    "rr": 0.167
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-16364"
+    ],
+    "rr": 0.125
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-16364"
+    ],
+    "rr": 0.125
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-16364"
+    ],
+    "rr": 0.059
+   },
+   "textSearchAtTime": {
+    "found": [
+     "KAFKA-16364"
+    ],
+    "rr": 0.5
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "KAFKA-16364"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-16364",
+     "linkType": "Reference",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16364",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 1,
+   "atTimeFoundLinks": [
+    {
+     "key": "KAFKA-16364",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 2,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 34)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16654",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 53,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "KAFKA-16652",
+     "linkType": "Reference",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16652",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 4,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 4,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 29)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16700",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 71,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "KAFKA-18713"
+    ],
+    "rr": 0.333
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-18713"
+    ],
+    "rr": 0.022
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "KAFKA-18713",
+     "linkType": "Completes",
+     "retrieved": true
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-18713",
+     "type": "Completes",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 0,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 3,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 51)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16758",
+   "project": "KAFKA",
+   "links": 4,
+   "shown": 25,
+   "candidates": 75,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "KAFKA-18185"
+    ],
+    "rr": 0.143
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-18185",
+     "KAFKA-16514"
+    ],
+    "rr": 0.083
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-18185",
+     "KAFKA-16514"
+    ],
+    "rr": 0.045
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-18185",
+     "KAFKA-16514"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "KAFKA-16514"
+    ],
+    "rr": 0.5
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-18185",
+     "linkType": "Child-Issue",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    },
+    {
+     "key": "KAFKA-16514",
+     "linkType": "Blocker",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "KAFKA-19094",
+     "linkType": "Reference",
+     "retrieved": false
+    },
+    {
+     "key": "KAFKA-18267",
+     "linkType": "Reference",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16514",
+     "type": "Blocker",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "KAFKA-18185",
+     "type": "Child-Issue",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "KAFKA-19094",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "KAFKA-18267",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 1,
+   "atTimeFoundLinks": [
+    {
+     "key": "KAFKA-16514",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 1,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 62)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16780",
+   "project": "KAFKA",
+   "links": 2,
+   "shown": 17,
+   "candidates": 50,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "KAFKA-16947"
+    ],
+    "rr": 0.05
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-15678"
+    ],
+    "rr": 1
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-15678"
+    ],
+    "rr": 0.5
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-15678"
+    ],
+    "rr": 0.083
+   },
+   "textSearchAtTime": {
+    "found": [
+     "KAFKA-15678"
+    ],
+    "rr": 0.043
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "KAFKA-15678"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-15678",
+     "linkType": "Reference",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "KAFKA-16947",
+     "linkType": "Child-Issue",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16947",
+     "type": "Child-Issue",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "KAFKA-15678",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 5,
+   "atTimeFoundLinks": [
+    {
+     "key": "KAFKA-15678",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 4,
+   "atTimeShown": 13,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16800",
+   "project": "KAFKA",
+   "links": 2,
+   "shown": 24,
+   "candidates": 51,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "KAFKA-15494",
+     "KAFKA-19174"
+    ],
+    "rr": 0.333
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-15494",
+     "KAFKA-19174"
+    ],
+    "rr": 1
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-15494",
+     "KAFKA-19174"
+    ],
+    "rr": 1
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-15494",
+     "KAFKA-19174"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [
+     "KAFKA-15494"
+    ],
+    "rr": 0.5
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "KAFKA-15494"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-15494",
+     "linkType": "Reference",
+     "verdict": "affected",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    },
+    {
+     "key": "KAFKA-19174",
+     "linkType": "Reference",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "KAFKA-15494",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "KAFKA-19174",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 14,
+   "atTimeFoundLinks": [
+    {
+     "key": "KAFKA-15494",
+     "verdict": "affected"
+    }
+   ],
+   "atTimeOtherProjects": 14,
+   "atTimeShown": 22,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16824",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 20,
+   "candidates": 50,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "KAFKA-16946"
+    ],
+    "rr": 1
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-16946"
+    ],
+    "rr": 1
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-16946"
+    ],
+    "rr": 1
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-16946"
+    ],
+    "rr": 0.5
+   },
+   "textSearchAtTime": {
+    "found": [
+     "KAFKA-16946"
+    ],
+    "rr": 1
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "KAFKA-16946"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-16946",
+     "linkType": "Problem/Incident",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16946",
+     "type": "Problem/Incident",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 9,
+   "atTimeFoundLinks": [
+    {
+     "key": "KAFKA-16946",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 9,
+   "atTimeShown": 19,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16858",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 65,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "KAFKA-16870"
+    ],
+    "rr": 0.125
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-16870"
+    ],
+    "rr": 1
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-16870"
+    ],
+    "rr": 1
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-16870"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "KAFKA-16870"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-16870",
+     "linkType": "Reference",
+     "verdict": "affected",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16870",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 9,
+   "atTimeFoundLinks": [
+    {
+     "key": "KAFKA-16870",
+     "verdict": "affected"
+    }
+   ],
+   "atTimeOtherProjects": 6,
+   "atTimeShown": 18,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16896",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 76,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-17639"
+    ],
+    "rr": 0.059
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-17639"
+    ],
+    "rr": 0.04
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-17639"
+    ],
+    "rr": 0.5
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-17639",
+     "linkType": "Blocker",
+     "verdict": "maybe",
+     "via": [
+      "mentions"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "KAFKA-17639",
+     "type": "Blocker",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 8,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 7,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 49)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16925",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 67,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "KAFKA-9368",
+     "linkType": "Reference",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-9368",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 4,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 6,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 45)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16949",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 71,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "KAFKA-18145"
+    ],
+    "rr": 0.045
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-18145"
+    ],
+    "rr": 0.071
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-18145"
+    ],
+    "rr": 0.056
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-18145"
+    ],
+    "rr": 0.167
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-18145",
+     "linkType": "Reference",
+     "verdict": "maybe",
+     "via": [
+      "same-epic",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "KAFKA-18145",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 6,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 3,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 56)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16972",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 72,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "KAFKA-17016",
+     "linkType": "Blocker",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-17016",
+     "type": "Blocker",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 0,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 0,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search of the epic",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 60)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-16992",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 25,
+   "candidates": 91,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-16502"
+    ],
+    "rr": 0.022
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "KAFKA-16502",
+     "linkType": "Duplicate",
+     "retrieved": true
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "KAFKA-16502",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 6,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 1,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 88)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "KAFKA-17035",
+   "project": "KAFKA",
+   "links": 1,
+   "shown": 20,
+   "candidates": 58,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "KAFKA-17020"
+    ],
+    "rr": 1
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "KAFKA-17020"
+    ],
+    "rr": 1
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "KAFKA-17020"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "KAFKA-17020"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "KAFKA-17020",
+     "linkType": "Reference",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "KAFKA-17020",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 9,
+   "atTimeFoundLinks": [
+    {
+     "key": "KAFKA-17020",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 9,
+   "atTimeShown": 19,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-46552",
+   "project": "SPARK",
+   "links": 2,
+   "shown": 25,
+   "candidates": 90,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "SPARK-46795",
+     "SPARK-46991"
+    ],
+    "rr": 0.5
+   },
+   "sameComponent": {
+    "found": [
+     "SPARK-46795"
+    ],
+    "rr": 0.05
+   },
+   "changeRadar": {
+    "found": [
+     "SPARK-46795",
+     "SPARK-46991"
+    ],
+    "rr": 0.071
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "SPARK-46795",
+     "SPARK-46991"
+    ],
+    "rr": 0.043
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "SPARK-46795",
+     "SPARK-46991"
+    ],
+    "rr": 0.023
+   },
+   "textSearchAtTime": {
+    "found": [
+     "SPARK-46795"
+    ],
+    "rr": 1
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "SPARK-46795"
+    ],
+    "rr": 0.5
+   },
+   "foundLinks": [
+    {
+     "key": "SPARK-46795",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    },
+    {
+     "key": "SPARK-46991",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "SPARK-46795",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "SPARK-46991",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 1,
+   "atTimeFoundLinks": [
+    {
+     "key": "SPARK-46795",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 2,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search of the epic",
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 61)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-46612",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 91,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "SPARK-50488"
+    ],
+    "rr": 0.25
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "SPARK-50488"
+    ],
+    "rr": 0.077
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "SPARK-50488"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [
+    {
+     "key": "SPARK-50488",
+     "linkType": "Duplicate",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "SPARK-50488",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 3,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 2,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search of the epic",
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 59)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-46679",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 91,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-42427",
+     "linkType": "Duplicate",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-42427",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 6,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 8,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search of the epic",
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 60)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-46762",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 77,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-51537",
+     "linkType": "Duplicate",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-51537",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 6,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 3,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 50)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-46810",
+   "project": "SPARK",
+   "links": 2,
+   "shown": 25,
+   "candidates": 84,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "SPARK-46819"
+    ],
+    "rr": 0.5
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "SPARK-46819"
+    ],
+    "rr": 0.063
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "SPARK-46819"
+    ],
+    "rr": 0.2
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "SPARK-46819"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "SPARK-46819",
+     "linkType": "Reference",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "SPARK-46894",
+     "linkType": "Reference",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-46819",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "SPARK-46894",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 7,
+   "atTimeFoundLinks": [
+    {
+     "key": "SPARK-46819",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 12,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 36)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-46837",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 16,
+   "candidates": 74,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-44111",
+     "linkType": "Reference",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-44111",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 5,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 15,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-46865",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 65,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "SPARK-46864"
+    ],
+    "rr": 0.042
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-46864",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-46864",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 4,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 4,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 38)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-46960",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 65,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "SPARK-46961"
+    ],
+    "rr": 0.04
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-46961",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-46961",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 3,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 11,
+   "atTimeShown": 24,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 36)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-46992",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 67,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "SPARK-59127"
+    ],
+    "rr": 1
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "SPARK-59127"
+    ],
+    "rr": 0.333
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "SPARK-59127"
+    ],
+    "rr": 0.111
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "SPARK-59127"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [
+    {
+     "key": "SPARK-59127",
+     "linkType": "Duplicate",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "SPARK-59127",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 3,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 45)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47034",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 67,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-45592",
+     "linkType": "Duplicate",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-45592",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 5,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 38)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47060",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 90,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "SPARK-47028"
+    ],
+    "rr": 0.091
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "SPARK-47028"
+    ],
+    "rr": 0.083
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "SPARK-47028"
+    ],
+    "rr": 0.016
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "SPARK-47028"
+    ],
+    "rr": 0.5
+   },
+   "foundLinks": [
+    {
+     "key": "SPARK-47028",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "SPARK-47028",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 9,
+   "atTimeFoundLinks": [
+    {
+     "key": "SPARK-47028",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 4,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search of the epic",
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 28)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47154",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 111,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-28760",
+     "linkType": "Reference",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-28760",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 3,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search of the epic",
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 66)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47190",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 67,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "SPARK-48370"
+    ],
+    "rr": 1
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "SPARK-48370"
+    ],
+    "rr": 0.167
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "SPARK-48370"
+    ],
+    "rr": 0.077
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "SPARK-48370"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [
+    {
+     "key": "SPARK-48370",
+     "linkType": "Duplicate",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "SPARK-48370",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 8,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 8,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 39)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47213",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 21,
+   "candidates": 64,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "SPARK-47212"
+    ],
+    "rr": 1
+   },
+   "sameComponent": {
+    "found": [
+     "SPARK-47212"
+    ],
+    "rr": 0.056
+   },
+   "changeRadar": {
+    "found": [
+     "SPARK-47212"
+    ],
+    "rr": 1
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "SPARK-47212"
+    ],
+    "rr": 1
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "SPARK-47212"
+    ],
+    "rr": 0.063
+   },
+   "textSearchAtTime": {
+    "found": [
+     "SPARK-47212"
+    ],
+    "rr": 1
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "SPARK-47212"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "SPARK-47212",
+     "linkType": "Duplicate",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "SPARK-47212",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 9,
+   "atTimeFoundLinks": [
+    {
+     "key": "SPARK-47212",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 7,
+   "atTimeShown": 17,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47232",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 99,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-58521",
+     "linkType": "Duplicate",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-58521",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 1,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 4,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 57)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47256",
+   "project": "SPARK",
+   "links": 2,
+   "shown": 25,
+   "candidates": 105,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "SPARK-47257",
+     "SPARK-47255"
+    ],
+    "rr": 0.125
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-47255",
+     "linkType": "Cloners",
+     "retrieved": false
+    },
+    {
+     "key": "SPARK-47257",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-47255",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "SPARK-47257",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 1,
+   "atTimeFoundLinks": [
+    {
+     "key": "SPARK-47257",
+     "verdict": "maybe"
+    },
+    {
+     "key": "SPARK-47255",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search of the epic",
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 72)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47260",
+   "project": "SPARK",
+   "links": 2,
+   "shown": 25,
+   "candidates": 90,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "SPARK-47261",
+     "SPARK-47259"
+    ],
+    "rr": 0.2
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-47259",
+     "linkType": "Cloners",
+     "retrieved": false
+    },
+    {
+     "key": "SPARK-47261",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-47259",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "SPARK-47261",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 0,
+   "atTimeFoundLinks": [
+    {
+     "key": "SPARK-47261",
+     "verdict": "maybe"
+    },
+    {
+     "key": "SPARK-47259",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 3,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search of the epic",
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 50)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47269",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 104,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "SPARK-54716"
+    ],
+    "rr": 1
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "SPARK-54716"
+    ],
+    "rr": 1
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "SPARK-54716"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [
+    {
+     "key": "SPARK-54716",
+     "linkType": "Reference",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "SPARK-54716",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 8,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 0,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search of the epic",
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 62)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47320",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 66,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-47217",
+     "linkType": "Container",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-47217",
+     "type": "Container",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 1,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 35)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47388",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 16,
+   "candidates": 65,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-42332",
+     "linkType": "Problem/Incident",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-42332",
+     "type": "Problem/Incident",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 6,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 6,
+   "atTimeShown": 10,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47447",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 99,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "SPARK-45194"
+    ],
+    "rr": 0.2
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "SPARK-45194"
+    ],
+    "rr": 0.083
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "SPARK-45194"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "SPARK-45194"
+    ],
+    "rr": 0.5
+   },
+   "foundLinks": [
+    {
+     "key": "SPARK-45194",
+     "linkType": "Duplicate",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "SPARK-45194",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 2,
+   "atTimeFoundLinks": [
+    {
+     "key": "SPARK-45194",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 3,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search of the epic",
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 74)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47466",
+   "project": "SPARK",
+   "links": 2,
+   "shown": 25,
+   "candidates": 120,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "SPARK-48478",
+     "SPARK-47365"
+    ],
+    "rr": 1
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "SPARK-48478"
+    ],
+    "rr": 1
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "SPARK-48478"
+    ],
+    "rr": 1
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "SPARK-48478",
+     "SPARK-47365"
+    ],
+    "rr": 0.037
+   },
+   "textSearchAtTime": {
+    "found": [
+     "SPARK-47365"
+    ],
+    "rr": 1
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "SPARK-47365"
+    ],
+    "rr": 0.167
+   },
+   "foundLinks": [
+    {
+     "key": "SPARK-48478",
+     "linkType": "Reference",
+     "verdict": "maybe",
+     "via": [
+      "same-component",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "SPARK-47365",
+     "linkType": "Reference",
+     "retrieved": true
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-47365",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "SPARK-48478",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 0,
+   "atTimeFoundLinks": [
+    {
+     "key": "SPARK-47365",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 1,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 79)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47552",
+   "project": "SPARK",
+   "links": 3,
+   "shown": 25,
+   "candidates": 99,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "SPARK-50742"
+    ],
+    "rr": 1
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "SPARK-50742",
+     "HADOOP-19097",
+     "HADOOP-18915"
+    ],
+    "rr": 0.024
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "HADOOP-19097"
+    ],
+    "rr": 0.042
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "HADOOP-18915",
+     "linkType": "Reference",
+     "retrieved": true
+    },
+    {
+     "key": "HADOOP-19097",
+     "linkType": "Reference",
+     "retrieved": true
+    },
+    {
+     "key": "SPARK-50742",
+     "linkType": "Reference",
+     "retrieved": true
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "HADOOP-18915",
+     "type": "Reference",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "HADOOP-19097",
+     "type": "Reference",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "SPARK-50742",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 2,
+   "atTimeFoundLinks": [
+    {
+     "key": "HADOOP-19097",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 3,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search of the epic",
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 57)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47613",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 79,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-45390",
+     "linkType": "Duplicate",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-45390",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 0,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 3,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 64)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47670",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 96,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "SPARK-42789"
+    ],
+    "rr": 0.167
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "SPARK-42789"
+    ],
+    "rr": 0.333
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "SPARK-42789"
+    ],
+    "rr": 0.063
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "SPARK-42789"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [
+     "SPARK-42789"
+    ],
+    "rr": 0.167
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "SPARK-42789"
+    ],
+    "rr": 0.5
+   },
+   "foundLinks": [
+    {
+     "key": "SPARK-42789",
+     "linkType": "Duplicate",
+     "verdict": "maybe",
+     "via": [
+      "mentions"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "SPARK-42789",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 6,
+   "atTimeFoundLinks": [
+    {
+     "key": "SPARK-42789",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search of the epic",
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 49)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47719",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 102,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "SPARK-47714"
+    ],
+    "rr": 1
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "SPARK-47714"
+    ],
+    "rr": 0.018
+   },
+   "textSearchAtTime": {
+    "found": [
+     "SPARK-47714"
+    ],
+    "rr": 1
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-47714",
+     "linkType": "Duplicate",
+     "retrieved": true
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-47714",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 3,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 1,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search of the epic",
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 59)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47766",
+   "project": "SPARK",
+   "links": 4,
+   "shown": 25,
+   "candidates": 71,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "FLUME-3481"
+    ],
+    "rr": 0.5
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "FLUME-3481"
+    ],
+    "rr": 0.053
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "FLUME-3481"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "FLUME-3481"
+    ],
+    "rr": 0.5
+   },
+   "foundLinks": [
+    {
+     "key": "FLUME-3481",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "SPARK-47718",
+     "linkType": "Cloners",
+     "retrieved": false
+    },
+    {
+     "key": "SPARK-45393",
+     "linkType": "Supercedes",
+     "retrieved": false
+    },
+    {
+     "key": "SPARK-49550",
+     "linkType": "Supercedes",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-47718",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "FLUME-3481",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "SPARK-45393",
+     "type": "Supercedes",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "SPARK-49550",
+     "type": "Supercedes",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 5,
+   "atTimeFoundLinks": [
+    {
+     "key": "FLUME-3481",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 63)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47859",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 65,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-35262",
+     "linkType": "Duplicate",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-35262",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 3,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 3,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 49)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47905",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 74,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "SPARK-44444"
+    ],
+    "rr": 0.053
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "SPARK-44444"
+    ],
+    "rr": 0.033
+   },
+   "textSearchAtTime": {
+    "found": [
+     "SPARK-44444"
+    ],
+    "rr": 0.067
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-44444",
+     "linkType": "Reference",
+     "retrieved": true
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-44444",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 3,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 9,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 36)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-47959",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 70,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-49826",
+     "linkType": "Duplicate",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-49826",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 2,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 6,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 45)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-48068",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 104,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-36989",
+     "linkType": "Problem/Incident",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-36989",
+     "type": "Problem/Incident",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 4,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 3,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search of the epic",
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 78)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-48130",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 20,
+   "candidates": 65,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-54831",
+     "linkType": "Duplicate",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-54831",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 8,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 8,
+   "atTimeShown": 15,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-48220",
+   "project": "SPARK",
+   "links": 5,
+   "shown": 25,
+   "candidates": 133,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "SPARK-48478",
+     "SPARK-29040",
+     "SPARK-48374",
+     "SPARK-48302"
+    ],
+    "rr": 1
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "SPARK-48478",
+     "SPARK-29040",
+     "SPARK-48374"
+    ],
+    "rr": 1
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "SPARK-48478",
+     "SPARK-29040",
+     "SPARK-48374"
+    ],
+    "rr": 1
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "SPARK-29040",
+     "SPARK-48478",
+     "SPARK-48374"
+    ],
+    "rr": 0.5
+   },
+   "textSearchAtTime": {
+    "found": [
+     "SPARK-48478",
+     "SPARK-29040",
+     "SPARK-48374",
+     "SPARK-48302"
+    ],
+    "rr": 1
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "SPARK-48478",
+     "SPARK-48374",
+     "SPARK-29040",
+     "SPARK-48302",
+     "SPARK-47365"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "SPARK-48478",
+     "linkType": "Reference",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "same-component",
+      "text-match"
+     ]
+    },
+    {
+     "key": "SPARK-29040",
+     "linkType": "Duplicate",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    },
+    {
+     "key": "SPARK-48374",
+     "linkType": "Reference",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "SPARK-47365",
+     "linkType": "Reference",
+     "retrieved": false
+    },
+    {
+     "key": "SPARK-48302",
+     "linkType": "Reference",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-29040",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "SPARK-47365",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "SPARK-48302",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "SPARK-48374",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "SPARK-48478",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 0,
+   "atTimeFoundLinks": [
+    {
+     "key": "SPARK-48478",
+     "verdict": "maybe"
+    },
+    {
+     "key": "SPARK-48374",
+     "verdict": "maybe"
+    },
+    {
+     "key": "SPARK-29040",
+     "verdict": "maybe"
+    },
+    {
+     "key": "SPARK-48302",
+     "verdict": "maybe"
+    },
+    {
+     "key": "SPARK-47365",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 2,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search of the epic",
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 82)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-48302",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 94,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "SPARK-48220"
+    ],
+    "rr": 0.067
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [
+     "SPARK-48220"
+    ],
+    "rr": 0.083
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "SPARK-48220"
+    ],
+    "rr": 0.111
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-48220",
+     "linkType": "Reference",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-48220",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 2,
+   "atTimeFoundLinks": [
+    {
+     "key": "SPARK-48220",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 3,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search of the epic",
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 50)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-48370",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 65,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [
+     "SPARK-47190"
+    ],
+    "rr": 0.048
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-47190",
+     "linkType": "Duplicate",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-47190",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 3,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 4,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 47)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-48478",
+   "project": "SPARK",
+   "links": 2,
+   "shown": 25,
+   "candidates": 107,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "SPARK-48220",
+     "SPARK-47466"
+    ],
+    "rr": 1
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "SPARK-47466",
+     "SPARK-48220"
+    ],
+    "rr": 0.333
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "SPARK-47466",
+     "SPARK-48220"
+    ],
+    "rr": 0.071
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "SPARK-48220",
+     "SPARK-47466"
+    ],
+    "rr": 0.034
+   },
+   "textSearchAtTime": {
+    "found": [
+     "SPARK-48220",
+     "SPARK-47466"
+    ],
+    "rr": 1
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "SPARK-47466",
+     "SPARK-48220"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "SPARK-47466",
+     "linkType": "Reference",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    },
+    {
+     "key": "SPARK-48220",
+     "linkType": "Reference",
+     "verdict": "maybe",
+     "via": [
+      "same-component",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "SPARK-48220",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "SPARK-47466",
+     "type": "Reference",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 0,
+   "atTimeFoundLinks": [
+    {
+     "key": "SPARK-47466",
+     "verdict": "maybe"
+    },
+    {
+     "key": "SPARK-48220",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 2,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 59)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-48570",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 78,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-55831",
+     "linkType": "Duplicate",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-55831",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 2,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 1,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 61)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-48613",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 64,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "SPARK-37375"
+    ],
+    "rr": 1
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "SPARK-37375"
+    ],
+    "rr": 0.045
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "SPARK-37375"
+    ],
+    "rr": 0.045
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "SPARK-37375"
+    ],
+    "rr": 0.063
+   },
+   "textSearchAtTime": {
+    "found": [
+     "SPARK-37375"
+    ],
+    "rr": 1
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "SPARK-37375"
+    ],
+    "rr": 0.077
+   },
+   "foundLinks": [
+    {
+     "key": "SPARK-37375",
+     "linkType": "Child-Issue",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "SPARK-37375",
+     "type": "Child-Issue",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 4,
+   "atTimeFoundLinks": [
+    {
+     "key": "SPARK-37375",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 7,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 47)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-48638",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 79,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "SPARK-48727"
+    ],
+    "rr": 1
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "SPARK-48727"
+    ],
+    "rr": 0.333
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "SPARK-48727"
+    ],
+    "rr": 0.143
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "SPARK-48727"
+    ],
+    "rr": 0.033
+   },
+   "textSearchAtTime": {
+    "found": [
+     "SPARK-48727"
+    ],
+    "rr": 1
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "SPARK-48727"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "SPARK-48727",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "SPARK-48727",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 3,
+   "atTimeFoundLinks": [
+    {
+     "key": "SPARK-48727",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 8,
+   "atTimeShown": 19,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 38)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "SPARK-48698",
+   "project": "SPARK",
+   "links": 1,
+   "shown": 25,
+   "candidates": 68,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [
+     "SPARK-50061"
+    ],
+    "rr": 0.111
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "SPARK-50061",
+     "linkType": "Duplicate",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "SPARK-50061",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 2,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 6,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 51)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  }
+ ]
+}

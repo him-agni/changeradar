@@ -1,0 +1,7465 @@
+{
+ "dataset": "Red Hat Jira (redhat.atlassian.net, Jira Cloud)",
+ "runOn": "2026-12-20",
+ "algorithm": "rules-8",
+ "design": {
+  "projects": [
+   "WFLY",
+   "WFCORE"
+  ],
+  "window": [
+   "2024-01-01",
+   "2024-07-01"
+  ],
+  "perProject": 40,
+  "k": 25,
+  "pools": {
+   "WFLY": 231,
+   "WFCORE": 100
+  }
+ },
+ "requests": {
+  "requests": 475,
+  "cached": 1128
+ },
+ "summary": {
+  "jiraLinksOnly": {
+   "issues": 80,
+   "macroRecall": 0,
+   "microRecall": 0,
+   "hitRate": 0,
+   "mrr": 0,
+   "macroRecallCI": [
+    0,
+    0
+   ],
+   "hitRateCI": [
+    0,
+    0
+   ]
+  },
+  "textSearch": {
+   "issues": 80,
+   "macroRecall": 0,
+   "microRecall": 0,
+   "hitRate": 0,
+   "mrr": 0,
+   "macroRecallCI": [
+    0,
+    0
+   ],
+   "hitRateCI": [
+    0,
+    0
+   ]
+  },
+  "sameComponent": {
+   "issues": 80,
+   "macroRecall": 0.2479166666666667,
+   "microRecall": 0.25,
+   "hitRate": 0.35,
+   "mrr": 0.1254609973359973,
+   "macroRecallCI": [
+    0.171875,
+    0.32708333333333334
+   ],
+   "hitRateCI": [
+    0.25,
+    0.45
+   ]
+  },
+  "changeRadar": {
+   "issues": 80,
+   "macroRecall": 0.2135416666666666,
+   "microRecall": 0.22297297297297297,
+   "hitRate": 0.3125,
+   "mrr": 0.1334505534670008,
+   "macroRecallCI": [
+    0.13645833333333332,
+    0.2916666666666667
+   ],
+   "hitRateCI": [
+    0.2125,
+    0.4125
+   ]
+  },
+  "changeRadarPrescoreOrder": {
+   "issues": 80,
+   "macroRecall": 0.2135416666666666,
+   "microRecall": 0.22297297297297297,
+   "hitRate": 0.3125,
+   "mrr": 0.10128556567701304,
+   "macroRecallCI": [
+    0.13645833333333332,
+    0.2916666666666667
+   ],
+   "hitRateCI": [
+    0.2125,
+    0.4125
+   ]
+  },
+  "changeRadarCandidates": {
+   "issues": 80,
+   "macroRecall": 0.2135416666666666,
+   "microRecall": 0.22297297297297297,
+   "hitRate": 0.3125,
+   "mrr": 0.17141617419596875,
+   "macroRecallCI": [
+    0.13645833333333332,
+    0.2916666666666667
+   ],
+   "hitRateCI": [
+    0.2125,
+    0.4125
+   ]
+  },
+  "textSearchAtTime": {
+   "issues": 80,
+   "macroRecall": 0.17083333333333334,
+   "microRecall": 0.14864864864864866,
+   "hitRate": 0.25,
+   "mrr": 0.02571771537995963,
+   "macroRecallCI": [
+    0.1,
+    0.24479166666666666
+   ],
+   "hitRateCI": [
+    0.1625,
+    0.35
+   ]
+  },
+  "changeRadarAtTime": {
+   "issues": 80,
+   "macroRecall": 0.3754166666666666,
+   "microRecall": 0.35135135135135137,
+   "hitRate": 0.525,
+   "mrr": 0.2981944444444444,
+   "macroRecallCI": [
+    0.28770833333333334,
+    0.46229166666666666
+   ],
+   "hitRateCI": [
+    0.425,
+    0.625
+   ]
+  }
+ },
+ "rows": [
+  {
+   "key": "WFLY-18882",
+   "project": "WFLY",
+   "links": 2,
+   "shown": 14,
+   "candidates": 49,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "WFLY-14266"
+    ],
+    "rr": 0.125
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFLY-14266"
+    ],
+    "rr": 0.125
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFLY-14266"
+    ],
+    "rr": 0.5
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFLY-14266"
+    ],
+    "rr": 0.333
+   },
+   "foundLinks": [
+    {
+     "key": "WFLY-14266",
+     "linkType": "Related",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "JBEAP-26330",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-14266",
+     "type": "Related",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "JBEAP-26330",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 2,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFLY-14266",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 2,
+   "atTimeShown": 9,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-18900",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 25,
+   "candidates": 75,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-19525",
+     "linkType": "Related",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-19525",
+     "type": "Related",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 1,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 3,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 28)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-18913",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 25,
+   "candidates": 63,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "JBEAP-26398"
+    ],
+    "rr": 0.333
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "JBEAP-26398",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "JBEAP-26398",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 8,
+   "atTimeFoundLinks": [
+    {
+     "key": "JBEAP-26398",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 9,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 28)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-18929",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 19,
+   "candidates": 87,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "JBEAP-26456"
+    ],
+    "rr": 1
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "JBEAP-26456"
+    ],
+    "rr": 0.333
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "JBEAP-26456"
+    ],
+    "rr": 0.036
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "JBEAP-26456"
+    ],
+    "rr": 0.5
+   },
+   "foundLinks": [
+    {
+     "key": "JBEAP-26456",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "same-component",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "JBEAP-26456",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 9,
+   "atTimeFoundLinks": [
+    {
+     "key": "JBEAP-26456",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 13,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-18947",
+   "project": "WFLY",
+   "links": 3,
+   "shown": 18,
+   "candidates": 65,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFLY-19033",
+     "WFLY-18948"
+    ],
+    "rr": 0.5
+   },
+   "changeRadar": {
+    "found": [
+     "WFLY-18948"
+    ],
+    "rr": 1
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFLY-18948"
+    ],
+    "rr": 0.333
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFLY-18948"
+    ],
+    "rr": 0.059
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFLY-19033"
+    ],
+    "rr": 0.1
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFLY-18948",
+     "WFLY-19033"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "WFLY-18948",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "WFLY-15746",
+     "linkType": "Blocks",
+     "retrieved": false
+    },
+    {
+     "key": "WFLY-19033",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-18948",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "WFLY-15746",
+     "type": "Blocks",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "WFLY-19033",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 11,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFLY-18948",
+     "verdict": "maybe"
+    },
+    {
+     "key": "WFLY-19033",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 9,
+   "atTimeShown": 17,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-18960",
+   "project": "WFLY",
+   "links": 2,
+   "shown": 25,
+   "candidates": 67,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "JBEAP-29788"
+    ],
+    "rr": 0.143
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "JBEAP-29788"
+    ],
+    "rr": 0.067
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "JBEAP-29788"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "JBEAP-26481"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "JBEAP-29788",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "JBEAP-26481",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "JBEAP-26481",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": false
+    },
+    {
+     "key": "JBEAP-29788",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 12,
+   "atTimeFoundLinks": [
+    {
+     "key": "JBEAP-26481",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 7,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 42)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-18977",
+   "project": "WFLY",
+   "links": 2,
+   "shown": 25,
+   "candidates": 59,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "JBEAP-26529"
+    ],
+    "rr": 0.333
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-21575",
+     "linkType": "Cloners",
+     "retrieved": false
+    },
+    {
+     "key": "JBEAP-26529",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-21575",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "JBEAP-26529",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 6,
+   "atTimeFoundLinks": [
+    {
+     "key": "JBEAP-26529",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 28)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19004",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 25,
+   "candidates": 106,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFLY-19003"
+    ],
+    "rr": 0.05
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFLY-19003"
+    ],
+    "rr": 0.167
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-19003",
+     "linkType": "Duplicate",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-19003",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 8,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFLY-19003",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 2,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 71)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19026",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 11,
+   "candidates": 76,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-6456",
+     "linkType": "Blocks",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6456",
+     "type": "Blocks",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 5,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 4,
+   "atTimeShown": 8,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19037",
+   "project": "WFLY",
+   "links": 2,
+   "shown": 19,
+   "candidates": 39,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFLY-19076",
+     "WFLY-18940"
+    ],
+    "rr": 0.5
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-19076",
+     "linkType": "Cloners",
+     "retrieved": false
+    },
+    {
+     "key": "WFLY-18940",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-19076",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "WFLY-18940",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 4,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFLY-19076",
+     "verdict": "maybe"
+    },
+    {
+     "key": "WFLY-18940",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 0,
+   "atTimeShown": 20,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search for similar summaries",
+     "Jira text search for the topic",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19060",
+   "project": "WFLY",
+   "links": 2,
+   "shown": 16,
+   "candidates": 59,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-19369",
+     "linkType": "Duplicate",
+     "retrieved": false
+    },
+    {
+     "key": "JBEAP-27198",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-19369",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "JBEAP-27198",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 2,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 1,
+   "atTimeShown": 8,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19077",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 19,
+   "candidates": 66,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "WFLY-19063"
+    ],
+    "rr": 0.5
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFLY-19063"
+    ],
+    "rr": 0.5
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFLY-19063"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFLY-19063"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "WFLY-19063",
+     "linkType": "Related",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "WFLY-19063",
+     "type": "Related",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 3,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFLY-19063",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 2,
+   "atTimeShown": 15,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19093",
+   "project": "WFLY",
+   "links": 3,
+   "shown": 25,
+   "candidates": 70,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFLY-19092",
+     "WFLY-17470",
+     "WFLY-17350"
+    ],
+    "rr": 0.333
+   },
+   "changeRadar": {
+    "found": [
+     "WFLY-19092"
+    ],
+    "rr": 0.048
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFLY-19092"
+    ],
+    "rr": 0.048
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFLY-19092"
+    ],
+    "rr": 0.063
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFLY-19092"
+    ],
+    "rr": 0.333
+   },
+   "foundLinks": [
+    {
+     "key": "WFLY-19092",
+     "linkType": "Triggers",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "WFLY-17350",
+     "linkType": "Related",
+     "retrieved": false
+    },
+    {
+     "key": "WFLY-17470",
+     "linkType": "Related",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-17350",
+     "type": "Related",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "WFLY-19092",
+     "type": "Triggers",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "WFLY-17470",
+     "type": "Related",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 0,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFLY-19092",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 0,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 32)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19106",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 15,
+   "candidates": 51,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFLY-19105"
+    ],
+    "rr": 0.048
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-19105",
+     "linkType": "Depend",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-19105",
+     "type": "Depend",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 4,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 1,
+   "atTimeShown": 8,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19115",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 25,
+   "candidates": 41,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-19114",
+     "linkType": "Incorporates",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-19114",
+     "type": "Incorporates",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 2,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 2,
+   "atTimeShown": 19,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the topic",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 27)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19134",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 25,
+   "candidates": 62,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFLY-19114"
+    ],
+    "rr": 0.05
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-19114",
+     "linkType": "Incorporates",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-19114",
+     "type": "Incorporates",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 6,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 8,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 35)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19151",
+   "project": "WFLY",
+   "links": 4,
+   "shown": 25,
+   "candidates": 62,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFLY-19187"
+    ],
+    "rr": 1
+   },
+   "changeRadar": {
+    "found": [
+     "JBEAP-26861",
+     "WFLY-19187",
+     "JBEAP-26862"
+    ],
+    "rr": 0.1
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "JBEAP-26861",
+     "WFLY-19187",
+     "JBEAP-26862"
+    ],
+    "rr": 0.077
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFLY-19187",
+     "JBEAP-26862",
+     "JBEAP-26861"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFLY-19187"
+    ],
+    "rr": 0.04
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "JBEAP-26861",
+     "WFLY-19187",
+     "JBEAP-26862"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "JBEAP-26861",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    },
+    {
+     "key": "WFLY-19187",
+     "linkType": "Related",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    },
+    {
+     "key": "JBEAP-26862",
+     "linkType": "Related",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "JBEAP-26858",
+     "linkType": "Incorporates",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-19187",
+     "type": "Related",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "JBEAP-26861",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": false
+    },
+    {
+     "key": "JBEAP-26858",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": false
+    },
+    {
+     "key": "JBEAP-26862",
+     "type": "Related",
+     "crossProject": true,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 7,
+   "atTimeFoundLinks": [
+    {
+     "key": "JBEAP-26861",
+     "verdict": "maybe"
+    },
+    {
+     "key": "WFLY-19187",
+     "verdict": "maybe"
+    },
+    {
+     "key": "JBEAP-26862",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 7,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 44)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19163",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 19,
+   "candidates": 59,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-19164",
+     "linkType": "Blocks",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-19164",
+     "type": "Blocks",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 8,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 4,
+   "atTimeShown": 19,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19173",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 25,
+   "candidates": 60,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "JBEAP-26843",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "JBEAP-26843",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 6,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 0,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 26)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19208",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 10,
+   "candidates": 47,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "JBEAP-31670",
+     "linkType": "Related",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "JBEAP-31670",
+     "type": "Related",
+     "crossProject": true,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 1,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 0,
+   "atTimeShown": 7,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19218",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 25,
+   "candidates": 64,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFLY-19285"
+    ],
+    "rr": 1
+   },
+   "changeRadar": {
+    "found": [
+     "WFLY-19285"
+    ],
+    "rr": 0.167
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFLY-19285"
+    ],
+    "rr": 0.125
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFLY-19285"
+    ],
+    "rr": 0.1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFLY-19285"
+    ],
+    "rr": 0.25
+   },
+   "foundLinks": [
+    {
+     "key": "WFLY-19285",
+     "linkType": "Duplicate",
+     "verdict": "maybe",
+     "via": [
+      "same-component",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "WFLY-19285",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 8,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFLY-19285",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 10,
+   "atTimeShown": 21,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 28)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19241",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 25,
+   "candidates": 68,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFLY-19240"
+    ],
+    "rr": 0.25
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFLY-19240"
+    ],
+    "rr": 0.2
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-19240",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-19240",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 3,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFLY-19240",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 0,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 40)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19262",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 14,
+   "candidates": 59,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "JBEAP-27250",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "JBEAP-27250",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 3,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 3,
+   "atTimeShown": 13,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19274",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 25,
+   "candidates": 64,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "JBEAP-27710",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "JBEAP-27710",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 5,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 12,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 36)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19286",
+   "project": "WFLY",
+   "links": 2,
+   "shown": 23,
+   "candidates": 54,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-19152",
+     "linkType": "Depend",
+     "retrieved": false
+    },
+    {
+     "key": "WFCORE-6728",
+     "linkType": "Related",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-19152",
+     "type": "Depend",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "WFCORE-6728",
+     "type": "Related",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 7,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 9,
+   "atTimeShown": 23,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19298",
+   "project": "WFLY",
+   "links": 2,
+   "shown": 25,
+   "candidates": 56,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "ELY-2755",
+     "linkType": "Related",
+     "retrieved": false
+    },
+    {
+     "key": "RESTEASY-3502",
+     "linkType": "Related",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "ELY-2755",
+     "type": "Related",
+     "crossProject": true,
+     "earlier": false
+    },
+    {
+     "key": "RESTEASY-3502",
+     "type": "Related",
+     "crossProject": true,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 9,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 2,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 37)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19313",
+   "project": "WFLY",
+   "links": 2,
+   "shown": 25,
+   "candidates": 53,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFLY-19338"
+    ],
+    "rr": 0.5
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFLY-19338",
+     "WFLY-19272"
+    ],
+    "rr": 0.333
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-19338",
+     "linkType": "Cloners",
+     "retrieved": false
+    },
+    {
+     "key": "WFLY-19272",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-19338",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "WFLY-19272",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 8,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFLY-19338",
+     "verdict": "maybe"
+    },
+    {
+     "key": "WFLY-19272",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 4,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the topic",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 28)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19327",
+   "project": "WFLY",
+   "links": 2,
+   "shown": 17,
+   "candidates": 58,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "WFLY-19838",
+     "JBEAP-27116"
+    ],
+    "rr": 1
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFLY-19838",
+     "JBEAP-27116"
+    ],
+    "rr": 0.333
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFLY-19838",
+     "JBEAP-27116"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "JBEAP-27116"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "WFLY-19838",
+     "linkType": "Duplicate",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    },
+    {
+     "key": "JBEAP-27116",
+     "linkType": "Related",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "WFLY-19838",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "JBEAP-27116",
+     "type": "Related",
+     "crossProject": true,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 7,
+   "atTimeFoundLinks": [
+    {
+     "key": "JBEAP-27116",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 7,
+   "atTimeShown": 11,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19338",
+   "project": "WFLY",
+   "links": 2,
+   "shown": 25,
+   "candidates": 53,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFLY-19388",
+     "WFLY-19313"
+    ],
+    "rr": 1
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFLY-19388",
+     "WFLY-19313"
+    ],
+    "rr": 0.333
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-19313",
+     "linkType": "Cloners",
+     "retrieved": false
+    },
+    {
+     "key": "WFLY-19388",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-19313",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "WFLY-19388",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 8,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFLY-19388",
+     "verdict": "maybe"
+    },
+    {
+     "key": "WFLY-19313",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the topic",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 27)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19354",
+   "project": "WFLY",
+   "links": 8,
+   "shown": 25,
+   "candidates": 58,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "RESTEASY-3486",
+     "linkType": "Incorporates",
+     "retrieved": false
+    },
+    {
+     "key": "RESTEASY-2952",
+     "linkType": "Incorporates",
+     "retrieved": false
+    },
+    {
+     "key": "RESTEASY-3490",
+     "linkType": "Incorporates",
+     "retrieved": false
+    },
+    {
+     "key": "RESTEASY-3507",
+     "linkType": "Incorporates",
+     "retrieved": false
+    },
+    {
+     "key": "RESTEASY-3498",
+     "linkType": "Incorporates",
+     "retrieved": false
+    },
+    {
+     "key": "RESTEASY-3496",
+     "linkType": "Incorporates",
+     "retrieved": false
+    },
+    {
+     "key": "RESTEASY-3484",
+     "linkType": "Incorporates",
+     "retrieved": false
+    },
+    {
+     "key": "RESTEASY-3501",
+     "linkType": "Incorporates",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "RESTEASY-3486",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "RESTEASY-2952",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "RESTEASY-3490",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "RESTEASY-3507",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "RESTEASY-3498",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "RESTEASY-3496",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "RESTEASY-3484",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "RESTEASY-3501",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 6,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 2,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 40)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19364",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 19,
+   "candidates": 39,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFLY-19272"
+    ],
+    "rr": 0.5
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-19272",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-19272",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 4,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFLY-19272",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 1,
+   "atTimeShown": 23,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search for similar summaries",
+     "Jira text search for the topic",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19374",
+   "project": "WFLY",
+   "links": 2,
+   "shown": 25,
+   "candidates": 57,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-19603",
+     "linkType": "Incorporates",
+     "retrieved": false
+    },
+    {
+     "key": "JBEAP-27618",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-19603",
+     "type": "Incorporates",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "JBEAP-27618",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 5,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 4,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 37)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19384",
+   "project": "WFLY",
+   "links": 4,
+   "shown": 25,
+   "candidates": 67,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-20468",
+     "linkType": "Depend",
+     "retrieved": false
+    },
+    {
+     "key": "WFLY-20469",
+     "linkType": "Depend",
+     "retrieved": false
+    },
+    {
+     "key": "JBEAP-29241",
+     "linkType": "Incorporates",
+     "retrieved": false
+    },
+    {
+     "key": "JBEAP-27253",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-20468",
+     "type": "Depend",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "WFLY-20469",
+     "type": "Depend",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "JBEAP-29241",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": false
+    },
+    {
+     "key": "JBEAP-27253",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 8,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 8,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 32)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19395",
+   "project": "WFLY",
+   "links": 5,
+   "shown": 25,
+   "candidates": 58,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFARQ-170",
+     "linkType": "Incorporates",
+     "retrieved": false
+    },
+    {
+     "key": "WFARQ-171",
+     "linkType": "Incorporates",
+     "retrieved": false
+    },
+    {
+     "key": "WFARQ-173",
+     "linkType": "Incorporates",
+     "retrieved": false
+    },
+    {
+     "key": "WFARQ-175",
+     "linkType": "Incorporates",
+     "retrieved": false
+    },
+    {
+     "key": "WFARQ-176",
+     "linkType": "Incorporates",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFARQ-170",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "WFARQ-171",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "WFARQ-173",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "WFARQ-175",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "WFARQ-176",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 7,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 29)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19403",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 25,
+   "candidates": 62,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFLY-19399"
+    ],
+    "rr": 0.111
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-19399",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-19399",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 7,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFLY-19399",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 1,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 41)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19412",
+   "project": "WFLY",
+   "links": 2,
+   "shown": 25,
+   "candidates": 75,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFLY-19411"
+    ],
+    "rr": 0.05
+   },
+   "changeRadar": {
+    "found": [
+     "WFLY-20736"
+    ],
+    "rr": 0.111
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFLY-20736"
+    ],
+    "rr": 0.077
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFLY-20736"
+    ],
+    "rr": 0.043
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFLY-19411"
+    ],
+    "rr": 0.125
+   },
+   "foundLinks": [
+    {
+     "key": "WFLY-20736",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "WFLY-19411",
+     "linkType": "Incorporates",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-20736",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "WFLY-19411",
+     "type": "Incorporates",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 2,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFLY-19411",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 3,
+   "atTimeShown": 20,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 33)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19423",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 25,
+   "candidates": 67,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-6853",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6853",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 6,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 7,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 33)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19443",
+   "project": "WFLY",
+   "links": 2,
+   "shown": 25,
+   "candidates": 53,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFLY-19480",
+     "WFLY-19388"
+    ],
+    "rr": 0.333
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFLY-19480",
+     "WFLY-19388"
+    ],
+    "rr": 0.2
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-19480",
+     "linkType": "Cloners",
+     "retrieved": false
+    },
+    {
+     "key": "WFLY-19388",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-19480",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "WFLY-19388",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 8,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFLY-19480",
+     "verdict": "maybe"
+    },
+    {
+     "key": "WFLY-19388",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 3,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the topic",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 27)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19455",
+   "project": "WFLY",
+   "links": 2,
+   "shown": 25,
+   "candidates": 56,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "JBEAP-27360"
+    ],
+    "rr": 0.111
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "JBEAP-27360"
+    ],
+    "rr": 0.143
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "JBEAP-27360"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "JBEAP-27360"
+    ],
+    "rr": 0.111
+   },
+   "foundLinks": [
+    {
+     "key": "JBEAP-27360",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "JBEAP-27358",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "JBEAP-27360",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": false
+    },
+    {
+     "key": "JBEAP-27358",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 5,
+   "atTimeFoundLinks": [
+    {
+     "key": "JBEAP-27360",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 4,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 31)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFLY-19471",
+   "project": "WFLY",
+   "links": 1,
+   "shown": 25,
+   "candidates": 73,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFLY-19472"
+    ],
+    "rr": 0.2
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-19472",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-19472",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 3,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFLY-19472",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 0,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 39)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6656",
+   "project": "WFCORE",
+   "links": 1,
+   "shown": 20,
+   "candidates": 62,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-18897",
+     "linkType": "Causality",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-18897",
+     "type": "Causality",
+     "crossProject": true,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 9,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 6,
+   "atTimeShown": 12,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6658",
+   "project": "WFCORE",
+   "links": 1,
+   "shown": 19,
+   "candidates": 51,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "WFCORE-6662"
+    ],
+    "rr": 1
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFCORE-6662"
+    ],
+    "rr": 1
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFCORE-6662"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFCORE-6662"
+    ],
+    "rr": 0.125
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFCORE-6662"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "WFCORE-6662",
+     "linkType": "Triggers",
+     "verdict": "affected",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6662",
+     "type": "Triggers",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 6,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFCORE-6662",
+     "verdict": "affected"
+    }
+   ],
+   "atTimeOtherProjects": 4,
+   "atTimeShown": 12,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6662",
+   "project": "WFCORE",
+   "links": 2,
+   "shown": 9,
+   "candidates": 63,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "WFCORE-6659"
+    ],
+    "rr": 1
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFCORE-6659"
+    ],
+    "rr": 1
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFCORE-6659"
+    ],
+    "rr": 0.048
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFCORE-6659"
+    ],
+    "rr": 0.167
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFCORE-6659"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "WFCORE-6659",
+     "linkType": "Duplicate",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "WFCORE-6658",
+     "linkType": "Triggers",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6658",
+     "type": "Triggers",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "WFCORE-6659",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 1,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFCORE-6659",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 0,
+   "atTimeShown": 6,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6668",
+   "project": "WFCORE",
+   "links": 1,
+   "shown": 25,
+   "candidates": 74,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFLY-19021",
+     "linkType": "Related",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFLY-19021",
+     "type": "Related",
+     "crossProject": true,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 1,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 4,
+   "atTimeShown": 24,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 35)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6680",
+   "project": "WFCORE",
+   "links": 1,
+   "shown": 19,
+   "candidates": 50,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFCORE-6602"
+    ],
+    "rr": 0.1
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-6602",
+     "linkType": "Duplicate",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6602",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 7,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 6,
+   "atTimeShown": 16,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6684",
+   "project": "WFCORE",
+   "links": 1,
+   "shown": 14,
+   "candidates": 66,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFCORE-5917"
+    ],
+    "rr": 0.077
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-5917",
+     "linkType": "Related",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-5917",
+     "type": "Related",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 10,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 6,
+   "atTimeShown": 8,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6688",
+   "project": "WFCORE",
+   "links": 1,
+   "shown": 25,
+   "candidates": 67,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFCORE-6622"
+    ],
+    "rr": 0.25
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFCORE-6622"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-6622",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6622",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 11,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFCORE-6622",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 6,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 49)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6696",
+   "project": "WFCORE",
+   "links": 2,
+   "shown": 25,
+   "candidates": 55,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFCORE-6664"
+    ],
+    "rr": 0.2
+   },
+   "changeRadar": {
+    "found": [
+     "WFCORE-6799",
+     "WFCORE-6664"
+    ],
+    "rr": 0.167
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFCORE-6799",
+     "WFCORE-6664"
+    ],
+    "rr": 0.077
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFCORE-6799",
+     "WFCORE-6664"
+    ],
+    "rr": 0.05
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFCORE-6664"
+    ],
+    "rr": 0.5
+   },
+   "foundLinks": [
+    {
+     "key": "WFCORE-6799",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    },
+    {
+     "key": "WFCORE-6664",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6664",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "WFCORE-6799",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 7,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFCORE-6664",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 6,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the topic",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 31)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6700",
+   "project": "WFCORE",
+   "links": 1,
+   "shown": 25,
+   "candidates": 54,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-7398",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-7398",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 3,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 20,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 28)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6707",
+   "project": "WFCORE",
+   "links": 3,
+   "shown": 12,
+   "candidates": 33,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFCORE-6738"
+    ],
+    "rr": 0.067
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFCORE-6738"
+    ],
+    "rr": 0.143
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFCORE-6738",
+     "XNIO-427"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-6738",
+     "linkType": "Cloners",
+     "retrieved": false
+    },
+    {
+     "key": "UNDERTOW-2336",
+     "linkType": "Related",
+     "retrieved": false
+    },
+    {
+     "key": "XNIO-427",
+     "linkType": "Incorporates",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6738",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "UNDERTOW-2336",
+     "type": "Related",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "XNIO-427",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 8,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFCORE-6738",
+     "verdict": "maybe"
+    },
+    {
+     "key": "XNIO-427",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 2,
+   "atTimeShown": 14,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6710",
+   "project": "WFCORE",
+   "links": 1,
+   "shown": 25,
+   "candidates": 67,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "JBEAP-26681",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "JBEAP-26681",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 5,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 4,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the topic",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 44)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6712",
+   "project": "WFCORE",
+   "links": 2,
+   "shown": 25,
+   "candidates": 80,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFCORE-6721"
+    ],
+    "rr": 0.5
+   },
+   "changeRadar": {
+    "found": [
+     "WFCORE-6721"
+    ],
+    "rr": 0.333
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFCORE-6721"
+    ],
+    "rr": 1
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFCORE-6721"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFCORE-6721"
+    ],
+    "rr": 0.059
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFCORE-6721"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "WFCORE-6721",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "same-component",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "JBEAP-26689",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6721",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "JBEAP-26689",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 6,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFCORE-6721",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 42)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6717",
+   "project": "WFCORE",
+   "links": 1,
+   "shown": 21,
+   "candidates": 58,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFCORE-6722"
+    ],
+    "rr": 0.056
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-6722",
+     "linkType": "Triggers",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6722",
+     "type": "Triggers",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 6,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 2,
+   "atTimeShown": 9,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6722",
+   "project": "WFCORE",
+   "links": 1,
+   "shown": 14,
+   "candidates": 38,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFCORE-6717"
+    ],
+    "rr": 0.071
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-6717",
+     "linkType": "Triggers",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6717",
+     "type": "Triggers",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 7,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 9,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6726",
+   "project": "WFCORE",
+   "links": 1,
+   "shown": 16,
+   "candidates": 61,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "JBEAP-24913",
+     "linkType": "Related",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "JBEAP-24913",
+     "type": "Related",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 11,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 8,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6731",
+   "project": "WFCORE",
+   "links": 1,
+   "shown": 25,
+   "candidates": 62,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "WFCORE-6773"
+    ],
+    "rr": 0.333
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFCORE-6773"
+    ],
+    "rr": 0.143
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFCORE-6773"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFCORE-6773"
+    ],
+    "rr": 0.143
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFCORE-6773"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "WFCORE-6773",
+     "linkType": "Related",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6773",
+     "type": "Related",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 6,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFCORE-6773",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 6,
+   "atTimeShown": 22,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 27)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6738",
+   "project": "WFCORE",
+   "links": 5,
+   "shown": 19,
+   "candidates": 47,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFCORE-6707"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-6833",
+     "linkType": "Cloners",
+     "retrieved": false
+    },
+    {
+     "key": "WFCORE-6707",
+     "linkType": "Cloners",
+     "retrieved": false
+    },
+    {
+     "key": "XNIO-423",
+     "linkType": "Related",
+     "retrieved": false
+    },
+    {
+     "key": "XNIO-428",
+     "linkType": "Incorporates",
+     "retrieved": false
+    },
+    {
+     "key": "XNIO-385",
+     "linkType": "Incorporates",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6833",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "WFCORE-6707",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "XNIO-423",
+     "type": "Related",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "XNIO-428",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "XNIO-385",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 10,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFCORE-6707",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 3,
+   "atTimeShown": 18,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6740",
+   "project": "WFCORE",
+   "links": 1,
+   "shown": 15,
+   "candidates": 63,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "WFLY-19126"
+    ],
+    "rr": 0.5
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFLY-19126"
+    ],
+    "rr": 1
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFLY-19126"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFLY-19126"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "WFLY-19126",
+     "linkType": "Related",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "WFLY-19126",
+     "type": "Related",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 9,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFLY-19126",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 8,
+   "atTimeShown": 12,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6745",
+   "project": "WFCORE",
+   "links": 2,
+   "shown": 25,
+   "candidates": 62,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFCORE-6660"
+    ],
+    "rr": 0.143
+   },
+   "changeRadar": {
+    "found": [
+     "WFCORE-7541",
+     "WFCORE-6660"
+    ],
+    "rr": 0.143
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFCORE-7541",
+     "WFCORE-6660"
+    ],
+    "rr": 0.111
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFCORE-7541",
+     "WFCORE-6660"
+    ],
+    "rr": 0.059
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFCORE-6660"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [
+    {
+     "key": "WFCORE-7541",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    },
+    {
+     "key": "WFCORE-6660",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6660",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "WFCORE-7541",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 6,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFCORE-6660",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 9,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 28)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6753",
+   "project": "WFCORE",
+   "links": 1,
+   "shown": 25,
+   "candidates": 65,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFCORE-6728"
+    ],
+    "rr": 0.1
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-6728",
+     "linkType": "Causality",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6728",
+     "type": "Causality",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 5,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 8,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 36)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6757",
+   "project": "WFCORE",
+   "links": 1,
+   "shown": 19,
+   "candidates": 62,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-5101",
+     "linkType": "Related",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-5101",
+     "type": "Related",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 14,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 10,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6770",
+   "project": "WFCORE",
+   "links": 2,
+   "shown": 25,
+   "candidates": 67,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFCORE-6782",
+     "WFCORE-6762"
+    ],
+    "rr": 0.167
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFCORE-6782",
+     "WFCORE-6762"
+    ],
+    "rr": 0.063
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFCORE-6782"
+    ],
+    "rr": 0.125
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-6782",
+     "linkType": "Cloners",
+     "retrieved": false
+    },
+    {
+     "key": "WFCORE-6762",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6782",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "WFCORE-6762",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 8,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFCORE-6782",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 8,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 54)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6774",
+   "project": "WFCORE",
+   "links": 2,
+   "shown": 25,
+   "candidates": 52,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFCORE-6797",
+     "WFCORE-6618"
+    ],
+    "rr": 0.333
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFCORE-6797"
+    ],
+    "rr": 0.091
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFCORE-6797"
+    ],
+    "rr": 0.5
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-6797",
+     "linkType": "Cloners",
+     "retrieved": false
+    },
+    {
+     "key": "WFCORE-6618",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6797",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "WFCORE-6618",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 15,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFCORE-6797",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 8,
+   "atTimeShown": 23,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 29)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6779",
+   "project": "WFCORE",
+   "links": 3,
+   "shown": 16,
+   "candidates": 71,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "WFCORE-7205"
+    ],
+    "rr": 0.333
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFCORE-7205"
+    ],
+    "rr": 0.25
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFCORE-7205"
+    ],
+    "rr": 0.333
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [
+    {
+     "key": "WFCORE-7205",
+     "linkType": "Related",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "same-component"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "WFCORE-7199",
+     "linkType": "Blocks",
+     "retrieved": false
+    },
+    {
+     "key": "WFCORE-7200",
+     "linkType": "Blocks",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-7205",
+     "type": "Related",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "WFCORE-7199",
+     "type": "Blocks",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "WFCORE-7200",
+     "type": "Blocks",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 7,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 3,
+   "atTimeShown": 14,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6789",
+   "project": "WFCORE",
+   "links": 2,
+   "shown": 25,
+   "candidates": 64,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "JBEAP-26918",
+     "linkType": "Cloners",
+     "retrieved": false
+    },
+    {
+     "key": "JBEAP-26953",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "JBEAP-26918",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "JBEAP-26953",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 4,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 27)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6793",
+   "project": "WFCORE",
+   "links": 4,
+   "shown": 25,
+   "candidates": 67,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFCORE-6787"
+    ],
+    "rr": 0.143
+   },
+   "changeRadar": {
+    "found": [
+     "WFLY-22533",
+     "WFLY-19226"
+    ],
+    "rr": 1
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFLY-22533",
+     "WFLY-19226"
+    ],
+    "rr": 0.5
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFLY-22533",
+     "WFLY-19226"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFCORE-6787"
+    ],
+    "rr": 0.043
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFLY-19226"
+    ],
+    "rr": 0.5
+   },
+   "foundLinks": [
+    {
+     "key": "WFLY-22533",
+     "linkType": "Document",
+     "verdict": "affected",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    },
+    {
+     "key": "WFLY-19226",
+     "linkType": "Related",
+     "verdict": "maybe",
+     "via": [
+      "mentions"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "WFCORE-6787",
+     "linkType": "Related",
+     "retrieved": false
+    },
+    {
+     "key": "ELY-2744",
+     "linkType": "Related",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6787",
+     "type": "Related",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "WFLY-19226",
+     "type": "Related",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "WFLY-22533",
+     "type": "Document",
+     "crossProject": true,
+     "earlier": false
+    },
+    {
+     "key": "ELY-2744",
+     "type": "Related",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 9,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFLY-19226",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 9,
+   "atTimeShown": 22,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 27)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6797",
+   "project": "WFCORE",
+   "links": 3,
+   "shown": 25,
+   "candidates": 68,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFCORE-6774"
+    ],
+    "rr": 0.091
+   },
+   "changeRadar": {
+    "found": [
+     "WFCORE-7054",
+     "WFCORE-6774"
+    ],
+    "rr": 0.053
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFCORE-7054",
+     "WFCORE-6774"
+    ],
+    "rr": 0.053
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFCORE-7054",
+     "WFCORE-6774"
+    ],
+    "rr": 0.037
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFCORE-6774"
+    ],
+    "rr": 0.333
+   },
+   "foundLinks": [
+    {
+     "key": "WFCORE-7054",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    },
+    {
+     "key": "WFCORE-6774",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "JBEAP-26986",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6774",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "WFCORE-7054",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "JBEAP-26986",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 10,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFCORE-6774",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 48)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6799",
+   "project": "WFCORE",
+   "links": 2,
+   "shown": 25,
+   "candidates": 55,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFCORE-6696"
+    ],
+    "rr": 0.2
+   },
+   "changeRadar": {
+    "found": [
+     "WFCORE-7009",
+     "WFCORE-6696"
+    ],
+    "rr": 0.2
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFCORE-7009",
+     "WFCORE-6696"
+    ],
+    "rr": 0.083
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFCORE-7009",
+     "WFCORE-6696"
+    ],
+    "rr": 0.053
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFCORE-6696"
+    ],
+    "rr": 0.333
+   },
+   "foundLinks": [
+    {
+     "key": "WFCORE-7009",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    },
+    {
+     "key": "WFCORE-6696",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [],
+   "linkMeta": [
+    {
+     "key": "WFCORE-7009",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "WFCORE-6696",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 7,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFCORE-6696",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 4,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the topic",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 31)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6809",
+   "project": "WFCORE",
+   "links": 2,
+   "shown": 25,
+   "candidates": 76,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFCORE-6826",
+     "WFCORE-6790"
+    ],
+    "rr": 1
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFCORE-6826"
+    ],
+    "rr": 0.1
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFCORE-6826",
+     "WFCORE-6790"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-6790",
+     "linkType": "Cloners",
+     "retrieved": false
+    },
+    {
+     "key": "WFCORE-6826",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6790",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "WFCORE-6826",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 14,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFCORE-6826",
+     "verdict": "maybe"
+    },
+    {
+     "key": "WFCORE-6790",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 10,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 59)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6813",
+   "project": "WFCORE",
+   "links": 2,
+   "shown": 20,
+   "candidates": 59,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFCORE-6815"
+    ],
+    "rr": 0.25
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-4758",
+     "linkType": "Triggers",
+     "retrieved": false
+    },
+    {
+     "key": "WFCORE-6815",
+     "linkType": "Blocks",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-4758",
+     "type": "Triggers",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "WFCORE-6815",
+     "type": "Blocks",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 11,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 12,
+   "atTimeShown": 22,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6820",
+   "project": "WFCORE",
+   "links": 2,
+   "shown": 25,
+   "candidates": 68,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFCORE-6847",
+     "WFCORE-6743"
+    ],
+    "rr": 1
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFCORE-6847"
+    ],
+    "rr": 0.5
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFCORE-6847",
+     "WFCORE-6743"
+    ],
+    "rr": 1
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-6743",
+     "linkType": "Cloners",
+     "retrieved": false
+    },
+    {
+     "key": "WFCORE-6847",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6743",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "WFCORE-6847",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 3,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFCORE-6847",
+     "verdict": "maybe"
+    },
+    {
+     "key": "WFCORE-6743",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 6,
+   "atTimeShown": 24,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 34)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6825",
+   "project": "WFCORE",
+   "links": 2,
+   "shown": 25,
+   "candidates": 54,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFCORE-6830"
+    ],
+    "rr": 0.167
+   },
+   "changeRadar": {
+    "found": [
+     "WFCORE-6830"
+    ],
+    "rr": 0.167
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFCORE-6830"
+    ],
+    "rr": 0.125
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFCORE-6830"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFCORE-6833",
+     "WFCORE-6830"
+    ],
+    "rr": 0.056
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFCORE-6830"
+    ],
+    "rr": 0.25
+   },
+   "foundLinks": [
+    {
+     "key": "WFCORE-6830",
+     "linkType": "Triggers",
+     "verdict": "maybe",
+     "via": [
+      "mentions",
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "WFCORE-6833",
+     "linkType": "Blocks",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6833",
+     "type": "Blocks",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "WFCORE-6830",
+     "type": "Triggers",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 11,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFCORE-6830",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 7,
+   "atTimeShown": 24,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 34)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6829",
+   "project": "WFCORE",
+   "links": 2,
+   "shown": 25,
+   "candidates": 61,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFCORE-6830"
+    ],
+    "rr": 0.167
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFCORE-6830"
+    ],
+    "rr": 0.042
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFCORE-6830"
+    ],
+    "rr": 0.2
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-6830",
+     "linkType": "Blocks",
+     "retrieved": false
+    },
+    {
+     "key": "WFCORE-6881",
+     "linkType": "Blocks",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6830",
+     "type": "Blocks",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "WFCORE-6881",
+     "type": "Blocks",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 5,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFCORE-6830",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 5,
+   "atTimeShown": 19,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 32)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6833",
+   "project": "WFCORE",
+   "links": 3,
+   "shown": 25,
+   "candidates": 61,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "WFCORE-6738"
+    ],
+    "rr": 0.143
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFCORE-6738"
+    ],
+    "rr": 0.1
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFCORE-6738"
+    ],
+    "rr": 0.333
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [
+     "WFCORE-6738"
+    ],
+    "rr": 0.25
+   },
+   "foundLinks": [
+    {
+     "key": "WFCORE-6738",
+     "linkType": "Cloners",
+     "verdict": "maybe",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "WFCORE-6825",
+     "linkType": "Blocks",
+     "retrieved": false
+    },
+    {
+     "key": "XNIO-433",
+     "linkType": "Incorporates",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6825",
+     "type": "Blocks",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "WFCORE-6738",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "XNIO-433",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 5,
+   "atTimeFoundLinks": [
+    {
+     "key": "WFCORE-6738",
+     "verdict": "maybe"
+    }
+   ],
+   "atTimeOtherProjects": 1,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 31)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6842",
+   "project": "WFCORE",
+   "links": 1,
+   "shown": 17,
+   "candidates": 67,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFMP-256",
+     "linkType": "Related",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFMP-256",
+     "type": "Related",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 3,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 1,
+   "atTimeShown": 15,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6846",
+   "project": "WFCORE",
+   "links": 2,
+   "shown": 25,
+   "candidates": 75,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [
+     "WFCORE-6542"
+    ],
+    "rr": 0.167
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-6542",
+     "linkType": "Cloners",
+     "retrieved": false
+    },
+    {
+     "key": "WFCORE-7158",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6542",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    },
+    {
+     "key": "WFCORE-7158",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 5,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 6,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 51)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6853",
+   "project": "WFCORE",
+   "links": 2,
+   "shown": 25,
+   "candidates": 67,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-6905",
+     "linkType": "Cloners",
+     "retrieved": false
+    },
+    {
+     "key": "WFLY-19423",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6905",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "WFLY-19423",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": false
+    }
+   ],
+   "shownOtherProjects": 8,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 7,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 42)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6856",
+   "project": "WFCORE",
+   "links": 2,
+   "shown": 25,
+   "candidates": 57,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [
+     "WFCORE-6882"
+    ],
+    "rr": 0.063
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-6882",
+     "linkType": "Duplicate",
+     "retrieved": false
+    },
+    {
+     "key": "WFCORE-6584",
+     "linkType": "Cloners",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6882",
+     "type": "Duplicate",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "WFCORE-6584",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 6,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 10,
+   "atTimeShown": 23,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 29)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6860",
+   "project": "WFCORE",
+   "links": 3,
+   "shown": 25,
+   "candidates": 62,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [
+     "WFCORE-7353"
+    ],
+    "rr": 1
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [
+     "WFCORE-7353"
+    ],
+    "rr": 0.5
+   },
+   "changeRadarCandidates": {
+    "found": [
+     "WFCORE-7353"
+    ],
+    "rr": 1
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [
+    {
+     "key": "WFCORE-7353",
+     "linkType": "Cloners",
+     "verdict": "affected",
+     "via": [
+      "text-match"
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "key": "JBEAP-27286",
+     "linkType": "Cloners",
+     "retrieved": false
+    },
+    {
+     "key": "XNIO-434",
+     "linkType": "Incorporates",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-7353",
+     "type": "Cloners",
+     "crossProject": false,
+     "earlier": false
+    },
+    {
+     "key": "JBEAP-27286",
+     "type": "Cloners",
+     "crossProject": true,
+     "earlier": true
+    },
+    {
+     "key": "XNIO-434",
+     "type": "Incorporates",
+     "crossProject": true,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 5,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 1,
+   "atTimeShown": 25,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira search for similar summaries",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 31)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  },
+  {
+   "key": "WFCORE-6866",
+   "project": "WFCORE",
+   "links": 1,
+   "shown": 25,
+   "candidates": 55,
+   "jiraLinksOnly": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearch": {
+    "found": [],
+    "rr": 0
+   },
+   "sameComponent": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadar": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarPrescoreOrder": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarCandidates": {
+    "found": [],
+    "rr": 0
+   },
+   "textSearchAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "changeRadarAtTime": {
+    "found": [],
+    "rr": 0
+   },
+   "foundLinks": [],
+   "missed": [
+    {
+     "key": "WFCORE-6841",
+     "linkType": "Work item split",
+     "retrieved": false
+    }
+   ],
+   "linkMeta": [
+    {
+     "key": "WFCORE-6841",
+     "type": "Work item split",
+     "crossProject": false,
+     "earlier": true
+    }
+   ],
+   "shownOtherProjects": 5,
+   "atTimeFoundLinks": [],
+   "atTimeOtherProjects": 4,
+   "atTimeShown": 15,
+   "coverage": {
+    "failed": [],
+    "capped": [
+     "Jira component search",
+     "Jira text search for the new terms",
+     "Jira text search for the topic",
+     "Jira text search for the new terms in other projects",
+     "Jira text search for the topic in other projects",
+     "items shown (top 25 of 28)"
+    ],
+    "unavailable": [
+     "Confluence"
+    ]
+   }
+  }
+ ]
+}
