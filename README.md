@@ -7,7 +7,7 @@
 
 ChangeRadar is a Forge app for Jira and Confluence, built for Atlassian Codegeist 2026 (Apps for Software Teams). Open an issue whose requirement is changing and click **Analyze impact**. ChangeRadar shows the Jira work, Confluence pages and people the change touches, with the evidence behind every item. You review a drafted heads-up and approve it, and it posts as one Jira comment with real @mentions. A Rovo agent explains the result in plain language.
 
-![ChangeRadar panel on a Jira issue: the impact radar with the evidence for a conflicting decision page](docs/images/panel.png)
+![ChangeRadar panel on a Jira issue: a High impact summary (3 linked in Jira, 13 found by ChangeRadar), the impact radar, and the evidence for a conflicting decision page](docs/images/panel.png)
 
 ## The problem
 
@@ -20,9 +20,10 @@ Jira links capture only part of this. In the demo story, **Jira's own links show
 1. **Reads the change.** It compares the issue's title and description before and after the last edit, using Jira's history, and picks out what the change *introduces* (here: SSO, IdP, SAML, OIDC).
 2. **Finds connected work, as you.** Jira links, mentions of the issue key, the same epic and components, and JQL text search across projects. Confluence CQL search for pages that mention the issue or the new terms. Every call runs with your permissions.
 3. **Judges each item with fixed rules, and shows the evidence.** Each item is *affected*, *maybe* or *unaffected*, with a confidence, a reason and the evidence behind it: the link, the search, and a quote of at most 300 characters. Statements the change contradicts, like *"We will not integrate third-party identity providers in 2026"*, are flagged as **conflicts**.
-4. **Shows it as a radar and a list.** The changed issue sits at the centre, affected work on the inner ring and maybe items further out. Solid spokes are Jira links; dashed spokes are connections ChangeRadar found. Click any item for its evidence, or expand the graph to full screen.
-5. **Drafts the heads-up, and posts it only when you approve.** **Review and notify…** drafts one message per owner. You can edit or drop anyone and pick follow-up tasks. Nothing is written until you click **Approve and post**. Then ChangeRadar posts one comment with @mentions, and creates and links the tasks, as you.
-6. **Explains it with Rovo.** **Explain with Rovo** opens the ChangeRadar agent. It calls a read-only action that returns the same analysis, then explains each verdict, cites the evidence and leads with any conflict.
+4. **Sums it up, and copies it as a report.** A strip at the top gives the impact level (High, Medium or Low) and why, and sets how many items Jira's own links show against how many ChangeRadar found. **Copy report** puts the whole result on the clipboard as Markdown, with links to every item, ready for a Confluence page, Slack or a pull request.
+5. **Shows it as a radar and a list.** The changed issue sits at the centre, affected work on the inner ring and maybe items further out. Solid spokes are Jira links; dashed spokes are connections ChangeRadar found. Click any item for its evidence, or expand the graph to full screen.
+6. **Drafts the heads-up, and posts it only when you approve.** **Review and notify…** drafts one message per owner. You can edit or drop anyone and pick follow-up tasks. Nothing is written until you click **Approve and post**. Then ChangeRadar posts one comment with @mentions, and creates and links the tasks, as you.
+7. **Explains it with Rovo.** **Explain with Rovo** opens the ChangeRadar agent. It calls a read-only action that returns the same analysis, then explains each verdict, cites the evidence and leads with any conflict.
 
 | Full-screen graph | Review and notify |
 | --- | --- |
@@ -68,7 +69,7 @@ flowchart LR
 ```
 
 - **Retrieval** ([src/retrieval](src/retrieval)) reads the changed issue with its links and edit history. It then runs the Jira and Confluence searches in parallel, each capped. Confluence failures never stop the analysis.
-- **Rules** ([src/core/analyze.ts](src/core/analyze.ts)) score each candidate from its evidence: link type, mentions, shared terms, terms the change introduces, conflicting statements and status. They then set a verdict, a confidence, a reason and a suggested action. The rules are deterministic and tested against the answer key.
+- **Rules** ([src/core/analyze.ts](src/core/analyze.ts)) score each candidate from its evidence: link type, mentions, shared terms, terms the change introduces, conflicting statements and status. They then set a verdict, a confidence, a reason and a suggested action. The rules are deterministic and tested against the answer key. The impact level and the copied report ([src/core/summary.ts](src/core/summary.ts), [src/core/report.ts](src/core/report.ts)) are built from the same result, so the panel and the report always agree.
 - **The panel** ([static/panel](static/panel)) is Custom UI (React 19, Vite, TypeScript), with the radar drawn by React Flow on a collision-free ring layout. The full-screen view is a Forge modal that receives the result from the panel.
 - **The approval step** ([src/core/approval.ts](src/core/approval.ts), [src/write/post.ts](src/write/post.ts)) re-runs the analysis as the approving user and accepts only people and tasks the analysis found. It builds one Atlassian Document Format comment with mentions and links.
 - **The Rovo agent** ([manifest.yml](manifest.yml), [resources/agent/agent-prompt.txt](resources/agent/agent-prompt.txt), [src/core/agentView.ts](src/core/agentView.ts)) receives the change's description, each item with its evidence and location, and who owns it. Its instructions say how to judge impact, to cite edge ids and to never claim to post. Its answers were checked against the answer key over two runs ([docs/agent-eval.md](docs/agent-eval.md)).
@@ -95,7 +96,7 @@ Requires Node 24 and the [Forge CLI](https://developer.atlassian.com/platform/fo
 npm install
 npm --prefix static/panel install
 
-npm test                 # rules, layout, approval and agent payload tests against the demo story
+npm test                 # rules, layout, report, approval and agent payload tests against the demo story
 npm run typecheck        # backend and panel
 npm run build:panel      # build the panel before deploying
 
@@ -115,6 +116,8 @@ On Windows, run `npm test` from a path with an uppercase drive letter (`C:\...`)
 - Admin settings: which projects and spaces to search, and how sensitive the rules are.
 - Teamwork Graph as an extra source of connections.
 - Impact on code: pull requests and repositories in Bitbucket.
+- Feedback on verdicts ("this one is wrong"), to tune the rules per site.
+- What changed since the last heads-up: new items and changed verdicts, kept as ids only.
 - A Marketplace listing.
 
 ## License
