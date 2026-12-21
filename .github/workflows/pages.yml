@@ -1,10 +1,11 @@
-# Publishes the home page (site/) with the screenshots from docs/images to GitHub Pages.
+# Publishes the home page (site/), the screenshots from docs/images and the live web demo
+# (the real panel on the demo story, built from static/panel/demo) to GitHub Pages.
 name: Home page
 
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'docs/images/**', '.github/workflows/pages.yml']
+    paths: ['site/**', 'docs/images/**', 'static/panel/**', 'src/core/**', 'src/demo/**', 'src/types.ts', 'fixtures/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -24,10 +25,21 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: static/panel/package-lock.json
+      - name: Build the web demo
+        run: |
+          npm ci --prefix static/panel
+          npm run build:demo --prefix static/panel
       - name: Assemble the site
         run: |
-          mkdir -p _site/images
+          mkdir -p _site/images _site/demo/panel
           cp site/index.html _site/
+          cp site/demo/index.html _site/demo/
+          cp -r static/panel/build-demo/. _site/demo/panel/
           cp docs/images/*.png _site/images/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
