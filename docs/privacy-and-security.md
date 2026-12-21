@@ -112,7 +112,7 @@ Known limitations, by design or for later:
 - **Cross-project components.** The component search matches the component name in every project, so related work in another team's project is found. It is shown as a weaker "same component" connection.
 - **Page owners** come from an "Owner:" mention at the top of a page, then the page owner, then its author. The review step shows who will be mentioned before anything is posted.
 - **What the change compares.** The latest edit to the summary or description, from the history Jira returns with the issue. Search terms come from the new text, so a change that only removes a requirement is found less reliably than one that adds something.
-- **Very recent edits.** Jira's search index takes a few seconds, sometimes longer, to catch up after an edit. The approval check re-runs the analysis, but it can miss an edit made seconds before you click Approve. On the demo site, an approval 17 seconds after a status change still saw the old status.
+- **Very recent edits.** Jira's search index can take up to about a minute to catch up after an edit. The approval check re-runs the analysis, but it can miss an edit made just before you click Approve. On the demo site, approvals 17 and 32 seconds after a status change still saw the old status; 74 seconds after, the change was seen.
 - **Search limits.** Each search returns at most 10–50 results, and at most 12 pages are read in full. When a search hits its limit, the result says so.
 - **Testing with real permission differences** (two users who see different pages) is planned on a separate development site.
 - **The last-post line** shows follow-up task keys to anyone who opens the panel on the issue, even if a task itself is restricted. Keys only, no titles.
