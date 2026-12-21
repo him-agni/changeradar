@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChangeRadar live demo</title>
+<meta name="description" content="Try the real ChangeRadar panel on a sample Jira issue, in your browser. No install, no sign-in, nothing is posted.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2715%27 fill=%27%230a1838%27/%3E%3Cpath d=%27M16 16 L27 9%27 stroke=%27%23ffd84a%27 stroke-width=%273%27 stroke-linecap=%27round%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%273%27 fill=%27%23ffd84a%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#eef1f6,#0d1420);--ink:light-dark(#0f1726,#e8edf4);--soft:light-dark(#4d5869,#a3aebd);
+  --line:light-dark(#dfe4ec,#243042);--card:light-dark(#ffffff,#141d2b);
+  --navy:#0e2250;--navy2:#0a1838;--mid:#1f3a78;--sun:#ffd84a;--sky:#a9bde8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}
+h1,h2{margin:0;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1280px;margin-inline:auto;padding-inline:max(4vw,16px)}
+.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;border:2px solid transparent;cursor:pointer;font-family:inherit}
+.btn.main{background:var(--sun);color:#0f1726}
+.btn.ghost{border-color:rgba(255,255,255,.5);color:#fff;background:none}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+nav{background:var(--navy2);color:#fff}
+nav .wrap{display:flex;align-items:center;gap:16px;min-height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;text-decoration:none;margin-right:auto}
+nav .home{font-weight:600;font-size:15px;opacity:.8;text-decoration:none}nav .home:hover{opacity:1}
+@media(max-width:560px){nav .home{display:none}}
+
+.intro{background:linear-gradient(160deg,#16306a 0%,var(--navy) 60%,var(--navy2) 100%);color:#fff;padding-block:28px 30px}
+.intro h1{font-size:clamp(26px,3.4vw,38px);font-weight:800}
+.intro p{color:#c9d5ee;margin-top:8px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pills span{font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.1);color:#dfe7f7}
+
+main .wrap{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start;padding-block:24px 56px}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.side{display:grid;gap:16px;position:sticky;top:16px}
+@media(max-width:900px){.side{position:static}}
+.label{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.key{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:14px;color:var(--soft)}
+.key b{color:var(--ink)}
+.chip{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:light-dark(#e6ecf8,#1f2c44);color:light-dark(#1f3a78,#c9d5ee)}
+.title{font-size:20px;font-weight:800;margin-top:10px;line-height:1.25}
+.title del{display:block;font-size:15px;font-weight:600;color:var(--soft)}
+.diff{margin-top:14px;display:grid;gap:10px;font-size:14.5px}
+.diff p{padding:10px 12px;border-radius:8px;border-left:4px solid}
+.diff .old{background:light-dark(#f5f6f8,#182233);border-color:light-dark(#c3cad6,#3a4760);color:var(--soft)}
+.diff .new{background:light-dark(#fff8d6,#2a2610);border-color:#e0b400}
+.diff mark{background:light-dark(#ffe27a,#5c4c00);color:inherit;border-radius:3px;padding:0 2px}
+ol{margin:10px 0 0;padding-left:20px;display:grid;gap:6px;font-size:15px}
+.muted{color:var(--soft);font-size:14px;margin-top:12px}
+
+.panel-card{padding:0;overflow:hidden}
+.panel-head{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);font-weight:700;font-size:15px}
+.panel-head .chip{margin-left:auto}
+.panel-body{background:#fff;padding:12px 16px}
+#panel{display:block;width:100%;height:420px;border:0;background:#fff}
+
+dialog{border:0;border-radius:14px;padding:0;background:var(--card);color:var(--ink);box-shadow:0 24px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,24,56,.6)}
+#note{width:min(640px,94vw)}
+#note .in{padding:22px 24px;display:grid;gap:10px}
+#note h2{font-size:20px}
+#note pre{white-space:pre-wrap;font-family:inherit;font-size:14.5px;line-height:1.55;background:light-dark(#f4f6f9,#0d1420);border:1px solid var(--line);border-radius:8px;padding:12px;max-height:50vh;overflow:auto;margin:4px 0 0}
+.close-row{display:flex;justify-content:flex-end;margin-top:6px}
+.close-row button,#graph .bar button{background:var(--navy2);color:#fff}
+#graph{width:96vw;height:94vh;max-width:none;max-height:none}
+#graph[open]{display:flex;flex-direction:column}
+#graph .bar{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);font-weight:700}
+#graph .bar button{margin-left:auto}
+#graph iframe{flex:1;width:100%;border:0;background:#fff}
+</style>
+<script>
+// Defined before the panel loads: its stand-in Forge bridge calls these (same origin) for what Jira would do.
+const $ = (id) => document.getElementById(id);
+window.changeRadarDemo = {
+  resize(h) { $('panel').style.height = Math.max(h, 200) + 'px'; },
+  showModal() {
+    const graph = $('graph');
+    graph.querySelector('iframe').src = 'panel/index.html?modal=open&t=' + Date.now();
+    graph.showModal();
+  },
+  showNote(title, paragraphs, pre) {
+    $('note-title').textContent = title;
+    $('note-body').replaceChildren(...paragraphs.map((t) => Object.assign(document.createElement('p'), { textContent: t })));
+    $('note-pre').hidden = !pre;
+    $('note-pre').textContent = pre || '';
+    $('note').showModal();
+  },
+};
+addEventListener('DOMContentLoaded', () =>
+  $('graph').addEventListener('close', () => { $('graph').querySelector('iframe').src = 'about:blank'; }));
+</script>
+</head>
+<body>
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="../">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="16" cy="16" r="7.5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/><path d="M16 16 L27 9" stroke="#ffd84a" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="2.6" fill="#ffd84a"/></svg>
+      ChangeRadar
+    </a>
+    <a class="home" href="../">Home</a>
+    <a class="btn main" href="https://developer.atlassian.com/console/install/db367cb8-5eb8-4762-8c78-1e670a15d75a?signature=AYABeEiHIgm1QqmuOtGnUAorGpgAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOQ61Uv2vX%2BJ%2BMNMwFsUxLz%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJMt983zM0RDCs1jNqIagxvFZdctLczV3CeQOavRlzDQzJ3GMmKxKBCos0ev2ctNaBH2I%2BdLUDhls8CIXxZJ2%2BfYaE%3D&amp;product=jira&amp;product=confluence">Install for Jira</a>
+  </div>
+</nav>
+
+<section class="intro">
+  <div class="wrap">
+    <h1>Live demo: change a requirement, see what breaks.</h1>
+    <p>The real ChangeRadar panel, on a sample Jira issue.</p>
+    <div class="pills"><span>No install</span><span>No sign-in</span><span>Runs in your browser</span><span>Nothing is posted</span></div>
+  </div>
+</section>
+
+<main>
+  <div class="wrap">
+    <div class="side">
+      <section class="card" aria-labelledby="change-h">
+        <div class="label" id="change-h">The change</div>
+        <div class="key"><b>AUTH-12</b><span class="chip">In Progress</span><span>Identity · Web</span></div>
+        <p class="title"><del>Add email login</del>Add email or SSO login</p>
+        <div class="diff">
+          <p class="old">Customers sign in with their email address and a password. Passwords are stored hashed; the session lasts until sign-out or timeout.</p>
+          <p class="new">Customers sign in with their email address and a password, <mark>or with single sign-on (SSO) through their company identity provider using SAML or OIDC.</mark> <mark>Enterprise admins can require SSO for their whole organization. Users who sign in with SSO have no password in our system.</mark></p>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="try-h">
+        <div class="label" id="try-h">Try this</div>
+        <ol>
+          <li>Click <b>Analyze impact</b>.</li>
+          <li>Click a dot to see its evidence.</li>
+          <li><b>Expand</b> for the full graph.</li>
+          <li><b>Review and notify…</b> then <b>Approve and post</b>.</li>
+        </ol>
+        <p class="muted">In Jira, this panel sits on every issue and searches your own Jira and Confluence.</p>
+      </section>
+    </div>
+
+    <section class="card panel-card" aria-label="ChangeRadar issue panel">
+      <div class="panel-head">ChangeRadar <span class="chip">Issue panel</span></div>
+      <div class="panel-body"><iframe id="panel" src="panel/index.html" title="ChangeRadar panel"></iframe></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="note" aria-labelledby="note-title">
+  <div class="in">
+    <h2 id="note-title"></h2>
+    <div id="note-body"></div>
+    <pre id="note-pre" hidden></pre>
+    <div class="close-row"><button class="btn" type="button" onclick="this.closest('dialog').close()">Close</button></div>
+  </div>
+</dialog>
+
+<dialog id="graph" aria-label="Full-screen graph">
+  <div class="bar">ChangeRadar: impact of changing AUTH-12 <button class="btn" type="button" onclick="this.closest('dialog').close()">Close</button></div>
+  <iframe title="Full-screen graph"></iframe>
+</dialog>
+
+</body>
+</html>
