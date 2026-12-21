@@ -5,6 +5,8 @@
 
 **Before you change a requirement, see exactly what you will break and who needs to know.**
 
+**Home page:** https://him-agni.github.io/changeradar/
+
 ChangeRadar is a Forge app for Jira and Confluence, built for Atlassian Codegeist 2026 (Apps for Software Teams). Open an issue whose requirement is changing and click **Analyze impact**. ChangeRadar shows the Jira work, Confluence pages and people the change touches, with the evidence behind every item. You review a drafted heads-up and approve it, and it posts as one Jira comment with real @mentions. A Rovo agent explains the result in plain language.
 
 ![ChangeRadar panel on a Jira issue: a High impact summary (3 linked in Jira, 13 found by ChangeRadar), the impact radar, and the evidence for a conflicting decision page](docs/images/panel.png)
