@@ -38,7 +38,7 @@ Jira links capture only part of this. In the demo story, **Jira's own links show
 3. Click **Use demo data** to see the full demo story, with no setup and no data of your own.
 4. To analyze a real issue, edit its summary or description, then click **Analyze impact**.
 
-If nothing on your site connects to the issue yet, ChangeRadar says so and shows the demo story instead, labelled as demo data.
+If nothing on your site connects to the issue yet, ChangeRadar says so and offers the demo story, labelled as demo data.
 
 ### The demo story
 
