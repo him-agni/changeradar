@@ -69,3 +69,4 @@ static/panel/playwright-report/
 eval/.cache/
 eval/results/*.trial.json
 eval/results/tune-*.json
+static/panel/build-demo/
