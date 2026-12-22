@@ -76,7 +76,8 @@ nav .btn{min-height:40px;padding:0 16px;font-size:15px}
 .steps li::before{content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800}
 .steps p{color:var(--soft);margin-top:2px}
 .shot{border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(10,24,56,.45);background:#fff}
-.how .shot{max-width:440px;justify-self:center}
+.how .shot{max-width:440px;justify-self:center;min-width:0}
+.shot img{display:block;width:100%;height:auto}
 @media(max-width:860px){.how .wrap{grid-template-columns:minmax(0,1fr)}}
 
 .results{background:var(--navy2);color:#e8edf4}
@@ -142,6 +143,7 @@ footer a{color:#e8edf4}
       <p class="lead">Impact analysis on every Jira issue. Evidence for each item. A heads-up you approve.</p>
       <div class="cta">
         <a class="btn main" href="demo/">Try the live demo</a>
+        <a class="btn ghost" href="https://www.youtube.com/watch?v=DFiWFU_I_Y8">Watch the 3-minute video</a>
         <a class="btn ghost" href="https://developer.atlassian.com/console/install/db367cb8-5eb8-4762-8c78-1e670a15d75a?signature=AYABeEiHIgm1QqmuOtGnUAorGpgAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOQ61Uv2vX%2BJ%2BMNMwFsUxLz%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJMt983zM0RDCs1jNqIagxvFZdctLczV3CeQOavRlzDQzJ3GMmKxKBCos0ev2ctNaBH2I%2BdLUDhls8CIXxZJ2%2BfYaE%3D&amp;product=jira&amp;product=confluence">Install for Jira</a>
       </div>
       <p class="note">Forge app for Jira, Confluence and Rovo · Free and open source</p>
@@ -285,6 +287,7 @@ footer a{color:#e8edf4}
   <div class="cta">
     <a class="btn main" href="https://developer.atlassian.com/console/install/db367cb8-5eb8-4762-8c78-1e670a15d75a?signature=AYABeEiHIgm1QqmuOtGnUAorGpgAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOQ61Uv2vX%2BJ%2BMNMwFsUxLz%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJMt983zM0RDCs1jNqIagxvFZdctLczV3CeQOavRlzDQzJ3GMmKxKBCos0ev2ctNaBH2I%2BdLUDhls8CIXxZJ2%2BfYaE%3D&amp;product=jira&amp;product=confluence">Install for Jira</a>
     <a class="btn ghost" href="demo/">Try the live demo</a>
+    <a class="btn ghost" href="https://www.youtube.com/watch?v=DFiWFU_I_Y8">Watch the video</a>
     <a class="btn ghost" href="https://github.com/him-agni/changeradar">View the code</a>
   </div>
 </section>
