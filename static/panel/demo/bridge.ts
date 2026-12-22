@@ -1,13 +1,15 @@
 /**
  * Stand-in for @forge/bridge on the public web demo (site/demo). It runs the panel's real analysis
- * and approval code on the demo story, in the browser, and never writes anywhere:
- *   Analyze impact   runs the rules on the demo story as if it were this site's AUTH-12
+ * and approval code on the demo world, in the browser, and never writes anywhere:
+ *   ?scenario=id     which change to analyze (fixtures/scenarios.json); ?custom uses the visitor's
+ *                    own version of it, saved by the demo page's "Edit the change"
+ *   Analyze impact   runs the rules on that change as if it were this site's issue
  *   Approve and post builds the exact comment and tasks with the real approval code, then shows them
  *   Rovo, links      explain what they open in Jira
  * The page around the panel (site/demo/index.html) provides window.changeRadarDemo for the overlays.
  */
 import { ALGORITHM_VERSION, analyze } from '../../../src/core/analyze';
-import { demoBundle } from '../../../src/demo/fixtureBundle';
+import { demoBundle, demoScenarios } from '../../../src/demo/fixtureBundle';
 import {
   ApprovalError,
   adfToText,
@@ -21,9 +23,21 @@ import {
 } from '../../../src/core/approval';
 import type { ImpactResult } from '../../../src/types';
 
+interface ScenarioInfo {
+  scenarios: { id: string; label: string; blurb: string }[];
+  current: string;
+  custom: boolean;
+  key: string;
+  status: string;
+  components: string[];
+  before: { title: string; text: string };
+  after: { title: string; text: string };
+}
+
 interface DemoHost {
   showModal(): void;
   showNote(title: string, paragraphs: string[], pre?: string): void;
+  setScenario?(info: ScenarioInfo): void;
 }
 
 const host = (): DemoHost | undefined => (window.parent as unknown as { changeRadarDemo?: DemoHost }).changeRadarDemo;
@@ -37,8 +51,40 @@ function note(title: string, paragraphs: string[], pre?: string) {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const COMMENT_URL = '/demo/comment';
 
-/** The demo story as a live result: posting allowed, links kept as demo anchors so nothing navigates away. */
-const live = (): ImpactResult => ({ ...analyze(demoBundle(), 'demo'), source: 'rules', generatedAt: new Date().toISOString() });
+const params = new URLSearchParams(location.search);
+const CUSTOM_KEY = 'changeradar-demo-custom';
+const scenarios = demoScenarios();
+const scenario = scenarios.find((s) => s.id === params.get('scenario')) ?? scenarios[0];
+
+/** The visitor's own version of the change, saved by "Edit the change" on the demo page. */
+function customAfter(): { summary: string; description: string[] } | undefined {
+  if (!params.has('custom')) return undefined;
+  try {
+    const c = JSON.parse(localStorage.getItem(CUSTOM_KEY) ?? 'null');
+    if (c?.scenario !== scenario.id || typeof c.summary !== 'string' || !Array.isArray(c.description)) return undefined;
+    return { summary: c.summary.slice(0, 255), description: c.description.map(String).slice(0, 20) };
+  } catch {
+    return undefined;
+  }
+}
+const after = customAfter();
+const bundle = demoBundle(scenario.id, after);
+const changeKey = bundle.change.key;
+
+/** The change as a live result: posting allowed, links kept as demo anchors so nothing navigates away. */
+const live = (): ImpactResult => ({ ...analyze(bundle, 'demo'), source: 'rules', generatedAt: new Date().toISOString() });
+
+if (!params.has('modal'))
+  host()?.setScenario?.({
+    scenarios: scenarios.map(({ id, label, blurb }) => ({ id, label, blurb })),
+    current: scenario.id,
+    custom: !!after,
+    key: changeKey,
+    status: bundle.change.status,
+    components: bundle.change.components,
+    before: bundle.change.before ?? bundle.change.after,
+    after: bundle.change.after,
+  });
 
 let lastPost: PostRecord | null = null;
 let lastComment = '';
@@ -69,7 +115,7 @@ function approve(req: ApprovalRequest) {
 
 export async function invoke(key: string, payload?: Record<string, unknown>): Promise<unknown> {
   await wait(key === 'getLastPost' ? 50 : 700);
-  if (key === 'loadDemo') return analyze(demoBundle(), 'demo');
+  if (key === 'loadDemo') return analyze(bundle, 'demo');
   if (key === 'analyzeIssue') return live();
   if (key === 'getLastPost') return { lastPost };
   if (key === 'approveAndPost') return approve(payload ?? {});
@@ -77,13 +123,12 @@ export async function invoke(key: string, payload?: Record<string, unknown>): Pr
 }
 
 const MODAL_KEY = 'changeradar-demo-modal';
-const params = new URLSearchParams(location.search);
 
 export const view = {
   getContext: async () => ({
     siteUrl: location.origin,
     extension: {
-      issue: { key: 'AUTH-12' },
+      issue: { key: changeKey },
       modal: params.get('modal') === 'open' ? (JSON.parse(localStorage.getItem(MODAL_KEY) ?? 'null') ?? undefined) : undefined,
     },
   }),
@@ -109,7 +154,7 @@ export const rovo = {
       'Opens the ChangeRadar agent in Rovo',
       [
         'In Jira, this button opens Rovo chat with the ChangeRadar agent and asks:',
-        `“${opts.prompt ?? 'What does changing AUTH-12 affect?'}”`,
+        `“${opts.prompt ?? `What does changing ${changeKey} affect?`}”`,
         'The agent calls a read-only action that runs this same analysis, then explains the conflicts and who to tell, citing the evidence. It cannot post or edit anything.',
         'Rovo runs inside an Atlassian site, so it is not part of this web demo.',
       ],
@@ -120,7 +165,7 @@ export const router = {
   open: async (url: string) => {
     if (url === COMMENT_URL && lastComment)
       return note(
-        'The comment ChangeRadar would post on AUTH-12',
+        `The comment ChangeRadar would post on ${changeKey}`,
         ['Built by the same approval code the app uses. In this demo nothing is posted. In Jira, the @mentions notify each person.'],
         lastComment,
       );
