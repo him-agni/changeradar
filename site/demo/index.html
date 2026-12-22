@@ -15,6 +15,7 @@
   --line:light-dark(#dfe4ec,#243042);--card:light-dark(#ffffff,#141d2b);
   --navy:#0e2250;--navy2:#0a1838;--mid:#1f3a78;--sun:#ffd84a;--sky:#a9bde8}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
 a{color:inherit}
 h1,h2{margin:0;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
@@ -40,8 +41,21 @@ nav .home{font-weight:600;font-size:15px;opacity:.8;text-decoration:none}nav .ho
 main .wrap{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start;padding-block:24px 56px}
 @media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-.side{display:grid;gap:16px;position:sticky;top:16px}
-@media(max-width:900px){.side{position:static}}
+.side{display:grid;gap:16px}
+.picker{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.picker button{font:inherit;font-size:14px;font-weight:700;padding:7px 14px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.picker button[aria-pressed=true]{background:var(--navy2);border-color:var(--navy2);color:#fff}
+.picker button:hover:not([aria-pressed=true]){border-color:var(--mid)}
+.small{font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn.small{min-height:36px;padding:0 14px;font-size:14px}
+.btn.dark{background:var(--navy2);color:#fff}
+.btn.plain{background:none;border-color:var(--line);color:var(--ink)}
+.chip.yours{background:#ffe27a;color:#3d3200}
+#editor{display:grid;gap:6px;margin-top:12px}
+#editor label{font-size:13px;font-weight:700;color:var(--soft);margin-top:6px}
+#editor input,#editor textarea{font:inherit;font-size:15px;padding:9px 11px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%;resize:vertical}
+#editor input:focus,#editor textarea:focus{outline:3px solid var(--sun);outline-offset:1px}
 .label{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
 .key{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:14px;color:var(--soft)}
 .key b{color:var(--ink)}
@@ -96,6 +110,79 @@ window.changeRadarDemo = {
 };
 addEventListener('DOMContentLoaded', () =>
   $('graph').addEventListener('close', () => { $('graph').querySelector('iframe').src = 'about:blank'; }));
+
+// ---------- Scenarios and the editable change ----------
+const CUSTOM_KEY = 'changeradar-demo-custom';
+let info = null;
+
+function loadPanel(scenario, opts = {}) {
+  const q = new URLSearchParams({ scenario });
+  if (opts.custom) q.set('custom', '1');
+  if (opts.auto) q.set('auto', '1');
+  $('panel').src = 'panel/index.html?' + q;
+  if (location.hash.slice(1) !== scenario) history.replaceState(null, '', '#' + scenario);
+}
+
+/** The new text with the words the old text did not have marked. */
+function marked(before, after) {
+  const norm = (w) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  const old = new Set(before.split(/\s+/).map(norm));
+  const out = document.createDocumentFragment();
+  let run = null;
+  for (const tok of after.split(/(\s+)/)) {
+    const word = norm(tok);
+    if (word && !old.has(word)) {
+      if (!run) out.append((run = document.createElement('mark')));
+      run.append(tok);
+    } else if (!tok.trim() && run) run.append(tok);
+    else { run = null; out.append(tok); }
+  }
+  return out;
+}
+
+window.changeRadarDemo.setScenario = (next) => {
+  info = next;
+  $('picker').replaceChildren(...next.scenarios.map((s) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: s.label });
+    b.setAttribute('aria-pressed', String(s.id === next.current));
+    b.onclick = () => loadPanel(s.id, { auto: true });
+    return b;
+  }));
+  $('blurb').textContent = next.scenarios.find((s) => s.id === next.current)?.blurb ?? '';
+  $('c-key').textContent = next.key;
+  $('c-status').textContent = next.status;
+  $('c-comp').textContent = next.components.join(' · ');
+  $('c-yours').hidden = !next.custom;
+  $('reset').hidden = !next.custom;
+  $('c-before-title').textContent = next.before.title;
+  $('c-after-title').replaceChildren(marked(next.before.title, next.after.title));
+  $('c-before').textContent = next.before.text;
+  $('c-after').replaceChildren(marked(next.before.text, next.after.text));
+  $('editor').hidden = true;
+  $('c-view').hidden = false;
+};
+
+addEventListener('DOMContentLoaded', () => {
+  const first = location.hash.slice(1) || 'sso';
+  loadPanel(first);
+  $('edit').onclick = () => {
+    if (!info) return;
+    $('e-title').value = info.after.title;
+    $('e-text').value = info.after.text;
+    $('c-view').hidden = true;
+    $('editor').hidden = false;
+    $('e-title').focus();
+  };
+  $('cancel').onclick = () => { $('editor').hidden = true; $('c-view').hidden = false; };
+  $('reset').onclick = () => info && loadPanel(info.current, { auto: true });
+  $('editor').onsubmit = (e) => {
+    e.preventDefault();
+    if (!info) return;
+    const description = $('e-text').value.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+    localStorage.setItem(CUSTOM_KEY, JSON.stringify({ scenario: info.current, summary: $('e-title').value.trim(), description }));
+    loadPanel(info.current, { custom: true, auto: true });
+  };
+});
 </script>
 </head>
 <body>
@@ -121,22 +208,39 @@ addEventListener('DOMContentLoaded', () =>
 <main>
   <div class="wrap">
     <div class="side">
+      <section class="card" aria-labelledby="pick-h">
+        <div class="label" id="pick-h">Pick a change</div>
+        <div class="picker" id="picker"></div>
+        <p class="muted" id="blurb"></p>
+        <p class="muted small">Same Jira and Confluence, same rules. Only the change differs.</p>
+      </section>
       <section class="card" aria-labelledby="change-h">
         <div class="label" id="change-h">The change</div>
-        <div class="key"><b>AUTH-12</b><span class="chip">In Progress</span><span>Identity · Web</span></div>
-        <p class="title"><del>Add email login</del>Add email or SSO login</p>
-        <div class="diff">
-          <p class="old">Customers sign in with their email address and a password. Passwords are stored hashed; the session lasts until sign-out or timeout.</p>
-          <p class="new">Customers sign in with their email address and a password, <mark>or with single sign-on (SSO) through their company identity provider using SAML or OIDC.</mark> <mark>Enterprise admins can require SSO for their whole organization. Users who sign in with SSO have no password in our system.</mark></p>
+        <div class="key"><b id="c-key"></b><span class="chip" id="c-status"></span><span id="c-comp"></span><span class="chip yours" id="c-yours" hidden>Your edit</span></div>
+        <div id="c-view">
+          <p class="title"><del id="c-before-title"></del><span id="c-after-title"></span></p>
+          <div class="diff">
+            <p class="old" id="c-before"></p>
+            <p class="new" id="c-after"></p>
+          </div>
+          <div class="row"><button class="btn small dark" type="button" id="edit">Edit the change</button><button class="btn small plain" type="button" id="reset" hidden>Back to the original</button></div>
         </div>
+        <form id="editor" hidden>
+          <label for="e-title">New summary</label>
+          <input id="e-title" maxlength="255" required>
+          <label for="e-text">New description</label>
+          <textarea id="e-text" rows="7"></textarea>
+          <div class="row"><button class="btn small dark" type="submit">Analyze my version</button><button class="btn small plain" type="button" id="cancel">Cancel</button></div>
+          <p class="muted small">Analyzed by the same rules, in your browser. Nothing is sent.</p>
+        </form>
       </section>
       <section class="card" aria-labelledby="try-h">
         <div class="label" id="try-h">Try this</div>
         <ol>
           <li>Click <b>Analyze impact</b>.</li>
           <li>Click a dot to see its evidence.</li>
-          <li><b>Expand</b> for the full graph.</li>
           <li><b>Review and notify…</b> then <b>Approve and post</b>.</li>
+          <li>Pick another change, or edit this one.</li>
         </ol>
         <p class="muted">In Jira, this panel sits on every issue and searches your own Jira and Confluence.</p>
       </section>
@@ -144,7 +248,7 @@ addEventListener('DOMContentLoaded', () =>
 
     <section class="card panel-card" aria-label="ChangeRadar issue panel">
       <div class="panel-head">ChangeRadar <span class="chip">Issue panel</span></div>
-      <div class="panel-body"><iframe id="panel" src="panel/index.html" title="ChangeRadar panel"></iframe></div>
+      <div class="panel-body"><iframe id="panel" title="ChangeRadar panel"></iframe></div>
     </section>
   </div>
 </main>
