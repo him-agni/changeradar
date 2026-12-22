@@ -37,15 +37,17 @@ Jira links capture only part of this. In the demo story, **Jira's own links show
 
 Open the **[live demo](https://him-agni.github.io/changeradar/demo/)**. It runs the real panel, with the same analysis and approval code, in your browser. Only the Forge bridge is stood in, so nothing is sent anywhere and nothing is posted: **Approve and post** shows the exact comment it would write. Rovo needs an Atlassian site, so the demo explains that button instead.
 
-Pick one of three changes to the same Jira and Confluence world, or edit the change yourself:
+Pick one of five changes to the same Jira and Confluence world, or edit the change yourself:
 
 | Change | What ChangeRadar finds |
 |---|---|
 | **Add SSO login** (AUTH-12) | High impact: 13 items where Jira links show 3, including 2 that contradict the change (a QA plan and a security decision). |
 | **Stricter account lockout** (AUTH-5) | High impact: 9 items. It flags the SSO story, whose users have no password to reset. |
+| **Security alerts by push** (MOBL-7) | High impact: 10 items. The notification guidelines say security alerts must not be sent as push notifications, and the lockout story's email is replaced. |
+| **Profile privacy settings** (AUTH-6) | High impact: 6 items. The data retention policy says access history cannot be deleted on request, and the audit log keeps 400 days. |
 | **Bigger avatar uploads** (AUTH-8) | Medium: 4 low-confidence maybes and nothing affected. A small change gets a small answer. |
 
-The scenarios are listed in [fixtures/scenarios.json](fixtures/scenarios.json), and [tests/scenarios.test.ts](tests/scenarios.test.ts) pins what the rules say for each. The rules are not tuned per scenario.
+The scenarios, and two Confluence pages the notification and privacy changes need, are in [fixtures/scenarios.json](fixtures/scenarios.json). The pages do not change the AUTH-12 result, and [tests/scenarios.test.ts](tests/scenarios.test.ts) pins what the rules say for each. The rules are not tuned per scenario.
 
 ### On your own site
 
