@@ -165,6 +165,10 @@ window.changeRadarDemo.setScenario = (next) => {
 addEventListener('DOMContentLoaded', () => {
   const first = location.hash.slice(1) || 'sso';
   loadPanel(first);
+  addEventListener('hashchange', () => {
+    const id = location.hash.slice(1);
+    if (id && info && id !== info.current) loadPanel(id, { auto: true });
+  });
   $('edit').onclick = () => {
     if (!info) return;
     $('e-title').value = info.after.title;
