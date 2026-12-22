@@ -3,6 +3,7 @@
  * Demo mode and the tests both use this, so they can never drift apart.
  */
 import seed from '../../fixtures/seed.json';
+import scenarioFile from '../../fixtures/scenarios.json';
 import type { Candidate, ChangeInfo, Person, RawEdge, RetrievalBundle, StatusCategory } from '../types';
 
 interface SeedIssue {
@@ -55,12 +56,58 @@ const LINK_LABEL: Record<string, [string, 'blocks' | 'relates' | 'duplicates']> 
   Duplicate: ['duplicates', 'duplicates'],
 };
 
-export function demoBundle(): RetrievalBundle {
+/** A requirement change in the demo world. Every scenario runs over the same issues and pages. */
+export interface DemoScenario {
+  id: string;
+  /** Short name for a scenario picker. */
+  label: string;
+  /** One line on what changes. */
+  blurb: string;
+  changedIssue: string;
+  after: { summary: string; description: string[] };
+  /** Jira links from the changed issue, in the seed's link format. */
+  links: { type: string; to: string }[];
+}
+
+type ScenarioEntry = Omit<DemoScenario, 'after' | 'links'> & Partial<Pick<DemoScenario, 'after' | 'links'>>;
+
+/** The main story (AUTH-12, from seed.story) first, then the other scenarios in fixtures/scenarios.json. */
+export function demoScenarios(): DemoScenario[] {
+  const issues = seed.issues as SeedIssue[];
+  return (scenarioFile.scenarios as ScenarioEntry[]).map((s) => {
+    const changed = issues.find((i) => i.id === s.changedIssue);
+    if (!changed) throw new Error(`Unknown scenario issue ${s.changedIssue}`);
+    return {
+      ...s,
+      after: s.after ?? changed.changeAfterCreate!,
+      links: s.links ?? seed.links.filter((l) => l.from === changed.id).map(({ type, to }) => ({ type, to })),
+    };
+  });
+}
+
+/** The seed's link types seen from the other end, for links that point at the changed issue. */
+const REVERSE_LABEL: Record<string, [string, 'blocked-by' | 'relates' | 'duplicates']> = {
+  Blocks: ['is blocked by', 'blocked-by'],
+  Relates: ['relates to', 'relates'],
+  Duplicate: ['is duplicated by', 'duplicates'],
+};
+
+const wordRe = (key: string) => new RegExp(`\\b${key}\\b`);
+
+/**
+ * The demo world as retrieval would see it when one issue changes. With no arguments, the main
+ * story (AUTH-12). `after` replaces the scenario's new summary and description (the web demo's
+ * "edit the change").
+ */
+export function demoBundle(scenarioId = 'sso', afterOverride?: { summary: string; description: string[] }): RetrievalBundle {
   const issues = seed.issues as SeedIssue[];
   const keys = demoKeys(issues);
-  const changed = issues.find((i) => i.id === seed.story.changedIssue)!;
+  const scenario = demoScenarios().find((s) => s.id === scenarioId);
+  if (!scenario) throw new Error(`Unknown scenario ${scenarioId}`);
+  const changed = issues.find((i) => i.id === scenario.changedIssue)!;
   const changeKey = keys[changed.id];
-  const after = changed.changeAfterCreate!;
+  const storyKey = keys[seed.story.changedIssue];
+  const after = afterOverride ?? scenario.after;
 
   const change: ChangeInfo = {
     key: changeKey,
@@ -78,15 +125,18 @@ export function demoBundle(): RetrievalBundle {
 
   const candidates: Candidate[] = [];
   const edges: RawEdge[] = [];
+  const mentionsChange = wordRe(changeKey);
 
   for (const i of issues) {
     if (i.id === changed.id) continue;
     const key = keys[i.id];
-    const text = i.description.join('\n').replace(/\bAUTH-12\b/g, changeKey);
+    // Other issues as they are now: the main story's issue already has its new text.
+    const now = i.changeAfterCreate ?? i;
+    const text = now.description.join('\n').replace(/\bAUTH-12\b/g, storyKey);
     candidates.push({
       id: key,
       type: 'issue',
-      title: i.summary,
+      title: now.summary,
       text,
       url: DEMO_URL,
       status: i.status ?? 'To Do',
@@ -104,20 +154,30 @@ export function demoBundle(): RetrievalBundle {
     if (change.epicKey && i.epic && keys[i.epic] === change.epicKey) {
       edges.push({ target: key, relation: 'same-epic', origin: 'demo', snippet: `Epic: ${change.epicKey}`, detail: change.epicKey });
     }
-    if (text.includes(changeKey)) {
-      const line = text.split('\n').find((l) => l.includes(changeKey)) ?? text;
+    if (mentionsChange.test(text)) {
+      const line = text.split('\n').find((l) => mentionsChange.test(l)) ?? text;
       edges.push({ target: key, relation: 'mentions', origin: 'demo', snippet: line.slice(0, 300) });
     }
   }
 
-  for (const link of seed.links) {
-    if (link.from !== changed.id) continue;
+  for (const link of scenario.links) {
     const [label, relation] = LINK_LABEL[link.type] ?? [link.type.toLowerCase(), 'relates'];
     edges.push({
       target: keys[link.to],
       relation,
       origin: 'demo',
       snippet: `${changeKey} ${label} ${keys[link.to]}`,
+      detail: label,
+    });
+  }
+  for (const link of seed.links) {
+    if (link.to !== changed.id) continue;
+    const [label, relation] = REVERSE_LABEL[link.type] ?? [link.type.toLowerCase(), 'relates'];
+    edges.push({
+      target: keys[link.from],
+      relation,
+      origin: 'demo',
+      snippet: `${changeKey} ${label} ${keys[link.from]}`,
       detail: label,
     });
   }

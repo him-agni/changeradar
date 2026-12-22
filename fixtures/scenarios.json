@@ -1,0 +1,36 @@
+{
+  "$comment": "Requirement changes for demo mode and the web demo. All run over the same world (fixtures/seed.json) with the same rules; only the changed issue and its new text differ. The first is the main story; its new text and links come from seed.json. Expected verdicts: fixtures/answer-key.json (main story) and tests/scenarios.test.ts.",
+  "scenarios": [
+    {
+      "id": "sso",
+      "label": "Add SSO login",
+      "blurb": "A big change: email login becomes email or SSO login.",
+      "changedIssue": "auth-sso"
+    },
+    {
+      "id": "lockout",
+      "label": "Stricter account lockout",
+      "blurb": "A security change: locked accounts now need a password reset.",
+      "changedIssue": "auth-lockout",
+      "after": {
+        "summary": "Lock account until password reset after 5 failed attempts",
+        "description": [
+          "After 5 failed attempts, lock the account until the owner resets their password with the emailed reset link.",
+          "Locked accounts no longer unlock automatically after 15 minutes. Every lock and unlock is recorded in the audit log."
+        ]
+      },
+      "links": [{ "type": "Relates", "to": "auth-rate-limit" }]
+    },
+    {
+      "id": "avatar",
+      "label": "Bigger avatar uploads",
+      "blurb": "A small change: the avatar size limit goes from 2 MB to 5 MB.",
+      "changedIssue": "auth-avatar",
+      "after": {
+        "summary": "Limit avatar upload size to 5 MB",
+        "description": ["Reject files over 5 MB with a clear error message. Accept PNG, JPEG and WebP."]
+      },
+      "links": []
+    }
+  ]
+}
