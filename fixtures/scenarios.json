@@ -1,5 +1,5 @@
 {
-  "$comment": "Requirement changes for demo mode and the web demo. All run over the same world (fixtures/seed.json) with the same rules; only the changed issue and its new text differ. The first is the main story; its new text and links come from seed.json. Expected verdicts: fixtures/answer-key.json (main story) and tests/scenarios.test.ts.",
+  "$comment": "Requirement changes for demo mode and the web demo. All run over the same world (fixtures/seed.json plus the pages below) with the same rules; only the changed issue and its new text differ. The first is the main story; its new text and links come from seed.json. The extra pages give the notification and privacy changes something real to run into; they are not on the seeded demo site and do not change the main story's result (tests/scenarios.test.ts checks this).",
   "scenarios": [
     {
       "id": "sso",
@@ -19,7 +19,40 @@
           "Locked accounts no longer unlock automatically after 15 minutes. Every lock and unlock is recorded in the audit log."
         ]
       },
-      "links": [{ "type": "Relates", "to": "auth-rate-limit" }]
+      "links": [
+        {
+          "type": "Relates",
+          "to": "auth-rate-limit"
+        }
+      ]
+    },
+    {
+      "id": "alerts",
+      "label": "Security alerts by push",
+      "blurb": "A notification change: security alerts move from email to push.",
+      "changedIssue": "mobl-push-copy",
+      "after": {
+        "summary": "Send security alerts as push notifications",
+        "description": [
+          "Rewrite the five promotional push messages, and add push alerts for a new device and for locked accounts.",
+          "Security alerts replace the lockout email. Users can turn off promotional push messages in their notification preferences, but not security alerts. Ships in the next mobile release on both platforms."
+        ]
+      },
+      "links": []
+    },
+    {
+      "id": "privacy",
+      "label": "Profile privacy settings",
+      "blurb": "A privacy change: users choose who sees their profile and can delete their account.",
+      "changedIssue": "auth-profile",
+      "after": {
+        "summary": "Profile privacy settings and account deletion",
+        "description": [
+          "Let users edit their display name, avatar and notification preferences, and choose who can see their profile: everyone, their organization or only them.",
+          "Users can download their account data or delete their account. Deleting an account removes its access history and audit log records within 30 days."
+        ]
+      },
+      "links": []
     },
     {
       "id": "avatar",
@@ -28,9 +61,63 @@
       "changedIssue": "auth-avatar",
       "after": {
         "summary": "Limit avatar upload size to 5 MB",
-        "description": ["Reject files over 5 MB with a clear error message. Accept PNG, JPEG and WebP."]
+        "description": [
+          "Reject files over 5 MB with a clear error message. Accept PNG, JPEG and WebP."
+        ]
       },
       "links": []
+    }
+  ],
+  "pages": [
+    {
+      "id": "page-notification-guidelines",
+      "title": "Notification guidelines",
+      "owner": "mobileDev",
+      "body": [
+        [
+          "h2",
+          "Channels"
+        ],
+        [
+          "p",
+          "Security alerts must not be sent as push notifications. They go to the account owner's inbox, so there is a written record of every alert."
+        ],
+        [
+          "p",
+          "Push is for product news: at most two messages a week, and every push message can be turned off."
+        ],
+        [
+          "h2",
+          "Before you ship"
+        ],
+        [
+          "li",
+          "New notification types need a review with the mobile team."
+        ]
+      ]
+    },
+    {
+      "id": "page-data-retention",
+      "title": "Data retention policy",
+      "owner": "auditOwner",
+      "body": [
+        [
+          "h2",
+          "Security records"
+        ],
+        [
+          "p",
+          "Access history is kept for 400 days for security investigations. Access history cannot be deleted on request before then."
+        ],
+        [
+          "h2",
+          "Profile data"
+        ],
+        [
+          "p",
+          "Profile data is removed within 30 days of a deletion request."
+        ]
+      ]
     }
   ]
 }

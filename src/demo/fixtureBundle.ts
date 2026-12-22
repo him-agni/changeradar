@@ -85,6 +85,13 @@ export function demoScenarios(): DemoScenario[] {
   });
 }
 
+type SeedPage = (typeof seed.pages)[number];
+
+/** The seeded pages plus the pages the extra scenarios need (fixtures/scenarios.json). */
+function demoPages(): SeedPage[] {
+  return [...seed.pages, ...((scenarioFile as { pages?: SeedPage[] }).pages ?? [])];
+}
+
 /** The seed's link types seen from the other end, for links that point at the changed issue. */
 const REVERSE_LABEL: Record<string, [string, 'blocked-by' | 'relates' | 'duplicates']> = {
   Blocks: ['is blocked by', 'blocked-by'],
@@ -182,7 +189,7 @@ export function demoBundle(scenarioId = 'sso', afterOverride?: { summary: string
     });
   }
 
-  for (const p of seed.pages) {
+  for (const p of demoPages()) {
     candidates.push({
       id: `page:demo-${p.id}`,
       type: 'page',
@@ -200,6 +207,6 @@ export function demoBundle(scenarioId = 'sso', afterOverride?: { summary: string
 /** Maps fixture ids (auth-sso, page-qa-plan) to demo node ids, for tests. */
 export function demoNodeIds(): Record<string, string> {
   const ids: Record<string, string> = { ...demoKeys(seed.issues as SeedIssue[]) };
-  for (const p of seed.pages) ids[p.id] = `page:demo-${p.id}`;
+  for (const p of demoPages()) ids[p.id] = `page:demo-${p.id}`;
   return ids;
 }
